@@ -75,7 +75,7 @@ jobs:
             exit 1
           fi
 
-      - name: Release-Keystore einrichten (BAU-07: Pflicht fuer Release)
+      - name: 'Release-Keystore einrichten (BAU-07: Pflicht fuer Release)'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
