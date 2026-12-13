@@ -1,0 +1,15 @@
+{
+  "roles_checked": 14,
+  "determinism_mismatches": 0,
+  "ablation_total_runs": 10000,
+  "knapsack_instances": 1000,
+  "total_sim_days": 1479530,
+  "campaign_wall_s": 405.416,
+  "sim_days_per_sec": 3649.4,
+  "p50_cpm_us": 12.0,
+  "p99_cpm_us": 106.01,
+  "p50_pckp_us": 58.0,
+  "p99_pckp_us": 1998.78,
+  "p50_evm_us": 49.0,
+  "puzzle_count": 135
+}

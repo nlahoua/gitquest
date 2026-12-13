@@ -1,0 +1,8 @@
+# dart_test.yaml — Konfiguration der Testsuite
+# QS-02: Golden-Tests tragen das Tag 'golden' und werden lokal uebersprungen,
+# da sie an Ubuntu und spezifischen Linux-Schriften (DejaVu, Liberation) haengen.
+# In der CI werden sie mit `flutter test test/golden --run-skipped` ausgefuehrt.
+
+tags:
+  golden:
+    skip: "Golden-Tests erfordern Linux-Rendering mit DejaVu/Liberation Fonts"

@@ -1,0 +1,143 @@
+name: Release (APK bauen)
+
+# Zwei Wege, eine APK zu bekommen:
+#  1. Einen Tag pushen, z. B. "git tag v0.1.1 && git push origin v0.1.1"
+#  2. Von Hand: Actions -> "Release (APK bauen)" -> "Run workflow"
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release-Tag (z. B. v0.1.1). Muss zur Version in pubspec.yaml passen.'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    name: Android-APK bauen
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v5
+
+      - name: Java einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Flutter einrichten
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: 'stable'
+          cache: true
+
+      - name: Flutter-Version pruefen (BAU-08 / BAU-09)
+        run: flutter --version | grep "Flutter 3.47.7"
+
+      # ubuntu-latest bringt bereits ein Android-SDK mit. Nur die
+      # Build-Werkzeuge nachziehen, die Flutter erwartet.
+      - name: Android SDK aufbereiten
+        run: |
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-$ANDROID_HOME}" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" >> "$GITHUB_ENV"
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "SDK-Pfad: $SDK"
+          ls "$SDK" || true
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          flutter doctor -v || true
+
+      - name: Abhaengigkeiten laden
+        run: flutter pub get
+
+      # Vor dem Release muss die Testpyramide gruen sein.
+      - name: Tests laufen lassen
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-dejavu fonts-liberation
+          flutter test
+
+      - name: Version pruefen
+        run: |
+          PUBSPEC_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//' | cut -d'+' -f1)
+          DATEI_VERSION=$(cat tool/version.txt)
+          echo "pubspec.yaml:     $PUBSPEC_VERSION"
+          echo "tool/version.txt: $DATEI_VERSION"
+          if [ "$PUBSPEC_VERSION" != "$DATEI_VERSION" ]; then
+            echo "::error::Versionen laufen auseinander: $PUBSPEC_VERSION != $DATEI_VERSION"
+            exit 1
+          fi
+
+      - name: Release-Keystore einrichten (BAU-07: Pflicht fuer Release)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ] || [ -z "$STORE_PASSWORD" ]; then
+            echo "::error::BAU-07: Release-Signatur-Secrets (KEYSTORE_BASE64, KEY_ALIAS, KEY_PASSWORD, STORE_PASSWORD) fehlen! Ein Release-Build darf niemals mit dem Debug-Schluessel veroeffentlicht werden."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          echo "STORE_FILE=upload-keystore.jks" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+          echo "STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "REQUIRE_RELEASE_SIGNING=true" >> "$GITHUB_ENV"
+
+      - name: APK und App Bundle bauen
+        run: |
+          flutter build apk --release
+          flutter build appbundle --release
+
+      - name: Signatur der Release-APK pruefen (BAU-07)
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          APKSIGNER=$(find "$SDK/build-tools" -name apksigner | sort -V | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::BAU-07: apksigner nicht im Android SDK gefunden."
+            exit 1
+          fi
+          CERT_INFO=$("$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk)
+          echo "$CERT_INFO"
+          if echo "$CERT_INFO" | grep -qi "CN=Android Debug"; then
+            echo "::error::BAU-07: APK wurde mit dem Android-Debug-Zertifikat signiert! Release abgebrochen."
+            exit 1
+          fi
+
+      - name: Artefakte aufbereiten
+        run: |
+          VERSION=$(cat tool/version.txt)
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/CommitCo-v${VERSION}.apk"
+          if [ -f build/app/outputs/bundle/release/app-release.aab ]; then
+            cp build/app/outputs/bundle/release/app-release.aab "dist/CommitCo-v${VERSION}.aab"
+          fi
+          ls -lh dist/
+
+      - name: Artefakte hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: CommitCo-Release
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Release anlegen (nur bei Tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apk
+          generate_release_notes: true
+          body: |
+            Automatisch gebaute Release-APK fuer ${{ github.ref_name }}.
+
+            Installation: APK herunterladen, auf dem Handy oeffnen,
+            Installation aus unbekannter Quelle erlauben.

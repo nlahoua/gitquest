@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# QS-14: Pre-Commit-Hook haelt die Dart-Formatierung gruen.
+dart format --output=none --set-exit-if-changed .

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PROF-01 (P1): Marken-Hintergrund des nativen Android-Launchs.
+     Vorher Schwarz/Weiß je nach Systemthema (Android-Standard). Jetzt ein
+     fester dunkler Markenhintergrund, damit die App ab dem ERSTEN Frame mit
+     Marke startet und es kein weißes Aufblitzen gibt. Dieselbe Farbe wie der
+     Flutter-Splash (0xFF12141A), der Übergang ist dadurch nahtlos. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/launch_hintergrund" />
+
+    <!-- Das Markenlogo, zentriert. Reines Vektor-Drawable (kein Bitmap-
+         Asset) — dieselbe Git-Gabelung/Balken-Form wie im Flutter-Splash. -->
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/launch_logo" />
+    </item>
+</layer-list>

@@ -1,0 +1,64 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+ephemeral/
+
+# Android
+android/**/*.iml
+android/.gradle/
+android/local.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+
+# iOS
+ios/Flutter/App.framework
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/app.flttmp
+ios/Flutter/flutter_export_environment.sh
+ios/Runner/GeneratedPluginRegistrant.*
+ios/Runner.gitignore
+ios/Runner.xcodeproj/project.xcworkspace
+ios/Runner.xcworkspace/
+Pods/
+.symlinks/
+
+# JVM crash logs
+hs_err_pid*.log
+replay_pid*.log
+
+# Keystores & release secrets
+*.jks
+*.keystore
+key.properties
+
+# IDEs & Editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/*
+!.vscode/settings.json
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Golden-Test-Laufzeitartefakte (Diff-/Bild-Ausgaben bei Fehlschlaegen).
+# Sie entstehen bei jedem fehlgeschlagenen Golden-Lauf neu und gehoeren NICHT
+# in die Versionsverwaltung — nur die Referenzbilder unter test/golden/goldens/.
+test/golden/failures/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/

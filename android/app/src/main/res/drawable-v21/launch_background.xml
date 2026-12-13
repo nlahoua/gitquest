@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PROF-01 (P1): Hintergrund des nativen Android-Launchs.
+     Anders als die drawable-Variante nutzt diese (v21) bewusst dieselbe
+     feste Markenfarbe statt ?android:colorBackground — sonst blitzt auf
+     älteren API-Ständen bzw. im Hellmodus weiterhin Weiß auf. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/launch_hintergrund" />
+
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/launch_logo" />
+    </item>
+</layer-list>

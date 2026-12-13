@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+# Bei schneller Folge von Pushes nur den neuesten Lauf behalten.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build_and_test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: 'stable'
+          cache: true
+
+      - name: Verify Flutter version (BAU-08 / BAU-09)
+        run: flutter --version | grep "Flutter 3.47.7"
+
+      # Schriften fuer die Golden-Tests: Referenzbilder wurden mit dieser
+      # Font-Auswahl erzeugt. Ohne diesen Schritt rendert CI Text anders.
+      - name: Install fonts (golden tests)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-dejavu fonts-liberation
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check formatting
+        run: dart format --set-exit-if-changed .
+
+      # AV-06: `tool/` gehoert mit ins Gate. Die Werkzeuge (Messskripte,
+      # Guards) waren bislang ungeprueft. Dieselbe Konfiguration wie lokal:
+      # `avoid_print` ist dort bewusst aus (Werkzeuge berichten auf die
+      # Konsole), alle uebrigen Regeln gelten voll — siehe analysis_options.yaml.
+      - name: Analyze code
+        run: flutter analyze lib test tool
+
+      - name: Rätsel ausführen (Lerninhalte prüfen)
+        run: dart run tool/pruefe_raetsel.dart
+
+      - name: Build Flutter Web release
+        run: flutter build web --release
+
+      - name: Run Python evaluation unit tests and verify pipeline
+        run: |
+          python3 -m pip install --quiet -r analysis/requirements.txt
+          python3 -m unittest discover -s tests/python -v
+          python3 analysis/evaluate.py --input data/measured/20261213_pm_benchmark --out-processed /tmp/gitquest_eval_proc --out-assets /tmp/gitquest_eval_assets
+
+      - name: Repository hygiene and Markdown link audit
+        run: |
+          python3 tools/check_brand_and_secrets.py
+          python3 tools/check_links.py

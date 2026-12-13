@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commit & Co. — Büro-Ansicht (Vorschau)</title>
+<style>
+  :root {
+    --bg:#12141A; --card:#1A1D26; --card2:#2A2E3A;
+    --amber:#FFC107; --green:#5AF78E; --red:#FF5C57; --blue:#6FC3FF;
+    --text:#EDEFF5; --muted:#8A93A6;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    display:flex; justify-content:center; padding:20px; min-height:100vh;
+  }
+  .phone {
+    width:100%; max-width:420px; display:flex; flex-direction:column;
+  }
+  header {
+    background:var(--card); border-radius:14px 14px 0 0;
+    padding:16px 18px; display:flex; justify-content:space-between; align-items:center;
+    border-bottom:1px solid #232733;
+  }
+  header h1 { font-size:17px; font-weight:600; letter-spacing:.2px; }
+  header .tag {
+    font-size:12px; color:var(--muted); background:var(--card2);
+    padding:4px 10px; border-radius:20px;
+  }
+  .content { padding:16px 0; display:flex; flex-direction:column; gap:12px; }
+  .wert {
+    background:rgba(255,193,7,.12); border:1px solid rgba(255,193,7,.4);
+    border-radius:12px; padding:20px;
+  }
+  .wert .label { color:var(--muted); font-size:13px; }
+  .wert .num { color:var(--amber); font-size:34px; font-weight:700; margin-top:4px; letter-spacing:-.5px; }
+  .wert .sub { color:var(--muted); font-size:11px; margin-top:2px; }
+  .row { display:flex; gap:12px; }
+  .kz {
+    flex:1; background:var(--card); border-radius:10px; padding:14px;
+  }
+  .kz .label { color:var(--muted); font-size:12px; }
+  .kz .num { font-size:19px; font-weight:600; margin-top:2px; }
+  .bar-wrap { flex:1; background:var(--card); border-radius:10px; padding:14px; }
+  .bar-label { color:var(--muted); font-size:12px; margin-bottom:7px; display:flex; justify-content:space-between; }
+  .bar-bg { height:8px; background:var(--card2); border-radius:4px; overflow:hidden; }
+  .bar-fill { height:100%; background:var(--blue); border-radius:4px; transition:width .4s ease; }
+  .stimmung {
+    background:var(--card); border-radius:10px; padding:14px;
+    display:flex; align-items:center; gap:9px; font-size:13px; color:var(--muted);
+  }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--green); flex:none; }
+  .feed { background:var(--card); border-radius:10px; padding:14px; }
+  .feed h3 { font-size:12px; color:var(--muted); font-weight:500; margin-bottom:9px; text-transform:uppercase; letter-spacing:.7px; }
+  .feed .item {
+    font-size:12.5px; padding:7px 0; border-bottom:1px solid #232733;
+    display:flex; justify-content:space-between; gap:10px;
+  }
+  .feed .item:last-child { border-bottom:none; }
+  .feed .amt { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .pos { color:var(--green); } .neg { color:var(--red); } .zero { color:var(--muted); }
+  .controls { display:flex; gap:10px; padding-bottom:24px; }
+  button {
+    flex:1; background:var(--amber); color:#1A1500; border:none; border-radius:10px;
+    padding:14px; font-size:15px; font-weight:600; cursor:pointer;
+    font-family:inherit;
+  }
+  button:disabled { background:var(--card2); color:var(--muted); cursor:default; }
+  button.ghost { background:var(--card); color:var(--text); flex:0 0 auto; padding:14px 18px; }
+  .start {
+    text-align:center; padding:80px 20px; display:flex; flex-direction:column;
+    align-items:center; gap:14px;
+  }
+  .start h1 { color:var(--amber); font-size:34px; font-weight:700; letter-spacing:-1px; }
+  .start p { color:var(--muted); font-size:15px; }
+  .start button { margin-top:26px; padding:15px 40px; flex:none; }
+  .hidden { display:none !important; }
+  .recipes { font-size:10.5px; color:#5A6376; margin-top:3px; }
+  /* --- Werkzeug-Skins (Wiedererkennung: Jira/Azure-DevOps/ERP) --- */
+  .toolhead {
+    background:#1E2129; padding:9px 12px; display:flex; align-items:center; gap:8px;
+    border-bottom:1px solid #232733;
+  }
+  .toolbadge {
+    background:#2F3542; color:#B8C0D0; font-size:11px; font-weight:600;
+    padding:3px 8px; border-radius:4px;
+  }
+  .toolhead .phase { font-size:11px; color:#6C7689; }
+  .tabs { display:flex; background:#191C23; overflow-x:auto; }
+  .tabs .tab {
+    padding:9px 14px; font-size:12px; color:#6C7689; white-space:nowrap;
+    border-bottom:2px solid transparent;
+  }
+  .tabs .tab.on { color:#fff; border-bottom-color:var(--blue); }
+
+  /* Phasen-Leiste (Haupt-Navigation) */
+  .phasen {
+    display:flex; background:#15181F; overflow-x:auto; gap:0;
+  }
+  .phasen .ph {
+    padding:11px 14px; font-size:12.5px; color:#6C7689; white-space:nowrap;
+    border-bottom:2px solid transparent; cursor:pointer;
+  }
+  .phasen .ph.on { color:#fff; border-bottom-color:var(--amber); font-weight:600; }
+
+  /* Board (Jira-Anmutung) */
+  .board { display:flex; gap:10px; padding:10px; overflow-x:auto; }
+  .col { width:170px; flex:none; }
+  .col h4 { font-size:11px; color:#8A93A6; font-weight:600; margin-bottom:8px; }
+  .tcard {
+    background:#22262F; border-radius:6px; padding:10px; margin-bottom:8px;
+    border-left:3px solid #4C9AFF;
+  }
+  .tcard.bug { border-left-color:#FF5630; }
+  .tcard .t { font-size:12px; color:#fff; }
+  .tcard .meta { display:flex; justify-content:space-between; margin-top:8px; align-items:center; }
+  .tchip { font-size:9px; font-weight:600; padding:2px 6px; border-radius:3px;
+           background:rgba(76,154,255,.2); color:#4C9AFF; }
+  .tchip.bug { background:rgba(255,86,48,.2); color:#FF5630; }
+  .pts { font-size:9px; color:#B8C0D0; background:#343A46; padding:2px 6px; border-radius:8px; }
+
+  /* Pipeline (Azure-DevOps-Anmutung) */
+  .pipe { background:#22262F; border-radius:6px; padding:12px; margin:10px; }
+  .pipe h4 { font-size:13px; color:#fff; font-weight:600; margin-bottom:12px; }
+  .stages { display:flex; align-items:center; gap:4px; }
+  .stage { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .dot-stage { width:28px; height:28px; border-radius:50%; display:flex;
+               align-items:center; justify-content:center; color:#fff; font-size:15px; }
+  .dot-stage.ok { background:#2EA043; } .dot-stage.bad { background:#D73A49; }
+  .stage span { font-size:9px; color:#8A93A6; }
+  .chev { color:#3A4150; font-size:14px; }
+
+  /* Hauptbuch */
+  .ledger { padding:4px 12px 12px; }
+  .lrow { display:flex; align-items:center; padding:8px 0; border-bottom:1px solid #232733;
+          font-size:12px; }
+  .lrow .day { width:44px; color:#6C7689; }
+  .lrow .cause { flex:1; color:#B8C0D0; }
+  .lrow .amt { font-variant-numeric:tabular-nums; font-weight:600; }
+
+  /* Startauswahl */
+  .choice {
+    background:#1A1D26; border:1px solid #2A2E3A; border-radius:10px;
+    padding:16px; margin-bottom:10px; cursor:pointer;
+  }
+  .choice.on { border-color:var(--amber); }
+  .choice .ct { font-size:14px; color:#fff; font-weight:600; }
+  .choice .cs { font-size:12px; color:#8A93A6; margin-top:3px; }
+  .choice .radio { display:inline-block; width:16px; height:16px; border-radius:50%;
+    border:2px solid #3A4150; margin-right:10px; vertical-align:-3px; }
+  .choice.on .radio { border-color:var(--amber); background:var(--amber);
+    box-shadow:inset 0 0 0 3px #1A1D26; }
+  .label { font-size:13px; color:#B8C0D0; margin:18px 0 8px; }
+  input.name {
+    width:100%; background:#1A1D26; border:1px solid #2A2E3A; border-radius:8px;
+    color:#fff; padding:11px 12px; font-size:14px; font-family:inherit;
+  }
+  .subtle { text-align:center; color:#5A6376; font-size:11px; margin-top:12px; }
+  /* --- Stilvariante: klassisch (Jira-artig, kantig, dichter) --- */
+  .st-klassisch .toolhead { background:#0E1420; border-bottom-color:#1B2A44; }
+  .st-klassisch .toolbadge { background:#1B3A5C; color:#9CC7FF; border-radius:3px;
+                             letter-spacing:.4px; text-transform:uppercase; font-size:10px; }
+  .st-klassisch .tabs { background:#0B1018; }
+  .st-klassisch .tabs .tab { font-size:11.5px; padding:8px 12px; }
+  .st-klassisch .board { gap:8px; }
+  .st-klassisch .col { width:160px; }
+  .st-klassisch .col h4 { background:#16233A; padding:6px 8px; border-radius:3px;
+                          color:#9CC7FF; text-transform:uppercase; font-size:10px;
+                          letter-spacing:.5px; }
+  .st-klassisch .tcard { border-radius:2px; background:#16203A; border-left-width:2px;
+                         padding:8px; }
+  .st-klassisch .tcard .t { font-size:11.5px; }
+  .st-klassisch .pts { background:#1F2E4D; border-radius:2px; color:#9CC7FF; }
+
+  /* --- Stilvariante: repo-nativ (GitHub-artig, flach, mono, rahmig) --- */
+  .st-repoNative .toolhead { background:#161B22; border-bottom-color:#30363D; }
+  .st-repoNative .toolbadge { background:#21262D; color:#C9D1D9; border:1px solid #30363D;
+                              border-radius:6px; font-family:ui-monospace,Menlo,monospace;
+                              font-size:10.5px; }
+  .st-repoNative .tabs { background:#0D1117; border-bottom:1px solid #30363D; }
+  .st-repoNative .tabs .tab { font-family:ui-monospace,Menlo,monospace; font-size:11px; }
+  .st-repoNative .board { gap:12px; }
+  .st-repoNative .col { width:180px; }
+  .st-repoNative .col h4 { color:#8B949E; border-bottom:1px solid #30363D;
+                           padding-bottom:6px; font-size:11px; }
+  .st-repoNative .tcard { background:#0D1117; border:1px solid #30363D;
+                          border-left:3px solid #3FB950; border-radius:6px; }
+  .st-repoNative .tcard.bug { border-left-color:#F85149; }
+  .st-repoNative .pts { background:#21262D; border:1px solid #30363D; color:#8B949E;
+                        font-family:ui-monospace,Menlo,monospace; }
+  .st-repoNative .tchip { background:transparent; border:1px solid #30363D; color:#8B949E;
+                          font-family:ui-monospace,Menlo,monospace; }
+  .st-repoNative .prrow .t { font-family:ui-monospace,Menlo,monospace; font-size:11.5px; }
+  .st-repoNative .lrow { font-family:ui-monospace,Menlo,monospace; font-size:11px; }
+
+  /* Stil-Umschalter in der Kopfzeile */
+  .stilbar { display:flex; gap:6px; align-items:center; }
+  .stilbar .sbtn {
+    font-size:10px; padding:3px 8px; border-radius:5px; cursor:pointer;
+    background:#20242E; color:#8A93A6; border:1px solid #2A2E3A; white-space:nowrap;
+  }
+  .stilbar .sbtn.on { background:rgba(255,193,7,.15); color:var(--amber);
+                      border-color:rgba(255,193,7,.5); }
+
+  /* Entwicklung: PR-Liste (GitHub-Anmutung) */
+  .prlist { padding:4px 12px 12px; }
+  .prrow { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid #232733;
+           align-items:flex-start; }
+  .prrow .ic { font-size:14px; flex:none; width:16px; text-align:center; }
+  .prrow .mid { flex:1; min-width:0; }
+  .prrow .t { font-size:12.5px; color:#fff; }
+  .prrow .m { font-size:10.5px; color:#6C7689; margin-top:3px; }
+  .checks { font-size:9px; color:#2EA043; background:rgba(46,160,67,.15);
+            padding:2px 6px; border-radius:3px; white-space:nowrap; }
+
+  /* Betrieb: Monitoring-Kacheln */
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:12px; }
+  .tile { background:#1A1D26; border-left:3px solid #4C9AFF; border-radius:8px;
+          padding:14px; }
+  .tile .l { font-size:11px; color:#8A93A6; }
+  .tile .v { font-size:20px; font-weight:700; margin-top:4px; }
+  .slo { margin:0 12px 12px; background:#1A1D26; border-radius:8px; padding:14px; }
+  .slo .l { font-size:12px; color:#B8C0D0; margin-bottom:8px; }
+
+  /* Kommunikation: Chat (Slack-Anmutung) */
+  .chat { padding:12px; }
+  .msg { display:flex; gap:10px; margin-bottom:14px; align-items:flex-start; }
+  .av { width:28px; height:28px; border-radius:6px; background:rgba(76,154,255,.25);
+        color:#6FC3FF; font-size:12px; font-weight:700; display:flex;
+        align-items:center; justify-content:center; flex:none; }
+  .msg .hdr { font-size:12px; font-weight:600; color:#fff; }
+  .msg .hdr .tm { color:#4A5266; font-weight:400; font-size:9.5px; margin-left:6px; }
+  .msg .txt { font-size:12.5px; color:#B8C0D0; margin-top:3px; }
+
+
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Startauswahl: schnell spielen ODER einrichten -->
+  <div id="start">
+    <div style="padding:20px 0 10px">
+      <h1 style="color:var(--amber);font-size:32px;font-weight:700;letter-spacing:-1px">Commit &amp; Co.</h1>
+      <p style="color:var(--muted);font-size:15px;margin-top:6px">Euer Repo ist eine Firma.</p>
+    </div>
+
+    <div class="choice on" id="c-schnell" onclick="waehle('schnell')">
+      <div class="ct"><span class="radio"></span>Sofort spielen</div>
+      <div class="cs">Standard-Firma, Standard-Werkzeuge. Kein Setup.</div>
+    </div>
+
+    <div class="choice" id="c-eigen" onclick="waehle('eigen')">
+      <div class="ct"><span class="radio"></span>Firma einrichten</div>
+      <div class="cs">Name, Werkzeug-Stil und Prozessphasen wählen.</div>
+    </div>
+
+    <div id="setup" class="hidden">
+      <div class="label">Firmenname</div>
+      <input class="name" id="firmenname" value="Unsere Firma">
+
+      <div class="label">Werkzeug-Stil</div>
+      <div class="choice" id="s-klassisch" onclick="waehleStil('klassisch')">
+        <div class="ct"><span class="radio"></span>Klassisch</div>
+        <div class="cs">Ticket-Board · Backlog-Spalten, Story Points</div>
+      </div>
+      <div class="choice on" id="s-boardOps" onclick="waehleStil('boardOps')">
+        <div class="ct"><span class="radio"></span>Boards &amp; Pipelines</div>
+        <div class="cs">Sprints, Pipelines, Freigaben (Default)</div>
+      </div>
+      <div class="choice" id="s-repoNative" onclick="waehleStil('repoNative')">
+        <div class="ct"><span class="radio"></span>Repo-nativ</div>
+        <div class="cs">PR-Liste, Checks, Issues</div>
+      </div>
+    </div>
+
+    <button style="width:100%;margin-top:24px" onclick="startGame()">Los geht's</button>
+    <p class="subtle">Du kannst alles später in den Einstellungen ändern.</p>
+    <p style="font-size:10.5px;color:#5A6376;margin-top:18px;text-align:center">
+      Vorschau · Büro-Ansicht (BER-01) &amp; Werkzeug-Skins · Engine SIM-01/02/03/05
+    </p>
+  </div>
+
+  <!-- Spiel (Werkzeug-Navigation + Phasen-Ansichten) -->
+  <div id="buero" class="hidden">
+    <header>
+      <h1 id="firmaKopf">Unsere Firma</h1>
+      <div class="stilbar" id="stilbar"></div>
+      <span class="tag">Tag <span id="tag">0</span>/90</span>
+    </header>
+    <div class="phasen" id="phasen"></div>
+    <div id="phase-inhalt"></div>
+    <div class="content" id="content-haupt">
+      <div class="wert">
+        <div class="label">Firmenwert</div>
+        <div class="num" id="firmenwert">0 EUR</div>
+        <div class="sub" id="firmenwert-note">Kapital − Schulden + Reputation × 400 + Qualität × 250</div>
+      </div>
+      <div class="row">
+        <div class="kz"><div class="label">Kapital</div><div class="num" style="color:var(--green)" id="kapital">0 EUR</div></div>
+        <div class="kz"><div class="label">Schulden</div><div class="num" style="color:var(--red)" id="schulden">0 EUR</div></div>
+      </div>
+      <div class="row">
+        <div class="bar-wrap">
+          <div class="bar-label"><span>Reputation</span><span id="rep-val">50</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="rep-bar" style="width:50%"></div></div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-label"><span>Qualität</span><span id="qual-val">60</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="qual-bar" style="width:60%"></div></div>
+        </div>
+      </div>
+      <div class="stimmung"><span class="dot"></span><span id="stimmung">Stimmung der Belegschaft: Stabil</span></div>
+      <div class="feed">
+        <h3>Was heute passiert ist</h3>
+        <div id="feed-items"><div class="item"><span style="color:var(--muted)">Noch keine Ereignisse.</span></div></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="ghost" onclick="resetGame()">↺</button>
+      <button id="next" onclick="nextDay()">Nächster Tag</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---- Engine (1:1 Port der Dart-Engine /tmp/app/lib/core/economy.dart) ----
+const T = {featureMerged:1,bugFixed:2,bugAged:3,reviewDone:4,reverted:5,
+           ciRed:6,release:7,techDebt:8,securityAlarm:9,bigOrder:10};
+const B = {basisWert:1000, qualitaetsGewicht:0.4, miniPrDeckel:0.35, techDebtZins:0.04};
+
+class Engine {
+  constructor(){ this.capital=10000; this.reputation=50; this.quality=60;
+    this.debt=0; this.openBugs=0; this.merged=0; this._streak=0; this.ledger=[]; }
+  get firmenwert(){ return Math.max(0,this.capital-this.debt)+this.reputation*400+this.quality*250; }
+  _book(day,cause,formula,amount){ this.capital+=amount;
+    this.ledger.push({day,cause,formula,amount}); }
+  _revenue(size,isMini){
+    const fR=0.5+this.reputation/100;
+    const fQ=0.5+(this.quality/100)*B.qualitaetsGewicht+0.2;
+    let mS=size;
+    if(isMini){ this._streak++; mS*=Math.max(Math.pow(B.miniPrDeckel,this._streak),0.05); }
+    else { this._streak=0; }
+    return B.basisWert*fR*fQ*mS*0.1;
+  }
+  apply(e){
+    switch(e.type){
+      case T.featureMerged: {
+        const mini=e.size===1; const rev=this._revenue(e.size,mini);
+        this.merged++; this.quality=Math.min(100,this.quality+(mini?0.2:1.5));
+        this._book(e.day,`Merge: ${e.title}`,
+          `U=1000*f_R(${this.reputation.toFixed(0)})*f_Q(${this.quality.toFixed(0)})*m_S(${e.size})`,rev);
+        break; }
+      case T.bugFixed:
+        this.openBugs=Math.max(0,this.openBugs-1); this.reputation=Math.min(100,this.reputation+2);
+        this._book(e.day,`Bug behoben: ${e.title}`,'Reputation +2',e.size*50); break;
+      case T.bugAged:
+        this.openBugs++; this.reputation=Math.max(0,this.reputation-1.5);
+        this._book(e.day,`Alt-Bug: ${e.title}`,`Rückstellung ${e.size}×180`,-(e.size*180)); break;
+      case T.reviewDone:
+        this.quality=Math.min(100,this.quality+0.8);
+        this._book(e.day,`Review: ${e.title}`,'Qualität +0,8',0); break;
+      case T.reverted:
+        this.quality=Math.max(0,this.quality-3); this.reputation=Math.max(0,this.reputation-2);
+        this._book(e.day,`Rückruf: ${e.title}`,'Revert-Kosten',-(e.size*350)); break;
+      case T.ciRed:
+        this._book(e.day,`CI rot: ${e.title}`,'Blockierte Fertigung',-400); break;
+      case T.release: {
+        const bonus=1200+this.reputation*15; this.reputation=Math.min(100,this.reputation+3);
+        this._book(e.day,`Release: ${e.title}`,'Launch-Bonus, +3 Rep',bonus); break; }
+      case T.techDebt: {
+        const added=e.size*4000; this.debt+=added;
+        const interest=this.debt*B.techDebtZins/12;
+        this._book(e.day,`Tech-Debt: ${e.title}`,`Kredit ${added} + Zins ${interest.toFixed(0)}`,-interest); break; }
+      case T.securityAlarm:
+        this.reputation=Math.max(0,this.reputation-1);
+        this._book(e.day,`Security-Alarm: ${e.title}`,'Pflicht-Audit',-(e.size*900)); break;
+      case T.bigOrder: {
+        const order=e.size*2500*(0.5+this.quality/100); this.reputation=Math.min(100,this.reputation+1);
+        this._book(e.day,`Großauftrag: ${e.title}`,`Sondereinnahme ${e.size}×2500×f_Q`,order); break; }
+    }
+  }
+}
+
+// Repo-Signale je Tag (INT-04, simuliert)
+function signalsFor(day){
+  const S=(k,t,s,i=0,d=0)=>({kind:k,title:t,size:s,insertions:i,deletions:d});
+  const map={
+    1:[S('pr_merged','Auth-Flow',3,520,60)],        2:[S('review','Auth-Flow',3)],
+    3:[S('issue_opened','Edge-Case Login',1)],      4:[S('pr_merged','Export-Funktion',2,150,20)],
+    5:[S('issue_closed','Edge-Case Login',1)],      6:[S('ci_red','Flaky Test',1)],
+    7:[S('pr_merged','CI entflakt',1,30,10)],       8:[S('release','v1.0',1)],
+    9:[S('pr_merged','Dark Mode',1,45,12)],        10:[S('review','Dark Mode',1)],
+    11:[S('issue_opened','Speicherleck im Cache',2)],12:[S('issue_closed','Speicherleck im Cache',2)],
+    13:[S('pr_merged','Offline-Cache',3,610,90)],  14:[S('review','Offline-Cache',3)],
+    15:[S('bigOrder','Kunde A: Export-Modul',3)],  16:[S('pr_merged','Dashboard-Charts',2,210,40)],
+    17:[S('issue_opened','Race Condition',2)],     18:[S('issue_closed','Race Condition',2)],
+    19:[S('pr_merged','Push-Notifications',2,180,25)],20:[S('release','v1.1',1)],
+    21:[S('techDebt','Alte API-Schicht',1)],       22:[S('pr_merged','Mehrsprachigkeit',3,480,70)],
+    23:[S('review','Mehrsprachigkeit',3)],         24:[S('issue_opened','Flaky Test',1)],
+    25:[S('issue_closed','Flaky Test',1)],         26:[S('pr_merged','Performance-Pass',2,160,110)],
+    27:[S('reverted','Kaputter Hotfix',2)],        28:[S('pr_merged','Hotfix korrigiert',2,90,30)],
+    29:[S('issue_opened','Ungepatchte Dependency',2)],30:[S('securityAlarm','Ungepatchte Dependency',2)],
+  };
+  const r=map[day]||[];
+  const E={pr_merged:T.featureMerged,issue_closed:T.bugFixed,issue_opened:T.bugAged,
+           review:T.reviewDone,revert:T.reverted,ci_red:T.ciRed,release:T.release};
+  return r.map(x=>({day, type:E[x.kind], title:x.title, size:x.size}))
+          .filter(x=>x.type!==undefined);
+}
+
+// ===== Werkzeug-Skins (Wiedererkennung: Jira / Azure DevOps / ERP) =====
+const PHASEN = [
+  {id:'planung',        titel:'Planung'},
+  {id:'entwicklung',    titel:'Entwicklung'},
+  {id:'integration',    titel:'Integration'},
+  {id:'betrieb',        titel:'Betrieb'},
+  {id:'kommunikation',  titel:'Kommunikation'},
+  {id:'finanz',         titel:'Finanzen'},
+];
+
+let konfig = { firmenname:'Unsere Firma', stil:'boardOps', modus:'schnell' };
+const STILE = [
+  {id:'klassisch',  label:'Klassisch'},
+  {id:'boardOps',   label:'Boards & Pipelines'},
+  {id:'repoNative', label:'Repo-nativ'},
+];
+
+function renderStilbar(){
+  const el=document.getElementById('stilbar');
+  if(!el) return;
+  el.innerHTML=STILE.map(s=>
+    `<span class="sbtn ${s.id===konfig.stil?'on':''}" onclick="setStil('${s.id}')">${s.label}</span>`
+  ).join('');
+}
+function setStil(s){
+  konfig.stil=s;
+  applyStil();
+  renderStilbar();
+  renderPhase();
+}
+function applyStil(){
+  const b=document.body;
+  b.classList.remove('st-klassisch','st-boardOps','st-repoNative');
+  b.classList.add('st-'+konfig.stil);
+  // Repo-nativ: Haupt-Phasen-Tabs umbenennen, wie man es kennt
+  const nav=document.getElementById('phasen');
+  if(nav) nav.classList.toggle('repo', konfig.stil==='repoNative');
+}
+// Inline wirkende Zusatz-Optik per Phase
+function stilHeaderExtra(){
+  if(konfig.stil==='klassisch')   return 'Sprint 7';
+  if(konfig.stil==='repoNative')  return 'main';
+  return 'Release 1';
+}
+let aktivePhase = 'planung';
+
+function waehle(m){
+  konfig.modus = m;
+  document.getElementById('c-schnell').classList.toggle('on', m==='schnell');
+  document.getElementById('c-eigen').classList.toggle('on', m==='eigen');
+  document.getElementById('setup').classList.toggle('hidden', m!=='eigen');
+}
+function waehleStil(s){
+  konfig.stil = s;
+  ['klassisch','boardOps','repoNative'].forEach(x=>
+    document.getElementById('s-'+x).classList.toggle('on', x===s));
+}
+
+function renderPhasenLeiste(){
+  const el=document.getElementById('phasen');
+  el.innerHTML = PHASEN.map(p=>
+    `<div class="ph ${p.id===aktivePhase?'on':''}" onclick="setPhase('${p.id}')">${p.titel}</div>`
+  ).join('');
+}
+function setPhase(id){ aktivePhase=id; renderPhasenLeiste(); renderPhase(); }
+
+function renderPhase(){
+  const box=document.getElementById('phase-inhalt');
+  const haupt=document.getElementById('content-haupt');
+  // Planung, Integration und Finanzen haben eigene Werkzeug-Skins.
+  const mitSkin = ['planung','entwicklung','integration','betrieb','kommunikation','finanz'];
+  if(mitSkin.includes(aktivePhase)){
+    haupt.classList.add('hidden');
+    box.classList.remove('hidden');
+    box.innerHTML = skinFor(aktivePhase);
+  } else {
+    box.classList.add('hidden');
+    box.innerHTML='';
+    haupt.classList.remove('hidden');
+  }
+}
+
+function skinFor(phase){
+  if(phase==='planung')        return skinPlanung();
+  if(phase==='entwicklung')    return skinEntwicklung();
+  if(phase==='integration')    return skinIntegration();
+  if(phase==='betrieb')        return skinBetrieb();
+  if(phase==='kommunikation')  return skinKommunikation();
+  if(phase==='finanz')         return skinFinanz();
+  return '';
+}
+
+// --- Entwicklung: PR-Liste (GitHub-Anmutung) ---
+function skinEntwicklung(){
+  const prs=[
+    ['#1041','Offline-Cache implementieren','offen',3,2,true],
+    ['#1038','Dark Mode Kontrast fixen','offen',1,0,true],
+    ['#1035','Export: CSV-Encoding','gemergt',1,3,false],
+    ['#1030','Auth-Flow Refactor','gemergt',3,3,false],
+  ];
+  const rows=prs.map(([nr,t,st,plus,minus,checks])=>{
+    const merged = st==='gemergt';
+    const ic = merged ? '<span style="color:#8957E5">⎇</span>' : '<span style="color:#2EA043">⤳</span>';
+    return `<div class="prrow">
+      <span class="ic">${ic}</span>
+      <span class="mid">
+        <div class="t">${t}</div>
+        <div class="m">${nr} · ${st} · +${plus} −${minus}</div>
+      </span>
+      ${checks?'<span class="checks">Checks ✓</span>':''}
+    </div>`;
+  }).join('');
+  const badge = konfig.stil==='klassisch' ? 'Code Review'
+              : konfig.stil==='repoNative' ? 'Pull Requests' : 'Pull Requests';
+  return `<div class="toolhead"><span class="toolbadge">${badge}</span>
+            <span class="phase">Entwicklung · ${stilHeaderExtra()}</span></div>
+          <div class="tabs"><div class="tab on">Pull Requests</div><div class="tab">Issues</div>
+            <div class="tab">Branches</div><div class="tab">Checks</div></div>
+          <div class="prlist">${rows}</div>`;
+}
+
+// --- Betrieb: Monitoring-Dashboard ---
+function skinBetrieb(){
+  const uptime = Math.min(99.99, 98 + eng.quality/100);
+  const latenz = Math.max(80, Math.min(900, 400 - eng.quality*2)).toFixed(0);
+  const fehler = (eng.openBugs*0.3).toFixed(1);
+  const upColor = uptime>=99.5 ? '#2EA043' : '#FFA657';
+  const badge = konfig.stil==='klassisch' ? 'Ops Center'
+              : konfig.stil==='repoNative' ? 'Insights' : 'Monitoring';
+  return `<div class="toolhead"><span class="toolbadge">${badge}</span>
+            <span class="phase">Betrieb · ${stilHeaderExtra()}</span></div>
+          <div class="tabs"><div class="tab on">Übersicht</div><div class="tab">Alarme</div>
+            <div class="tab">Incidents</div><div class="tab">SLO</div></div>
+          <div class="tiles">
+            <div class="tile" style="border-left-color:#2EA043">
+              <div class="l">Uptime</div>
+              <div class="v" style="color:#2EA043">${uptime.toFixed(2)} %</div></div>
+            <div class="tile" style="border-left-color:#FFA657">
+              <div class="l">Offene Bugs</div>
+              <div class="v" style="color:#FFA657">${eng.openBugs}</div></div>
+            <div class="tile" style="border-left-color:#6FC3FF">
+              <div class="l">Latenz p95</div>
+              <div class="v" style="color:#6FC3FF">${latenz} ms</div></div>
+            <div class="tile" style="border-left-color:#FF5630">
+              <div class="l">Fehlerrate</div>
+              <div class="v" style="color:#FF5630">${fehler} %</div></div>
+          </div>
+          <div class="slo">
+            <div class="l">SLO: Verfügbarkeit 99,5 %</div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${uptime}%;background:${upColor}"></div></div>
+          </div>`;
+}
+
+// --- Kommunikation: Chat (Slack-Anmutung) ---
+function skinKommunikation(){
+  const msgs=[
+    ['#standup','Mira','Merke: Offline-Cache ist größer als gedacht — splitte ich auf.','09:12'],
+    ['#standup','Jonas','CI war rot wegen Flaky Test. Fix ist im Review.','09:18'],
+    ['#retro','Mira','Retro: Was hat uns diese Woche gebremst?','16:04'],
+    ['#retro','Team','Zu viele kleine PRs haben uns Kontext gekostet.','16:11'],
+    ['#entscheidungen','Jonas','Beschluss: Feature-Freeze vor dem Release.','17:30'],
+  ];
+  const rows=msgs.map(([k,a,t,tm])=>
+    `<div class="msg">
+       <div class="av">${a[0]}</div>
+       <div><div class="hdr">${a}<span class="tm">${tm} · ${k}</span></div>
+            <div class="txt">${t}</div></div>
+     </div>`).join('');
+  const badge = konfig.stil==='klassisch' ? 'Team Hub'
+              : konfig.stil==='repoNative' ? 'Discussions' : 'Chat';
+  return `<div class="toolhead"><span class="toolbadge">${badge}</span>
+            <span class="phase">Kommunikation · ${stilHeaderExtra()}</span></div>
+          <div class="tabs"><div class="tab on">Kanäle</div><div class="tab">Threads</div>
+            <div class="tab">Standup</div><div class="tab">Retro</div></div>
+          <div class="chat">${rows}</div>`;
+}
+
+// --- Planung: Ticket-Board (Jira-Anmutung) ---
+function skinPlanung(){
+  const spalten={
+    'Backlog':[['Auth-Refactor',8,'Story'],['Export-Modul',5,'Story']],
+    'In Arbeit':[['Offline-Cache',13,'Story'],['Flaky Test',2,'Bug']],
+    'Review':[['Dark Mode',3,'Story']],
+    'Fertig':[['Mehrsprachigkeit',8,'Story']],
+  };
+  let cols='';
+  for(const [name,items] of Object.entries(spalten)){
+    let cards=items.map(([t,p,typ])=>
+      `<div class="tcard ${typ==='Bug'?'bug':''}">
+         <div class="t">${t}</div>
+         <div class="meta">
+           <span class="tchip ${typ==='Bug'?'bug':''}">${typ}</span>
+           <span class="pts">${p}</span>
+         </div>
+       </div>`).join('');
+    cols+=`<div class="col"><h4>${name} ${items.length}</h4>${cards}</div>`;
+  }
+  const badge = konfig.stil==='klassisch' ? 'Sprint Board'
+              : konfig.stil==='repoNative' ? 'Issues' : 'Board';
+  return `<div class="toolhead"><span class="toolbadge">${badge}</span>
+            <span class="phase">Planung · ${stilHeaderExtra()}</span></div>
+          <div class="tabs">
+            <div class="tab">Backlog</div><div class="tab on">Board</div>
+            <div class="tab">Sprints</div><div class="tab">Berichte</div>
+          </div>
+          <div class="board">${cols}</div>`;
+}
+
+// --- Integration: Pipeline (Azure-DevOps-Anmutung) ---
+function skinIntegration(){
+  const ok = eng.ciGreen !== false;
+  const stages=['Build','Test','Analyse','Deploy'];
+  let s='';
+  stages.forEach((n,i)=>{
+    const green = !(i===2 && !ok);
+    s+=`<div class="stage">
+          <div class="dot-stage ${green?'ok':'bad'}">${green?'✓':'✕'}</div>
+          <span>${n}</span>
+        </div>`;
+    if(i<stages.length-1) s+='<span class="chev">›</span>';
+  });
+  const badge = konfig.stil==='klassisch' ? 'Releases'
+              : konfig.stil==='repoNative' ? 'Actions' : 'Pipelines';
+  return `<div class="toolhead"><span class="toolbadge">${badge}</span>
+            <span class="phase">Integration · ${stilHeaderExtra()}</span></div>
+          <div class="tabs"><div class="tab on">Runs</div>
+            <div class="tab">Umgebungen</div><div class="tab">Artefakte</div></div>
+          <div class="pipe">
+            <h4>Run #142 · main</h4>
+            <div class="stages">${s}</div>
+          </div>`;
+}
+
+// --- Finanzen: Hauptbuch (ERP-Anmutung) ---
+function skinFinanz(){
+  const rows = eng.ledger.slice(-12).reverse().map(l=>{
+    const cls = l.amount>0?'pos':(l.amount<0?'neg':'zero');
+    const sign = l.amount>0?'+':(l.amount<0?'−':'');
+    const amt = l.amount===0?'—':sign+eur(l.amount);
+    return `<div class="lrow"><span class="day">T${l.day}</span>
+              <span class="cause">${l.cause}</span>
+              <span class="amt ${cls}">${amt}</span></div>`;
+  }).join('');
+  const badge = konfig.stil==='klassisch' ? 'Controlling'
+              : konfig.stil==='repoNative' ? 'Ledger' : 'Hauptbuch';
+  return `<div class="toolhead"><span class="toolbadge">${badge}</span>
+            <span class="phase">Finanzen · ${stilHeaderExtra()}</span></div>
+          <div class="tabs"><div class="tab on">Buchungen</div><div class="tab">Bilanz</div>
+            <div class="tab">Cashflow</div><div class="tab">Bericht</div></div>
+          <div class="ledger">${rows || '<div class="lrow"><span class="cause">Noch keine Buchungen.</span></div>'}</div>`;
+}
+
+let eng=null, tag=0;
+const eur=v=>{ const neg=v<0; const s=Math.abs(v).toFixed(0);
+  let o=''; for(let i=0;i<s.length;i++){ if(i>0&&(s.length-i)%3===0)o+='.'; o+=s[i]; }
+  return (neg?'−':'')+o+' EUR'; };
+
+function stimmung(){ const q=eng.quality,r=eng.reputation;
+  let s,txt;
+  if(q>=75&&r>=65){s='var(--green)';txt='Aufbruchstimmung';}
+  else if(q>=60&&r>=50){s='var(--green)';txt='Stabil';}
+  else if(q>=40){s='var(--amber)';txt='Angespannt';}
+  else {s='var(--red)';txt='Krise';}
+  return {s,txt};
+}
+
+function render(todayEvents){
+  document.getElementById('tag').textContent=tag;
+  document.getElementById('firmenwert').textContent=eur(eng.firmenwert);
+  document.getElementById('kapital').textContent=eur(eng.capital);
+  document.getElementById('schulden').textContent=eur(eng.debt);
+  document.getElementById('rep-val').textContent=eng.reputation.toFixed(0);
+  document.getElementById('rep-bar').style.width=eng.reputation+'%';
+  document.getElementById('qual-val').textContent=eng.quality.toFixed(0);
+  document.getElementById('qual-bar').style.width=eng.quality+'%';
+  const st=stimmung();
+  document.getElementById('stimmung').innerHTML=
+    `<span class="dot" style="background:${st.s}"></span>`+
+    `Stimmung der Belegschaft: ${st.txt}`;
+  const feed=document.getElementById('feed-items');
+  if(todayEvents.length===0){
+    feed.innerHTML='<div class="item"><span style="color:var(--muted)">Heute kein Ereignis im Repo.</span></div>';
+  } else {
+    feed.innerHTML=todayEvents.map(e=>{
+      const cls=e.amount>0?'pos':(e.amount<0?'neg':'zero');
+      const sign=e.amount>0?'+':'';
+      const amt=e.amount===0?'—':sign+eur(e.amount);
+      return `<div class="item"><span>${e.cause}</span>`+
+             `<span class="amt ${cls}">${amt}</span></div>`+
+             `<div class="recipes">${e.formula}</div>`;
+    }).join('');
+  }
+  const btn=document.getElementById('next');
+  btn.disabled=tag>=90;
+  btn.textContent=tag>=90?'Quartal beendet':`Nächster Tag (${tag}/90)`;
+  if(typeof renderPhase==='function') renderPhase();
+}
+
+function startGame(){
+  if(konfig.modus==='eigen'){
+    const n=document.getElementById('firmenname').value.trim();
+    konfig.firmenname = n || 'Unsere Firma';
+  } else {
+    konfig.firmenname='Unsere Firma'; konfig.stil='boardOps';
+  }
+  eng=new Engine(); tag=0; aktivePhase='planung';
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('buero').classList.remove('hidden');
+  document.getElementById('firmaKopf').textContent = konfig.firmenname;
+  renderPhasenLeiste();
+  render([]);
+  renderPhase();
+}
+function nextDay(){
+  tag++;
+  const evs=signalsFor(tag);
+  evs.forEach(e=>eng.apply(e));
+  const booked=eng.ledger.filter(l=>l.day===tag);
+  render(booked);
+}
+function resetGame(){
+  document.getElementById('buero').classList.add('hidden');
+  document.getElementById('start').classList.remove('hidden');
+  document.getElementById('phase-inhalt').innerHTML='';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+=== SIMULATION 1000 LAEUFE ===
+
+--- Normal (10k, Q60, R50) | Spieler: rusher (42 Laeufe) ---
+  Kapital   : mittel 39786  median 42944  p10 18944  p90 50143
+  Qualitaet : mittel 29.9  median 27.5
+  Firmenwert: mittel 52290
+  Bugs      : mittel 12.7
+  Debt      : mittel 24298
+  Entscheid.: mittel 34.9
+  Insolvenz : 7 / 42 (17%)
+  Raenge    : {C: 30, D: 7, B: 5}
+
+--- Normal (10k, Q60, R50) | Spieler: perfektionist (42 Laeufe) ---
+  Kapital   : mittel 18152  median 18483  p10 4255  p90 32224
+  Qualitaet : mittel 100.0  median 100.0
+  Firmenwert: mittel 74327
+  Bugs      : mittel 2.4
+  Debt      : mittel 5333
+  Entscheid.: mittel 32.7
+  Insolvenz : 13 / 42 (31%)
+  Raenge    : {D: 13, B: 29}
+
+--- Normal (10k, Q60, R50) | Spieler: pragmatiker (42 Laeufe) ---
+  Kapital   : mittel 36897  median 42068  p10 12983  p90 50801
+  Qualitaet : mittel 31.8  median 29.4
+  Firmenwert: mittel 58645
+  Bugs      : mittel 1.6
+  Debt      : mittel 22774
+  Entscheid.: mittel 32.6
+  Insolvenz : 10 / 42 (24%)
+  Raenge    : {B: 13, D: 10, C: 19}
+
+--- Normal (10k, Q60, R50) | Spieler: gierig (42 Laeufe) ---
+  Kapital   : mittel 39206  median 41868  p10 13862  p90 53104
+  Qualitaet : mittel 30.6  median 29.0
+  Firmenwert: mittel 53856
+  Bugs      : mittel 11.4
+  Debt      : mittel 22321
+  Entscheid.: mittel 34.1
+  Insolvenz : 7 / 42 (17%)
+  Raenge    : {C: 29, D: 7, B: 6}
+
+--- Normal (10k, Q60, R50) | Spieler: zufall (42 Laeufe) ---
+  Kapital   : mittel 31340  median 30535  p10 11884  p90 48419
+  Qualitaet : mittel 97.5  median 100.0
+  Firmenwert: mittel 75345
+  Bugs      : mittel 7.0
+  Debt      : mittel 13738
+  Entscheid.: mittel 33.7
+  Insolvenz : 10 / 42 (24%)
+  Raenge    : {B: 32, D: 10}
+
+--- Normal (10k, Q60, R50) | Spieler: passiv (42 Laeufe) ---
+  Kapital   : mittel 27853  median 27647  p10 9956  p90 41440
+  Qualitaet : mittel 98.8  median 100.0
+  Firmenwert: mittel 69688
+  Bugs      : mittel 6.4
+  Debt      : mittel 7524
+  Entscheid.: mittel 0.0
+  Insolvenz : 6 / 42 (14%)
+  Raenge    : {C: 34, D: 6, B: 2}
+
+--- Knapp (3k, Q45, R35, 3 Bugs) | Spieler: rusher (42 Laeufe) ---
+  Kapital   : mittel 12795  median 5216  p10 2212  p90 33052
+  Qualitaet : mittel 31.6  median 36.1
+  Firmenwert: mittel 27549
+  Bugs      : mittel 8.5
+  Debt      : mittel 10655
+  Entscheid.: mittel 16.4
+  Insolvenz : 31 / 42 (74%)
+  Raenge    : {C: 11, D: 31}
+
+--- Knapp (3k, Q45, R35, 3 Bugs) | Spieler: perfektionist (42 Laeufe) ---
+  Kapital   : mittel 1967  median 22  p10 -716  p90 3904
+  Qualitaet : mittel 86.1  median 98.7
+  Firmenwert: mittel 39116
+  Bugs      : mittel 2.6
+  Debt      : mittel 2095
+  Entscheid.: mittel 6.1
+  Insolvenz : 39 / 42 (93%)
+  Raenge    : {D: 39, B: 3}
+
+--- Knapp (3k, Q45, R35, 3 Bugs) | Spieler: pragmatiker (42 Laeufe) ---
+  Kapital   : mittel 9284  median 2970  p10 1174  p90 34949
+  Qualitaet : mittel 38.2  median 43.6
+  Firmenwert: mittel 31239
+  Bugs      : mittel 2.7
+  Debt      : mittel 8405
+  Entscheid.: mittel 11.9
+  Insolvenz : 35 / 42 (83%)
+  Raenge    : {D: 35, C: 6, B: 1}
+
+--- Knapp (3k, Q45, R35, 3 Bugs) | Spieler: gierig (42 Laeufe) ---
+  Kapital   : mittel 9303  median 3322  p10 1396  p90 31788
+  Qualitaet : mittel 37.9  median 43.7
+  Firmenwert: mittel 25985
+  Bugs      : mittel 7.0
+  Debt      : mittel 8452
+  Entscheid.: mittel 11.0
+  Insolvenz : 35 / 42 (83%)
+  Raenge    : {D: 35, C: 6, B: 1}
+
+--- Knapp (3k, Q45, R35, 3 Bugs) | Spieler: zufall (42 Laeufe) ---
+  Kapital   : mittel 6678  median 2424  p10 -198  p90 24134
+  Qualitaet : mittel 76.9  median 79.8
+  Firmenwert: mittel 39212
+  Bugs      : mittel 4.2
+  Debt      : mittel 5036
+  Entscheid.: mittel 10.5
+  Insolvenz : 35 / 42 (83%)
+  Raenge    : {D: 35, B: 7}
+
+--- Knapp (3k, Q45, R35, 3 Bugs) | Spieler: passiv (42 Laeufe) ---
+  Kapital   : mittel 9005  median 3634  p10 -280  p90 27247
+  Qualitaet : mittel 80.7  median 88.3
+  Firmenwert: mittel 41541
+  Bugs      : mittel 4.5
+  Debt      : mittel 4143
+  Entscheid.: mittel 0.0
+  Insolvenz : 29 / 42 (69%)
+  Raenge    : {D: 29, C: 12, B: 1}
+
+--- Tech-Debt-lastig (10k, Q50, Debt 60000) | Spieler: rusher (42 Laeufe) ---
+  Kapital   : mittel 10000  median 10000  p10 10000  p90 10000
+  Qualitaet : mittel 50.0  median 50.0
+  Firmenwert: mittel -17500
+  Bugs      : mittel 0.0
+  Debt      : mittel 60000
+  Entscheid.: mittel 0.0
+  Insolvenz : 42 / 42 (100%)
+  Raenge    : {D: 42}
+
+--- Tech-Debt-lastig (10k, Q50, Debt 60000) | Spieler: perfektionist (42 Laeufe) ---
+  Kapital   : mittel 10000  median 10000  p10 10000  p90 10000
+  Qualitaet : mittel 50.0  median 50.0
+  Firmenwert: mittel -17500
+  Bugs      : mittel 0.0
+  Debt      : mittel 60000
+  Entscheid.: mittel 0.0
+  Insolvenz : 42 / 42 (100%)
+  Raenge    : {D: 42}
+
+--- Tech-Debt-lastig (10k, Q50, Debt 60000) | Spieler: pragmatiker (42 Laeufe) ---
+  Kapital   : mittel 10000  median 10000  p10 10000  p90 10000
+  Qualitaet : mittel 50.0  median 50.0
+  Firmenwert: mittel -17500
+  Bugs      : mittel 0.0
+  Debt      : mittel 60000
+  Entscheid.: mittel 0.0
+  Insolvenz : 42 / 42 (100%)
+  Raenge    : {D: 42}
+
+--- Tech-Debt-lastig (10k, Q50, Debt 60000) | Spieler: gierig (42 Laeufe) ---
+  Kapital   : mittel 10000  median 10000  p10 10000  p90 10000
+  Qualitaet : mittel 50.0  median 50.0
+  Firmenwert: mittel -17500
+  Bugs      : mittel 0.0
+  Debt      : mittel 60000
+  Entscheid.: mittel 0.0
+  Insolvenz : 42 / 42 (100%)
+  Raenge    : {D: 42}
+
+--- Tech-Debt-lastig (10k, Q50, Debt 60000) | Spieler: zufall (42 Laeufe) ---
+  Kapital   : mittel 10000  median 10000  p10 10000  p90 10000
+  Qualitaet : mittel 50.0  median 50.0
+  Firmenwert: mittel -17500
+  Bugs      : mittel 0.0
+  Debt      : mittel 60000
+  Entscheid.: mittel 0.0
+  Insolvenz : 42 / 42 (100%)
+  Raenge    : {D: 42}
+
+--- Tech-Debt-lastig (10k, Q50, Debt 60000) | Spieler: passiv (42 Laeufe) ---
+  Kapital   : mittel 10000  median 10000  p10 10000  p90 10000
+  Qualitaet : mittel 50.0  median 50.0
+  Firmenwert: mittel -17500
+  Bugs      : mittel 0.0
+  Debt      : mittel 60000
+  Entscheid.: mittel 0.0
+  Insolvenz : 42 / 42 (100%)
+  Raenge    : {D: 42}
+
+--- Traumstart (25k, Q80, R70) | Spieler: rusher (42 Laeufe) ---
+  Kapital   : mittel 65636  median 63341  p10 56699  p90 76299
+  Qualitaet : mittel 44.4  median 43.2
+  Firmenwert: mittel 84269
+  Bugs      : mittel 14.3
+  Debt      : mittel 29012
+  Entscheid.: mittel 39.0
+  Insolvenz : 0 / 42 (0%)
+  Raenge    : {B: 42}
+
+--- Traumstart (25k, Q80, R70) | Spieler: perfektionist (42 Laeufe) ---
+  Kapital   : mittel 37212  median 36026  p10 28260  p90 50814
+  Qualitaet : mittel 99.9  median 100.0
+  Firmenwert: mittel 97376
+  Bugs      : mittel 1.9
+  Debt      : mittel 4429
+  Entscheid.: mittel 39.0
+  Insolvenz : 0 / 42 (0%)
+  Raenge    : {B: 38, A: 4}
+
+--- Traumstart (25k, Q80, R70) | Spieler: pragmatiker (42 Laeufe) ---
+  Kapital   : mittel 68616  median 65818  p10 61967  p90 78241
+  Qualitaet : mittel 49.2  median 47.5
+  Firmenwert: mittel 93979
+  Bugs      : mittel 3.0
+  Debt      : mittel 25917
+  Entscheid.: mittel 39.0
+  Insolvenz : 0 / 42 (0%)
+  Raenge    : {B: 42}
+
+--- Traumstart (25k, Q80, R70) | Spieler: gierig (42 Laeufe) ---
+  Kapital   : mittel 65473  median 66107  p10 55930  p90 72506
+  Qualitaet : mittel 45.9  median 47.1
+  Firmenwert: mittel 86495
+  Bugs      : mittel 14.3
+  Debt      : mittel 26988
+  Entscheid.: mittel 39.0
+  Insolvenz : 0 / 42 (0%)
+  Raenge    : {B: 42}
+
+--- Traumstart (25k, Q80, R70) | Spieler: zufall (42 Laeufe) ---
+  Kapital   : mittel 55078  median 56977  p10 42294  p90 65874
+  Qualitaet : mittel 97.6  median 99.8
+  Firmenwert: mittel 103958
+  Bugs      : mittel 8.5
+  Debt      : mittel 13500
+  Entscheid.: mittel 39.0
+  Insolvenz : 0 / 42 (0%)
+  Raenge    : {B: 41, A: 1}
+
+--- Traumstart (25k, Q80, R70) | Spieler: passiv (42 Laeufe) ---
+  Kapital   : mittel 54724  median 53520  p10 44252  p90 71537
+  Qualitaet : mittel 99.7  median 100.0
+  Firmenwert: mittel 103257
+  Bugs      : mittel 6.8
+  Debt      : mittel 9524
+  Entscheid.: mittel 0.0
+  Insolvenz : 0 / 42 (0%)
+  Raenge    : {B: 27, C: 15}
+
+=== GESAMT (1008 Laeufe) ===
+  Insolvenzquote : 50.5%
+  Sieg / Offen / Niederlage : 5 / 494 / 509
+  Entscheidungen je Lauf: mittel 17.5  min 0  max 39
+  Kapital p10/p50/p90 : 2358 / 16517 / 62464
+  Score mittel : 0.344
+  Ledger-Buchungen mittel : 246
+
+=== SPIELERTYPEN IM VERGLEICH (alle Szenarien) ===
+  rusher          | Kapital   32054 | Q  39.0 | Wert    36652 | Insolv  48% | Entsch 22.6 | Score 0.30
+  perfektionist   | Kapital   16833 | Q  84.0 | Wert    48330 | Insolv  56% | Entsch 19.5 | Score 0.40
+  pragmatiker     | Kapital   31199 | Q  42.3 | Wert    41591 | Insolv  52% | Entsch 20.9 | Score 0.33
+  gierig          | Kapital   30996 | Q  41.1 | Wert    37209 | Insolv  50% | Entsch 21.0 | Score 0.29
+  zufall          | Kapital   25774 | Q  80.5 | Wert    50254 | Insolv  52% | Entsch 20.8 | Score 0.42
+  passiv          | Kapital   25395 | Q  82.3 | Wert    49247 | Insolv  46% | Entsch 0.0 | Score 0.32

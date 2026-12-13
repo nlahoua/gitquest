@@ -1,0 +1,34 @@
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+
+include: package:flutter_lints/flutter.yaml
+
+# AV-06: `tool/` gehoert ins Analyze-Gate.
+#
+# WARUM HIER EINE AUSNAHME STEHT (und fuer wen genau)
+#   `tool/*.dart` sind WERKZEUGE, keine App: Messskripte, Balancing-Sweeps
+#   und die Guards. Ihr Zweck ist, auf der Konsole zu BERICHTEN — ein
+#   `print` ist dort die Ausgabe, nicht eine vergessene Debug-Zeile. Die
+#   Regel `avoid_print` schuetzt aber App-Code davor, auf stdout zu
+#   schreiben; im Werkzeug ist genau das der Sinn.
+#
+#   Wir schalten ALSO NUR `avoid_print` fuer ALLE Dateien ab — bewusst
+#   global, weil die App selbst kein `print` benutzt (der Kern nimmt
+#   Ledger/Report, die UI den Logger) und die Werkzeuge es noetig haben.
+#   ALLE uebrigen Regeln (const-Bevorzugung, ungenutzte Importe/Variablen,
+#   Typfehler) gelten weiter fuer `lib/`, `test/` UND `tool/`. Die beim
+#   Einbinden gemessenen echten Befunde (unused_import, unused_element,
+#   unused_local_variable, prefer_const_constructors,
+#   prefer_const_declarations, unnecessary_brace_in_string_interps) wurden
+#   im Code behoben, nicht weggeschlossen.
+#
+#   Der Ausschluss ist eine BEGRUENDETE, eng gefasste Ausnahme — keine
+#   pauschale Deaktivierung der Analyse.
+linter:
+  rules:
+    avoid_print: false
+    prefer_const_constructors: true

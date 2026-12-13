@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PROF-01 (P1): Das Markenlogo für den nativen Splash.
+     Reines Vektor-Drawable (kein Bitmap-Asset, keine mipmap-Abhängigkeit):
+     eine Git-Branch-Gabelung, die zu einem aufsteigenden Balken (Wachstum)
+     wird — dasselbe Motiv wie MarkenMotiv im Flutter-Splash. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Hauptlinie (main branch), senkrecht links. -->
+    <path
+        android:strokeColor="#6FC3FF"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:pathData="M30,18 L30,90" />
+
+    <!-- Abzweigender Branch (Gabelung). -->
+    <path
+        android:strokeColor="#6FC3FF"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:pathData="M30,64 Q66,64 74,38" />
+
+    <!-- Commit-Punkte. -->
+    <path
+        android:fillColor="#6FC3FF"
+        android:pathData="M30,18 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0" />
+    <path
+        android:fillColor="#6FC3FF"
+        android:pathData="M30,90 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0" />
+    <path
+        android:fillColor="#6FC3FF"
+        android:pathData="M78,34 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0" />
+
+    <!-- Aufsteigender Balken (Wachstum), drei Stufen. -->
+    <path
+        android:fillColor="#7EE787"
+        android:pathData="M88,76 L88,92 L96,92 L96,76 Z" />
+    <path
+        android:fillColor="#7EE787"
+        android:pathData="M98,64 L98,92 L106,92 L106,64 Z" />
+</vector>

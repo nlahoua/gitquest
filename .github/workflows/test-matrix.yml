@@ -1,0 +1,244 @@
+name: Tests (parallel)
+
+# Laeuft PARALLEL zu ci.yml, nicht davor. Drei getrennte Jobs, damit man auf
+# einen Blick sieht, WELCHE Ebene rot ist: Logik, Oberflaeche oder Robustheit.
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+    inputs:
+      update_goldens:
+        description: 'Golden-Referenzbilder unter Linux neu erzeugen (--update-goldens)'
+        required: false
+        default: 'false'
+        type: boolean
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Ebene 1: Wirtschafts-Engine, Prozessmodell, Firma.
+  # Reine Logik — schnell, stabil, ohne Gerät.
+  unit:
+    name: Unit (Engine, Prozess, Firma)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: 'stable'
+          cache: true
+      - name: Verify Flutter version (BAU-08 / BAU-09)
+        shell: bash
+        run: flutter --version | grep "Flutter 3.47.7"
+      - run: flutter pub get
+      - run: flutter test test/unit test/smoke_test.dart
+
+  # Ebene 2: Alle Ansichten rendern und zeigen, was sie zeigen sollen.
+  # Faengt genau die Fehlerklassen, die der Nutzer auf dem Handy sieht.
+  widget:
+    name: Widget (Ansichten, Startauswahl, Rahmen)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: 'stable'
+          cache: true
+      - name: Verify Flutter version (BAU-08 / BAU-09)
+        shell: bash
+        run: flutter --version | grep "Flutter 3.47.7"
+      - run: flutter pub get
+      - run: flutter test test/widget
+
+  # QS-08: Unit- und Widget-Tests zusaetzlich unter Windows ausfuehren.
+  windows:
+    name: Windows (Unit, Widget, Smoke)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: 'stable'
+          cache: true
+      - name: Verify Flutter version (BAU-08 / BAU-09)
+        shell: bash
+        run: flutter --version | grep "Flutter 3.47.7"
+      - run: flutter pub get
+      - run: flutter test test/unit test/widget test/smoke_test.dart
+
+  # Ebene 3: Robustheit auf echter Handy-Groesse.
+  # Faengt Layout-Ueberlaeufe (RenderFlex overflow) automatisch.
+  layout:
+    name: Layout (Handy-Groesse, Extremwerte)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: 'stable'
+          cache: true
+      - name: Verify Flutter version (BAU-08 / BAU-09)
+        shell: bash
+        run: flutter --version | grep "Flutter 3.47.7"
+      - run: flutter pub get
+      - run: flutter test test/widget/skins_test.dart --plain-name 'Robustheit'
+
+  # Ebene 4: Visuelle Referenz (Golden-Tests).
+  # Meldet automatisch, wenn eine Aenderung das Aussehen bricht.
+  # Referenzbilder sind auf Linux erzeugt (siehe test/golden/).
+  golden:
+    name: Golden (visuelle Referenz)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: 'stable'
+          cache: true
+      - name: Verify Flutter version (BAU-08 / BAU-09)
+        shell: bash
+        run: flutter --version | grep "Flutter 3.47.7"
+      # Schriften festlegen: Referenzbilder wurden mit dieser Font-Auswahl
+      # erzeugt. Ohne diesen Schritt rendert CI Text anders.
+      - name: Schriften installieren (Paritaet zur Erzeugung)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-dejavu fonts-liberation
+      - run: flutter pub get
+      - name: Golden-Tests pruefen (PR/Push)
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.update_goldens }}
+        run: flutter test test/golden --run-skipped
+      - name: Golden-Referenzbilder unter Linux neu erzeugen (workflow_dispatch)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_goldens }}
+        run: flutter test test/golden --update-goldens --run-skipped
+      - name: Golden-Referenzbilder als Artefakt anhaengen
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_goldens }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-referenzen-linux
+          path: test/golden/goldens/
+          if-no-files-found: error
+
+  # Ebene 5: Balance-Gate (GP-DATA-03).
+  # Die Monte-Carlo-Business-Tests halten die Zielkennzahlen fest
+  # (Siegquote-Band, Insolvenz-Band, "gutes Spiel gewinnt"). Sie sind der
+  # Schutz gegen eine stille Balancing-Regression und muessen bei jedem
+  # Release gruen sein — ein roter Lauf blockiert das Release.
+  balance:
+    name: Balance (Release-Gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: 'stable'
+          cache: true
+      - name: Verify Flutter version (BAU-08 / BAU-09)
+        shell: bash
+        run: flutter --version | grep "Flutter 3.47.7"
+      - run: flutter pub get
+      - name: Balance-Gate (Business-Suite)
+        run: flutter test test/business
+
+
+  # Ebene 7: Lern-Gate (TEC-05, Phase 3 des Reviews).
+  # Die Zusage "Vor- und Nachtest mit fuenf Lernenden zeigt Zuwachs je
+  # Lernziel" war bisher nur Dokument. Dieser Job faehrt sie ausfuehrbar:
+  # zuerst die Messung auf einer GESPIELTEN Partie (Werkzeug, meldet das
+  # Urteil und faellt, wenn die Partie die Messung nicht mehr traegt), dann
+  # das Urteil als Test. Faellt der Job, ist die Lernschicht kaputt — nicht
+  # die Balance.
+  lern:
+    name: Lern-Gate (Phase 3)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: 'stable'
+          cache: true
+      - name: Verify Flutter version (BAU-08 / BAU-09)
+        shell: bash
+        run: flutter --version | grep "Flutter 3.47.7"
+      - run: flutter pub get
+      - name: Rätsel ausführen (Lerninhalte prüfen)
+        run: dart run tool/pruefe_raetsel.dart
+      - name: Lern-Gate (Messung auf gespielter Partie)
+        run: dart run tool/lern_gate_check.dart
+      - name: Lern-Gate (Urteil als Test)
+        run: flutter test test/business/lern_gate_test.dart
+
+  # Ebene 8: Bildschirm-Rundgang (QA-01 / QS-09).
+  # Spielt eine ganze Partie mit ECHTER Schrift (Roboto + Material-Icons aus
+  # dem Flutter-Cache) in allen vier Varianten (dunkel, hell, gross, klein),
+  # legt nummerierte PNGs unter build/rundgang/<variante>/ ab und haengt sie
+  # als Artefakt an.
+  rundgang:
+    name: Rundgang (QA-01 / QS-09, alle 4 Varianten)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: 'stable'
+          cache: true
+      - name: Verify Flutter version (BAU-08 / BAU-09)
+        shell: bash
+        run: flutter --version | grep "Flutter 3.47.7"
+      - run: flutter pub get
+      - name: Bildschirm-Rundgang (dunkel, hell, gross, klein)
+        run: |
+          for v in dunkel hell gross klein; do
+            flutter test tool/rundgang/rundgang_test.dart --dart-define=VARIANTE=$v
+          done
+      - name: Bilder als Artefakt anhängen
+        uses: actions/upload-artifact@v4
+        with:
+          name: rundgang-bilder
+          path: build/rundgang/
+          if-no-files-found: error
+
+  # Ebene 9: Perspektiven- & Rollen-Dashboard-Gate (DSH-10 / ROL-03).
+  # Prüft für alle 6 V1-Rollen (CEO, CFO, COO, CTO, PO, Dev) die Obergrenzen
+  # (<= 6 Kennzahlen, <= 3 Aufgaben, <= 12 tippbare Elemente), 360x640 @ 130 %,
+  # Rollenwechsel < 100 ms, den 100-Tage-Determinismus (ROL-03) und legt das
+  # Messprotokoll als Artefakt ab.
+  perspektiven:
+    name: Perspektiven (DSH-10 / ROL-03)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: 'stable'
+          cache: true
+      - name: Verify Flutter version (BAU-08 / BAU-09)
+        shell: bash
+        run: flutter --version | grep "Flutter 3.47.7"
+      - run: flutter pub get
+      - name: Perspektiven-Kernel & Determinismus (ROL-01..06, DSH-01..06, AFG-01..06)
+        run: |
+          mkdir -p build/perspektiven
+          flutter test test/unit/rollen_dashboard_kern_test.dart | tee build/perspektiven/kern_protokoll.txt
+      - name: Perspektiven-Dashboards & Messgrößen (DSH-06..10)
+        run: |
+          flutter test test/widget/rollen_dashboard_test.dart | tee build/perspektiven/widget_protokoll.txt
+      - name: Messprotokoll als Artefakt anhängen
+        uses: actions/upload-artifact@v4
+        with:
+          name: perspektiven-protokoll
+          path: build/perspektiven/
+          if-no-files-found: error

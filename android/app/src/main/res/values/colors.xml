@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PROF-01 (P1): Markenfarben des nativen Launchs. Der Hintergrund ist
+     derselbe dunkle Ton wie der Flutter-Splash (0xFF12141A) — so ist der
+     Übergang vom Android-Fenster in die Flutter-Oberfläche nahtlos und es
+     gibt kein weißes Aufblitzen. -->
+<resources>
+    <color name="launch_hintergrund">#12141A</color>
+</resources>

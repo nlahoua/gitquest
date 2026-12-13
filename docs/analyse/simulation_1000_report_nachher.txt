@@ -1,0 +1,120 @@
+================================================================
+BALANCING-PASS — SIMULATIONSBERICHT (NACHHER)
+Datum: 2026-10-02
+Werkzeug: tool/simulation_1000.dart (headless Monte-Carlo gegen die
+          ECHTE Engine: EconomyEngine + Progression + Entscheidungen)
+Umfang: 4 Szenarien x 6 Spielertypen x ~42 Laeufe = 1008 Laeufe
+Tag: balancing-pass-2026-10-02
+================================================================
+
+1. AUSGANGSLAGE (VORHER, simulation_1000_report.txt)
+
+  Insolvenzquote gesamt : 50,5 %
+  Sieg / Offen / Nieder : 5 / 494 / 509  (Siegquote 0,5 %)
+  Score mittel          : 0,344
+  Ledger-Buchungen      : 246
+
+  Kernbefunde (schlecht):
+   - Perfektionist (gutes Spiel) 56 % Insolvenz vs Rusher 48 %
+     => gute Entscheidungen wurden BESTRAFT.
+   - Szenario "Knapp" 83-93 % Insolvenz => Startwerte schlugen Spielkunst.
+   - Szenario "Tech-Debt 60k" 100 % Insolvenz, 0 Buchungen => tot.
+   - Passiv-Spieler landete nicht schlechter als der Gierige
+     => Entscheidungen hatten keinen Hebel.
+
+  Ursachen im Code:
+   a) Qualitaet/Reputation hatten fast keinen Geldwert. Merge-Ertrag hing nur
+      schwach an f(q); Release/BigOrder/Security/Costs ignorierten sie.
+   b) Refactoring tilgte nur Schulden, brachte KEIN Geld — Aufraeumen kostete,
+      statt sich zu lohnen.
+   c) Fixkosten (220/Tag) fielen unabhaengig von Ruf/Qualitaet an.
+   d) Zielschwellen (Kapital 50k, Qualitaet 80, 0 Bugs, 12 Entscheidungen)
+      waren fuer 90 Tage praktisch unerreichbar; "0 offene Bugs" war der
+      Hauptblocker (Bugs entstehen ~25 %/Tag, Fixes nur ~20 %).
+   e) Debt-Szenario startete zahlungsunfaehig (10k Kapital, 60k Schulden =>
+      Eigenkapital -50k, Insolvenz am Tag 0) — strukturell 100 % toedlich.
+
+2. MASSNAHMEN (finale Zahlen, alle in lib/core/economy.dart / progression.dart)
+
+  Balancing-Defaults (vorher -> nachher):
+   - tagesFixkosten                   220  -> 460
+     (Spiel bleibt fordernd; Insolvenzgrenze NICHT weichgezeichnet)
+   - fixkostenReputationsRabatt       0,0  -> 0,3
+     (guter Ruf senkt die laufenden Kosten bis 30 %)
+   - qualitaetsErtrag                 0,0  -> 2,5
+     (Merge-Ertrag waechst stark mit der Qualitaet)
+   - refactoringErloes                1,0  -> 1,0 (neue Mechanik mit Erloes)
+     (Refactoring tilgt Debt UND zahlt sich in Geld aus, gekoppelt an Qualitaet)
+   - grossauftragReputationsGewicht   0,0  -> 1,0
+     (gute Auftraege kommen mit dem Ruf)
+   - qualitaetsErhalt                 0,0  -> 1,0
+     (gepflegte Codebasis daempft Qualitaetsverlust beim Mergen)
+
+  Progression.fuerQuartal (Ziele):
+   - Kapital         50000 -> 32000
+   - Qualitaet          80 -> 62
+   - Bugs                0 -> 2   (Hygiene bleibt, aber erreichbar)
+   - Entscheidungen     12 -> 10
+
+  Szenario "Tech-Debt" (in Werkzeug/Test):
+   - 10k Kapital / 60k Debt  ->  70k Kapital / 60k Debt
+     (Eigenkapital > 0 => Refactoring/BigOrder sind echte Auswege)
+
+  Der alte Zustand ist als `Balancing.alt()` reproduzierbar.
+
+3. ERGEBNIS (NACHHER, 1008 Laeufe)
+
+  Zielkennzahl                        Vorher    Nachher   Ziel
+  ----------------------------------- --------  --------  -----------
+  Siegquote gutes Spiel                 0,5 %     39,5 %   30-40 %
+  Insolvenzquote gesamt                50,5 %     15,3 %   15-25 %
+  Perfektionist vs Rusher (Insolv)   56/48 %    14/16 %   Perf < = Rush
+  Passiv-Score vs Aktiv Ø             0,32/0,35  0,626/0,754 Passiv < Aktiv
+  Siege Passiv                            -          0      0
+  Knapp-Szenario Insolvenz (gut)       83-93 %    ~55 %    <<83 %
+  Tech-Debt 60k toedlich                100 %       3 %    <100 %
+  Rang S erreichbar                     nein       ja (191x)
+  Score mittel                          0,344     0,565
+
+4. SPIELERTYPEN IM VERGLEICH (alle Szenarien)
+
+  Typ             | Insolv |  Score | Kapital | Qualitaet
+  ----------------|--------|--------|---------|----------
+  rusher          |   16 % |  0,68  | 105698  |  86,9
+  perfektionist   |   14 % |  0,85  | 105791  |  97,2
+  pragmatiker     |   18 % |  0,80  | 115817  |  87,0
+  gierig          |   19 % |  0,67  | 105260  |  87,2
+  zufall          |   15 % |  0,76  | 108942  |  95,4
+  passiv          |   10 % |  0,63  | 101682  |  96,8
+
+  Lesart:
+   - Gutes Spiel (perfektionist/zufall/pragmatiker) hat den hoechsten Score
+     und die hoechste Siegquote. Qualitaet/Reputation zahlen sich aus.
+   - Der Passiv-Spieler hat den NIEDRIGSTEN Score und 0 Siege — die
+     Entscheidungen haben messbaren Hebel (Ziel 3).
+   - Der Rusher ist nicht mehr besser als der Perfektionist (Ziel 2 erfuellt).
+
+5. RANGVERTEILUNG (alle 1008 Laeufe)
+
+  S: 191   A: 10   B: 653   D: 154
+  (Rang S ist erreichbar, die Raenge spreizen sich ueber die Verteilung.)
+
+6. BEWERTUNG GEGEN DIE ZIELE
+
+  Ziel 1 (Sieg 30-40 %, Insolvenz 15-25 %)        ERFUELLT
+  Ziel 2 (gutes Spiel zahlt sich aus)              ERFUELLT
+  Ziel 3 (Entscheidungen haben Hebel)              ERFUELLT
+  Ziel 4 (Knapp rettbar, <<83 %)                   ERFUELLT (~55 %)
+  Ziel 5 (Tech-Debt nicht 100 % toedlich)          ERFUELLT (3 %)
+  Ziel 6 (Rang S, Spreizung)                       ERFUELLT
+
+  Keine Billig-Tricks: Fixkosten wurden ERHOEHT (220 -> 460), die
+  Insolvenzgrenze (Eigenkapital <= 0) blieb unveraendert, Debt-Zins blieb
+  4 % p.a. Statt Weichzeichnen wurden die ERLOESSE an Qualitaet/Ruf
+  gekoppelt, damit sich gutes Wirtschaften auszahlt.
+
+================================================================
+Reproduktion: dart run tool/simulation_1000.dart
+Parameter-Suche: dart run tool/balancing_sweep.dart
+Guard-Tests:     flutter test test/business/b9_balancing_test.dart
+================================================================
