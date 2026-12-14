@@ -149,6 +149,6 @@ python tools/check_brand_and_secrets.py && python tools/check_links.py
 
 ## Documentation & License
 
-[`docs/evaluation.md`](docs/evaluation.md) · [`docs/pm-transfer.md`](docs/pm-transfer.md) · [`docs/design-decisions.md`](docs/design-decisions.md) · [`docs/lessons-learned.md`](docs/lessons-learned.md) · [`docs/oekonomie/modell.md`](docs/oekonomie/modell.md) · [`analysis/README.md`](analysis/README.md) · [`docs/datenschutz.md`](docs/datenschutz.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md)
+[`docs/evaluation.md`](docs/evaluation.md) · [`docs/pm-transfer.md`](docs/pm-transfer.md) · [`docs/design-decisions.md`](docs/design-decisions.md) · [`docs/lessons-learned.md`](docs/lessons-learned.md) · [`docs/oekonomie/modell.md`](docs/oekonomie/modell.md) · [`docs/PlayStore-Deployment-Automation.md`](docs/PlayStore-Deployment-Automation.md) · [`analysis/README.md`](analysis/README.md) · [`docs/datenschutz.md`](docs/datenschutz.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md)
 
 Licensed under the [**MIT License**](LICENSE) (`Copyright (c) 2026 Lahouague Nizar`). Bundled *JetBrains Mono* font is licensed under SIL OFL 1.1 (`assets/fonts/OFL.txt`).
