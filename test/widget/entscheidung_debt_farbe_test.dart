@@ -11,9 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gitquest/core/entscheidung.dart';
 import 'package:gitquest/core/wirkung_farbe.dart';
 import 'package:gitquest/render/entscheidung_skin.dart';
+import 'package:gitquest/ui/tokens/tokens.dart';
 
-const _gruen = Color(0xFF6BE39B);
-const _rot = Color(0xFFFF5630);
+const _gruen = Farben.erfolgText;
+const _rot = Farben.gefahr;
 
 Widget _huelle(Widget child) => MaterialApp(
       theme: ThemeData.dark(useMaterial3: true),

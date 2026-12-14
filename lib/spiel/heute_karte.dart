@@ -38,71 +38,102 @@ class HeuteKarte extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final erste = sachen.isNotEmpty ? sachen.first : null;
+    final deltaFarbe = kasseDelta >= 0 ? Farben.erfolgText : Farben.gefahr;
     return Container(
       key: const Key('heute-karte'),
       margin: const EdgeInsets.fromLTRB(
           Abstaende.m, Abstaende.s, Abstaende.m, Abstaende.s),
-      padding: const EdgeInsets.all(Abstaende.m),
       decoration: BoxDecoration(
-        color: Farben.flaeche2,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Farben.flaeche2, Farben.flaeche1],
+        ),
         borderRadius: BorderRadius.circular(KitRadien.karte),
-        border: const Border(left: BorderSide(color: Farben.akzent, width: 3)),
+        border: Border.all(color: Farben.rahmenKarte.withValues(alpha: 0.85)),
+        boxShadow: Tiefe.karte.schattenListe,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(KitRadien.karte),
+        child: Container(
+          padding: const EdgeInsets.all(Abstaende.m),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Farben.akzent, width: 2)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Heute',
-                  style: TextStyle(
-                      color: Farben.textPrimaer,
-                      fontSize: typoLabel,
-                      fontWeight: FontWeight.w700)),
-              const Spacer(),
-              // Tagesbilanz: Kasse Δ des letzten Tages.
+              Row(
+                children: [
+                  const Text('Heute',
+                      style: TextStyle(
+                          color: Farben.textPrimaer,
+                          fontSize: typoLabel,
+                          fontWeight: FontWeight.w700)),
+                  const Spacer(),
+                  // Tagesbilanz: Kasse Δ des letzten Tages.
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Abstaende.s,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: deltaFarbe.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(KitRadien.kreis),
+                      border:
+                          Border.all(color: deltaFarbe.withValues(alpha: 0.35)),
+                    ),
+                    child: Text(
+                      formatGeld(kasseDelta, mitVorzeichen: kasseDelta >= 0),
+                      style: TextStyle(
+                        color: deltaFarbe,
+                        fontSize: typoMikro,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Abstaende.s),
               Text(
-                formatGeld(kasseDelta, mitVorzeichen: kasseDelta >= 0),
-                style: TextStyle(
-                  color: kasseDelta >= 0 ? Farben.erfolg : Farben.gefahr,
-                  fontSize: typoMikro,
-                  fontWeight: FontWeight.w700,
+                erste?.titel ?? 'Kein offener Punkt',
+                style: const TextStyle(
+                  color: Farben.textPrimaer,
+                  fontSize: typoTextKlein,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
+              if (meldungen.isNotEmpty) ...[
+                const SizedBox(height: Abstaende.s),
+                for (final m in meldungen.take(5))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text('· $m',
+                        style: const TextStyle(
+                            color: Farben.textGedaempft,
+                            fontSize: typoMetaFein)),
+                  ),
+              ],
+              const SizedBox(height: Abstaende.m),
+              // NAV-06: GENAU EIN Knopf als Hauptaktion — aber nur, wenn es eine
+              // offene Sache gibt. Ohne offene Sache bleibt der "Weiter"-Knopf
+              // der Fusszeile die EINE Aktion (kein zweiter "Weiter"-Text, der
+              // kollidieren koennte).
+              if (erste != null)
+                SpielKnopf(
+                  key: const Key('heute-hauptaktion'),
+                  beschriftung: erste.aktion,
+                  rolle: KnopfRolle.primaer,
+                  // START-02: Das Verb kann laenger sein als der enge Karten-
+                  // Slot (z. B. "Rätsel lösen · +250 €") — dann kuerzen statt
+                  // ueberlaufen.
+                  kuerzen: true,
+                  onDruck: () => onHauptaktion(erste),
+                ),
             ],
           ),
-          const SizedBox(height: Abstaende.s),
-          Text(
-            erste?.titel ?? 'Kein offener Punkt',
-            style: const TextStyle(
-                color: Farben.textPrimaer, fontSize: typoTextKlein),
-          ),
-          if (meldungen.isNotEmpty) ...[
-            const SizedBox(height: Abstaende.s),
-            for (final m in meldungen.take(5))
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text('· $m',
-                    style: const TextStyle(
-                        color: Farben.textGedaempft, fontSize: typoMetaFein)),
-              ),
-          ],
-          const SizedBox(height: Abstaende.m),
-          // NAV-06: GENAU EIN Knopf als Hauptaktion — aber nur, wenn es eine
-          // offene Sache gibt. Ohne offene Sache bleibt der "Weiter"-Knopf
-          // der Fusszeile die EINE Aktion (kein zweiter "Weiter"-Text, der
-          // kollidieren koennte).
-          if (erste != null)
-            SpielKnopf(
-              key: const Key('heute-hauptaktion'),
-              beschriftung: erste.aktion,
-              rolle: KnopfRolle.primaer,
-              // START-02: Das Verb kann laenger sein als der enge Karten-
-              // Slot (z. B. "Rätsel lösen · +250 €") — dann kuerzen statt
-              // ueberlaufen.
-              kuerzen: true,
-              onDruck: () => onHauptaktion(erste),
-            ),
-        ],
+        ),
       ),
     );
   }

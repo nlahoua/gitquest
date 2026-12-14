@@ -59,6 +59,7 @@ class RollenDashboardAnsicht extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Farben.flaeche1,
+      barrierColor: Farben.flaeche0.withValues(alpha: 0.78),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(KitRadien.sheet),
@@ -82,6 +83,7 @@ class RollenDashboardAnsicht extends StatelessWidget {
     final p = PerspektivenKatalog.fuer(rolle);
     return showDialog<void>(
       context: context,
+      barrierColor: Farben.flaeche0.withValues(alpha: 0.86),
       builder: (ctx) => _RollenKarteDialog(perspektive: p),
     );
   }
@@ -97,6 +99,7 @@ class RollenDashboardAnsicht extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Farben.flaeche1,
+      barrierColor: Farben.flaeche0.withValues(alpha: 0.78),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(KitRadien.sheet),
@@ -276,11 +279,16 @@ class RollenDashboardAnsicht extends StatelessWidget {
             child: LayoutBuilder(
               builder: (ctx, constraints) {
                 final textFaktor = MediaQuery.textScalerOf(ctx).scale(1.0);
-                final zweispaltig =
-                    constraints.maxWidth >= 320 && textFaktor <= 1.15;
-                final breite = zweispaltig
-                    ? (constraints.maxWidth - Abstaende.s) / 2
-                    : constraints.maxWidth;
+                final spalten =
+                    (constraints.maxWidth >= 680 && textFaktor <= 1.15)
+                        ? 3
+                        : (constraints.maxWidth >= 320 && textFaktor <= 1.15
+                            ? 2
+                            : 1);
+                final breite = spalten == 1
+                    ? constraints.maxWidth
+                    : (constraints.maxWidth - Abstaende.s * (spalten - 1)) /
+                        spalten;
                 return Wrap(
                   spacing: Abstaende.s,
                   runSpacing: Abstaende.s,
@@ -308,6 +316,9 @@ class RollenDashboardAnsicht extends StatelessWidget {
   Widget _baueKompaktKopf(BuildContext context) {
     final p = lagebild.perspektive;
     final istFuehrungOderLeitung = p.ebene != RollenEbene.umsetzung;
+    final statusFarbe = RisikoAmpelBadge.farbeFuer(lagebild.kernfrageAmpel);
+    final viewportH = MediaQuery.sizeOf(context).height;
+    final buehnenHoehe = viewportH <= 660 ? 82.0 : 124.0;
     return Container(
       margin: const EdgeInsets.fromLTRB(
         Abstaende.m,
@@ -318,50 +329,104 @@ class RollenDashboardAnsicht extends StatelessWidget {
       decoration: BoxDecoration(
         color: Farben.flaeche1,
         borderRadius: BorderRadius.circular(KitRadien.karte),
-        border: Border.all(color: Farben.rahmenKarte),
+        border: Border.all(color: Farben.rahmenKarte.withValues(alpha: 0.8)),
+        boxShadow: Tiefe.karte.schattenListe,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: 76,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                BueroSzeneIso(
-                  szene: _kompakteSzene(),
-                  animiert: false,
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Abstaende.m,
+              vertical: Abstaende.xs + 1,
+            ),
+            decoration: BoxDecoration(
+              color: Farben.flaeche3,
+              border: Border(
+                bottom: BorderSide(
+                  color: Farben.rahmen.withValues(alpha: 0.7),
                 ),
-                Positioned(
-                  left: Abstaende.s,
-                  top: Abstaende.s,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Abstaende.s,
-                      vertical: Abstaende.xs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Farben.flaeche0.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(KitRadien.chip),
-                    ),
-                    child: Text(
-                      '${firma.name} · Perspektive: ${p.kuerzel}',
-                      style: const TextStyle(
-                        color: Farben.textPrimaer,
-                        fontSize: typoMetaFein,
-                        fontWeight: FontWeight.w700,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: Abstaende.s,
+                  height: Abstaende.s,
+                  decoration: BoxDecoration(
+                    color: statusFarbe,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: statusFarbe.withValues(alpha: 0.5),
+                        blurRadius: 6,
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Abstaende.s),
+                Expanded(
+                  child: Text(
+                    '${firma.name} · Perspektive: ${p.kuerzel}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Farben.textPrimaer,
+                      fontSize: typoMetaFein,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
+                const SizedBox(width: Abstaende.s),
+                RisikoAmpelBadge(stufe: lagebild.kernfrageAmpel, kompakt: true),
               ],
             ),
           ),
-          Padding(
+          SizedBox(
+            height: buehnenHoehe,
+            child: ClipRect(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  BueroSzeneIso(
+                    szene: _kompakteSzene(),
+                    animiert: false,
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: Abstaende.l,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Farben.flaeche1.withValues(alpha: 0.0),
+                            Farben.flaeche1.withValues(alpha: 0.72),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Container(
             padding: const EdgeInsets.symmetric(
               horizontal: Abstaende.s,
-              vertical: Abstaende.xs,
+              vertical: Abstaende.s,
+            ),
+            decoration: BoxDecoration(
+              color: Farben.flaeche1,
+              border: Border(
+                top: BorderSide(
+                  color: Farben.rahmen.withValues(alpha: 0.7),
+                ),
+              ),
             ),
             child: Wrap(
               spacing: Abstaende.xs,
@@ -386,13 +451,13 @@ class RollenDashboardAnsicht extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: Abstaende.s,
-                          vertical: Abstaende.xs,
+                          vertical: Abstaende.xs + 2,
                         ),
                         decoration: BoxDecoration(
-                          color: Farben.akzent.withValues(alpha: 0.18),
+                          color: Farben.akzent.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(KitRadien.chip),
                           border: Border.all(
-                            color: Farben.akzent.withValues(alpha: 0.6),
+                            color: Farben.akzent.withValues(alpha: 0.55),
                           ),
                         ),
                         child: Row(
@@ -442,11 +507,12 @@ class RollenDashboardAnsicht extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: Abstaende.s,
-                            vertical: Abstaende.xs,
+                            vertical: Abstaende.xs + 2,
                           ),
                           decoration: BoxDecoration(
                             color: Farben.flaeche3,
                             borderRadius: BorderRadius.circular(KitRadien.chip),
+                            border: Border.all(color: Farben.rahmenKarte),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
@@ -492,12 +558,13 @@ class RollenDashboardAnsicht extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: Abstaende.s,
-                              vertical: Abstaende.xs,
+                              vertical: Abstaende.xs + 2,
                             ),
                             decoration: BoxDecoration(
                               color: Farben.flaeche3,
                               borderRadius:
                                   BorderRadius.circular(KitRadien.chip),
+                              border: Border.all(color: Farben.rahmenKarte),
                             ),
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
@@ -536,12 +603,13 @@ class RollenDashboardAnsicht extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: Abstaende.s,
-                              vertical: Abstaende.xs,
+                              vertical: Abstaende.xs + 2,
                             ),
                             decoration: BoxDecoration(
                               color: Farben.flaeche3,
                               borderRadius:
                                   BorderRadius.circular(KitRadien.chip),
+                              border: Border.all(color: Farben.rahmenKarte),
                             ),
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
@@ -576,6 +644,7 @@ class RollenDashboardAnsicht extends StatelessWidget {
   }
 
   Widget _baueKernfrageKarte(BuildContext context) {
+    final ampelFarbe = RisikoAmpelBadge.farbeFuer(lagebild.kernfrageAmpel);
     return Container(
       key: const Key('dashboard-kernfrage-karte'),
       margin: const EdgeInsets.symmetric(
@@ -584,12 +653,22 @@ class RollenDashboardAnsicht extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(Abstaende.m),
       decoration: BoxDecoration(
-        color: Farben.flaeche1,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(
+              ampelFarbe.withValues(alpha: 0.08),
+              Farben.flaeche2,
+            ),
+            Farben.flaeche1,
+          ],
+        ),
         borderRadius: BorderRadius.circular(KitRadien.karte),
         border: Border.all(
-          color: RisikoAmpelBadge.farbeFuer(lagebild.kernfrageAmpel)
-              .withValues(alpha: 0.55),
+          color: ampelFarbe.withValues(alpha: 0.45),
         ),
+        boxShadow: Tiefe.karte.schattenListe,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -826,9 +905,10 @@ class _RollenKarteDialog extends StatelessWidget {
     return AlertDialog(
       key: const Key('rollen-karte-dialog'),
       backgroundColor: Farben.flaeche1,
+      surfaceTintColor: Farben.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(KitRadien.karte),
-        side: const BorderSide(color: Farben.rahmenKarte),
+        side: const BorderSide(color: Farben.rahmenHoch),
       ),
       title: Row(
         children: [

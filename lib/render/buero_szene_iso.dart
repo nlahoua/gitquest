@@ -320,7 +320,8 @@ class BueroSzeneIsoDaten {
       };
 }
 
-/// Zeichnet die isometrische Buero-Buehne.
+/// Zeichnet die "Live Repo & Engineering Telemetry"-Buehne im
+/// Apple-/Tesla-Cockpit-Stil ("Euer Repo ist eine Firma").
 ///
 /// [t] ist die Leerlauf-Phase (0..1) — kein Zufall, kein DateTime.
 /// [bewegungReduziert] kappt die Bewegung (AAA-QA-01).
@@ -339,321 +340,630 @@ class BueroSzeneIsoPainter extends BueroSzenePainter {
   /// Die effektive Phase: bei reduzierter Bewegung fest 0 (Standbild).
   double get _phase => bewegungReduziert ? 0 : t;
 
-  /// Das Rauten-Seitenverhaeltnis 2:1 (Art-Bible).
-  static const double _rauteX = 2.0;
-
   @override
   void paint(Canvas canvas, Size size) {
-    // Grund + Boden (der Grund traegt die Zustands-Toenung bereits als
-    // grosse Flaeche — Squint-Test).
-    _hintergrund(canvas, size);
-    _buehne(canvas, size);
-    _rautenRaster(canvas, size);
-    _raeume(canvas, size);
-    _emblem(canvas, size);
-    _figuren(canvas, size);
+    if (size.width <= 0 || size.height <= 0) return;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    _hintergrundUndGrid(canvas, size);
+    _telemetrieFluegel(canvas, size);
+    _datenAutobahnUndKern(canvas, size);
+    _squadPods(canvas, size);
+    canvas.restore();
   }
 
-  // --- Bausteine -----------------------------------------------------------
+  /// Der zustandstypische Lichtton (heller bei normal, tiefer bei Krise)
+  /// fuer klares visuelles Feedback und den Squint-Test (AAA-SZN-04).
+  Color get _lichtAkzent => switch (iso.zustand) {
+        Firmzustand.normal => Farben.erfolgText,
+        Firmzustand.druck => Farben.warnung,
+        Firmzustand.krise => Farben.gefahr,
+      };
 
-  /// Der Grund: eine grosse, kontraststarke Zustandsflaeche (AAA-SZN-04).
-  /// Sie ist die flaechigste Farbwirkung der Szene — auch unscharf lesbar.
-  void _hintergrund(Canvas canvas, Size size) {
-    final akzent = iso.akzent;
-    // Grosser Verlauf von oben (Grund) nach unten (Zustands-Toenung). Der
-    // Ton deckt die GANZE Flaeche — so kippt der Squint-Eindruck je
-    // Zustand MESSBAR. Die Toenung ist kraeftig (0.62), damit das
-    // zusammengekniffene Auge den Zustand als FLaeCHE liest, nicht als
-    // Detail.
-    final verlauf = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          Color.alphaBlend(
-            akzent.withValues(alpha: 0.30),
-            Farben.flaeche0,
-          ),
-          // Zustands-Toenung unten kraeftig, damit der Unterschied gross ist.
-          Color.alphaBlend(
-            akzent.withValues(alpha: 0.70),
-            Farben.flaeche0,
-          ),
-        ],
-      ).createShader(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, verlauf);
-  }
+  // --- Schicht 1: Obsidian-Studio & Tesla-Perspektiv-Horizont ----------------
 
-  /// Die Buehnen-Flaeche: das Haupt-Rautenfeld, auf dem die Raeume stehen.
-  /// Die Fuellung ist der Zustandston — bewusst FLACH, damit der Squint-Test
-  /// darueber greift.
-  void _buehne(Canvas canvas, Size size) {
-    final akzent = iso.akzent;
-    final mitte = Offset(size.width * 0.5, size.height * 0.56);
-    final halbB = size.width * 0.46; // halbe Breite der Buehne
-    final halbH = halbB / _rauteX; // 2:1
+  void _hintergrundUndGrid(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final licht = _lichtAkzent;
 
-    final raute = Path()
-      ..moveTo(mitte.dx, mitte.dy - halbH)
-      ..lineTo(mitte.dx + halbB, mitte.dy)
-      ..lineTo(mitte.dx, mitte.dy + halbH)
-      ..lineTo(mitte.dx - halbB, mitte.dy)
-      ..close();
+    final obenAlpha = switch (iso.zustand) {
+      Firmzustand.normal => 0.16,
+      Firmzustand.druck => 0.22,
+      Firmzustand.krise => 0.06,
+    };
+    final untenAlpha = switch (iso.zustand) {
+      Firmzustand.normal => 0.42,
+      Firmzustand.druck => 0.50,
+      Firmzustand.krise => 0.20,
+    };
 
-    canvas.drawPath(
-      raute,
+    canvas.drawRect(
+      Offset.zero & size,
       Paint()
-        ..color = Color.alphaBlend(
-          akzent.withValues(alpha: 0.55),
-          Farben.flaeche2,
-        ),
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.alphaBlend(
+              licht.withValues(alpha: obenAlpha),
+              Farben.flaeche0,
+            ),
+            Color.alphaBlend(
+              licht.withValues(alpha: untenAlpha),
+              Farben.flaeche0,
+            ),
+          ],
+        ).createShader(Offset.zero & size),
     );
-    canvas.drawPath(
-      raute,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = akzent.withValues(alpha: 0.85),
-    );
-  }
 
-  /// Das 2:1-Rauten-Raster auf der Buehne (Art-Bible-Vorgabe). Feine Linien,
-  /// KEINE Fuellung — sie strukturieren nur.
-  void _rautenRaster(Canvas canvas, Size size) {
-    final linie = Paint()
+    // Radiales Studio-Halo hinter dem zentralen Repo-Kern.
+    final kernCenter = Offset(w * 0.5, h * 0.36);
+    final haloRadius = math.max(w, h) * 0.52;
+    final haloAlpha = switch (iso.zustand) {
+      Firmzustand.normal => 0.34,
+      Firmzustand.druck => 0.40,
+      Firmzustand.krise => 0.18,
+    };
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            licht.withValues(alpha: haloAlpha),
+            licht.withValues(alpha: 0.0),
+          ],
+        ).createShader(Rect.fromCircle(center: kernCenter, radius: haloRadius)),
+    );
+
+    // Subtiles Perspektiv-Telemetriegitter am unteren Horizont (Tesla-FSD-Stil).
+    final horizonY = h * 0.54;
+    final gridPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = Farben.rahmen.withValues(alpha: 0.55);
-    final mitte = Offset(size.width * 0.5, size.height * 0.56);
-    final halbB = size.width * 0.46;
-    final halbH = halbB / _rauteX;
-    // N Rauten in X-Richtung zeichnen: jede Raute ist 2:1.
-    const n = 5;
-    final schrittB = halbB / n;
-    final schrittH = halbH / n;
-    for (var i = -n; i <= n; i++) {
-      // Linien mit Steigung +1/2 (rechts-auf) und -1/2 (rechts-ab).
-      final x0 = mitte.dx + i * schrittB;
-      canvas.drawLine(
-        Offset(x0 - n * schrittB, mitte.dy + n * schrittH),
-        Offset(x0 + n * schrittB, mitte.dy - n * schrittH),
-        linie,
-      );
-      final y0 = mitte.dy + i * schrittH;
-      canvas.drawLine(
-        Offset(mitte.dx - n * schrittB, y0 + n * schrittH),
-        Offset(mitte.dx + n * schrittB, y0 - n * schrittH),
-        linie,
-      );
+      ..strokeWidth = 0.8
+      ..color = licht.withValues(alpha: 0.14);
+
+    // Horizontale Tiefenlinien (progressiv weiter auseinander).
+    const rows = 4;
+    for (var r = 0; r <= rows; r++) {
+      final f = r / rows;
+      final y = horizonY + (h - horizonY) * (f * f * 0.85 + f * 0.15);
+      canvas.drawLine(Offset(0, y), Offset(w, y), gridPaint);
+    }
+
+    // Perspektiv-Strahlen vom zentralen Fluchtpunkt.
+    final vp = Offset(w * 0.5, horizonY * 0.55);
+    const rays = 8;
+    for (var i = -rays; i <= rays; i++) {
+      final bx = w * 0.5 + (i / rays) * w * 0.95;
+      final tStart = (horizonY - vp.dy) / (h - vp.dy);
+      final sx = vp.dx + (bx - vp.dx) * tStart;
+      canvas.drawLine(Offset(sx, horizonY), Offset(bx, h), gridPaint);
     }
   }
 
-  /// Die drei isometrischen Raum-Quadrate auf der Buehne. Jedes ist ein
-  /// Quader (Boden + zwei Waende) — zusammen bilden sie das Buero. Der
-  /// Boden jedes Raums traegt den Zustandston (Squint-Test: drei Flaechen).
-  void _raeume(Canvas canvas, Size size) {
-    final akzent = iso.akzent;
-    // Mittelpunkt der Buehne, Raster-Einheit.
-    final mitte = Offset(size.width * 0.5, size.height * 0.56);
-    final e = size.width * 0.11; // halbe Rauten-Diagonale X eines Raums
-    final eH = e / _rauteX; // ... Y (2:1)
-    final hoch = size.height * 0.16; // Wandhoehe
+  // --- Schicht 2: Linker & rechter Telemetrie-Fluegel -------------------------
 
-    // Drei Raeume: links hinten, rechts hinten, vorne mittig.
-    final zentren = <Offset>[
-      Offset(mitte.dx - e, mitte.dy - eH * 0.5),
-      Offset(mitte.dx + e, mitte.dy - eH * 0.5),
-      Offset(mitte.dx, mitte.dy + eH),
+  void _telemetrieFluegel(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final licht = _lichtAkzent;
+    final top = h * 0.13;
+    final bot = h * 0.52;
+    final panelH = bot - top;
+    final panelW = (w * 0.17).clamp(52.0, 128.0);
+    final padX = math.max(10.0, w * 0.045);
+
+    // Linkes Modul: Code-Diffs, Branch-Aktivität & CI-Status.
+    final leftRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(padX, top, panelW, panelH),
+      const Radius.circular(Radien.klein),
+    );
+    _zeichneGlasPanel(canvas, leftRect);
+
+    final ciFarbe = iso.szene.ciGruen ? Farben.erfolgText : Farben.gefahr;
+    canvas.drawCircle(
+      Offset(padX + 10, top + 10),
+      3.0,
+      Paint()..color = ciFarbe,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(padX + 18, top + 8.5, panelW - 28, 3.0),
+        const Radius.circular(Radien.voll),
+      ),
+      Paint()..color = ciFarbe.withValues(alpha: 0.45),
+    );
+
+    final diffColors = [
+      Farben.gitMain,
+      Farben.gitDevelop,
+      Farben.akzent,
+      licht,
     ];
-    for (final z in zentren) {
-      _quader(canvas, z, e, eH, hoch, akzent);
+    final diffRatios = [0.76, 0.54, 0.84, 0.48];
+    final barZoneTop = top + 18.0;
+    final barStep = math.max(5.5, (panelH - 28) / 4);
+    for (var i = 0; i < 4; i++) {
+      final y = barZoneTop + i * barStep;
+      if (y + 3 > bot - 6) break;
+      final barW = (panelW - 20) * diffRatios[i];
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(padX + 10, y, barW, 3.0),
+          const Radius.circular(Radien.voll),
+        ),
+        Paint()..color = diffColors[i].withValues(alpha: 0.78),
+      );
+    }
+
+    // Bug-Punkte bei offenen Bugs.
+    final bugDots = iso.szene.offeneBugs.clamp(0, 4);
+    for (var i = 0; i < bugDots; i++) {
+      canvas.drawCircle(
+        Offset(padX + panelW - 10 - i * 8, bot - 7),
+        2.2,
+        Paint()..color = Farben.gefahr,
+      );
+    }
+
+    // Rechtes Modul: Qualitaet, Team-Flow-Equalizer & KI-Copilot.
+    final rightLeft = w - padX - panelW;
+    final rightRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(rightLeft, top, panelW, panelH),
+      const Radius.circular(Radien.klein),
+    );
+    _zeichneGlasPanel(canvas, rightRect);
+
+    final kopfFarbe = iso.szene.kiStufe > 0 ? Farben.meta : Farben.akzent;
+    canvas.drawCircle(
+      Offset(rightLeft + 10, top + 10),
+      3.0,
+      Paint()..color = kopfFarbe,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(rightLeft + 18, top + 8.5, panelW - 28, 3.0),
+        const Radius.circular(Radien.voll),
+      ),
+      Paint()..color = kopfFarbe.withValues(alpha: 0.45),
+    );
+
+    final qual = (iso.szene.qualitaet / 100).clamp(0.2, 1.0);
+    final stimm = (iso.szene.stimmung / 100).clamp(0.2, 1.0);
+    final verzug = (1 - iso.szene.verzugTage / 15).clamp(0.2, 1.0);
+    final eqValues = [
+      qual,
+      (qual + stimm) * 0.5,
+      stimm,
+      verzug,
+      (qual * 0.6 + verzug * 0.4),
+    ];
+    final maxEqH = math.max(8.0, panelH - 26);
+    final eqW = (panelW - 28) / 5;
+    for (var i = 0; i < 5; i++) {
+      final bh = maxEqH * eqValues[i];
+      final bx = rightLeft + 10 + i * (eqW + 2.0);
+      final by = bot - 7 - bh;
+      final farbe = i.isEven ? licht : Farben.akzent;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(bx, by, math.max(3.0, eqW - 1.5), bh),
+          const Radius.circular(Radien.voll),
+        ),
+        Paint()..color = farbe.withValues(alpha: 0.80),
+      );
     }
   }
 
-  /// Ein isometrischer Quader: Boden-Raute + zwei sichtbare Waende.
-  void _quader(
-      Canvas canvas, Offset z, double e, double eH, double hoch, Color akzent) {
-    final oben = Offset(z.dx, z.dy - hoch); // Boden nach oben versetzt
-    // Boden-Raute (Zustandston).
-    final boden = Path()
-      ..moveTo(z.dx, z.dy - eH)
-      ..lineTo(z.dx + e, z.dy)
-      ..lineTo(z.dx, z.dy + eH)
-      ..lineTo(z.dx - e, z.dy)
-      ..close();
-    canvas.drawPath(
-      boden,
+  void _zeichneGlasPanel(Canvas canvas, RRect rrect) {
+    canvas.drawRRect(
+      rrect,
       Paint()
-        ..color = Color.alphaBlend(
-          akzent.withValues(alpha: 0.55),
-          Farben.flaeche1,
-        ),
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Farben.flaeche2.withValues(alpha: 0.82),
+            Farben.flaeche1.withValues(alpha: 0.88),
+          ],
+        ).createShader(rrect.outerRect),
     );
-
-    // Linke Wand (dunkler) und rechte Wand (heller) — klassische Iso-Schattierung.
-    final links = Path()
-      ..moveTo(z.dx - e, z.dy)
-      ..lineTo(z.dx, z.dy + eH)
-      ..lineTo(oben.dx, oben.dy + eH)
-      ..lineTo(oben.dx - e, oben.dy)
-      ..close();
-    final rechts = Path()
-      ..moveTo(z.dx + e, z.dy)
-      ..lineTo(z.dx, z.dy + eH)
-      ..lineTo(oben.dx, oben.dy + eH)
-      ..lineTo(oben.dx + e, oben.dy)
-      ..close();
-    canvas.drawPath(links, Paint()..color = Farben.flaeche3);
-    canvas.drawPath(rechts, Paint()..color = Farben.flaeche4);
-
-    // Kanten.
-    final kante = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = Farben.rahmenKarte;
-    canvas.drawPath(links, kante);
-    canvas.drawPath(rechts, kante);
-    canvas.drawPath(boden, kante);
-  }
-
-  /// Das GROSSE Zustands-Emblem: eine Raute in der Buehnenmitte (AAA-SZN-04).
-  /// Sie ist die zweite grosse Kontrastflaeche neben dem Hintergrund — der
-  /// Squint-Test misst genau hier.
-  void _emblem(Canvas canvas, Size size) {
-    final akzent = iso.akzent;
-    final c = Offset(size.width * 0.5, size.height * 0.20);
-    // Puls: dezente, deterministische Groesse (bei Krise staerker).
-    final pulsBasis = iso.zustand == Firmzustand.krise ? 1.6 : 1.0;
-    final puls = 1 + (math.sin(_phase * 2 * math.pi) + 1) * 0.06 * pulsBasis;
-    final r = size.width * 0.085 * puls;
-    final rH = r / _rauteX;
-
-    final raute = Path()
-      ..moveTo(c.dx, c.dy - rH)
-      ..lineTo(c.dx + r, c.dy)
-      ..lineTo(c.dx, c.dy + rH)
-      ..lineTo(c.dx - r, c.dy)
-      ..close();
-    canvas.drawPath(raute, Paint()..color = akzent);
-    canvas.drawPath(
-      raute,
+    canvas.drawRRect(
+      rrect,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = Farben.rahmenHoch,
+        ..strokeWidth = 1.0
+        ..color = Farben.rahmenKarte.withValues(alpha: 0.85),
     );
   }
 
-  /// Die Figuren als Silhouetten mit GESICHT an Rauten-Positionen
-  /// (AAA-SZN-02, Welle 12: volle acht Zustaende).
-  ///
-  /// PAAR-REGEL (im Gespraech): Die Gespraechs-Paare werden aus dem FIGUREN-
-  /// INDEX gebildet — Paar k besteht aus den beiden Figuren 2k und 2k+1. Die
-  /// jeweils L I N K E Figur schaut nach rechts, die RECHTE nach links — so
-  /// stehen sie sich zugewandt gegenueber. Rein deterministisch (SIM-01):
-  /// derselbe Index ergibt dieselbe Blickrichtung.
-  void _figuren(Canvas canvas, Size size) {
-    final mitte = Offset(size.width * 0.5, size.height * 0.56);
-    final breite = size.width * 0.72;
-    final n = iso.figuren;
-    for (var i = 0; i < n; i++) {
-      // Verteilung als Reihe(n) auf der Buehne; -0.5..0.5.
-      final anteil = n == 1 ? 0.0 : (i / (n - 1)) - 0.5;
-      // Zwei Reihen, damit auch 12 Figuren Platz haben.
-      final reihe = i % 2;
-      final boden = Offset(
-        mitte.dx + anteil * breite,
-        mitte.dy + size.height * 0.05 + reihe * size.height * 0.04,
-      );
-      final zustand = _figurZustand(i);
-      // Blickrichtung fuer das Gespraechs-Paar: gerade Index = nach rechts,
-      // ungerader = nach links. Deterministisch aus dem Index.
-      final blickNachRechts = i.isEven;
-      _silhouette(canvas, boden, zustand, i, blickNachRechts);
-    }
-  }
+  // --- Schicht 3: Git-Flow-Datenstroeme & Zentraler Repo-Kern ---------------
 
-  /// Der Zustand der i-ten Figur — delegiert an [BueroSzeneIsoDaten.zustandFuer].
-  ///
-  /// WARUM DELEGIERT: Die Zuordnung Index -> Zustand ist die zentrale
-  /// Leseregel der Buehne. Sie liegt EINMAL auf dem Wert (testbar ohne
-  /// Canvas, siehe [BueroSzeneIsoDaten.zustandFuer]); der Maler ruft sie
-  /// nur auf. Zwei Kopien derselben Regel waeren eine zweite Wahrheit.
-  FigurZustand _figurZustand(int i) => iso.zustandFuer(i);
+  void _datenAutobahnUndKern(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final licht = _lichtAkzent;
+    final panelW = (w * 0.17).clamp(52.0, 128.0);
+    final padX = math.max(10.0, w * 0.045);
+    final leftAnchorX = padX + panelW;
+    final rightAnchorX = w - padX - panelW;
+    final midCenter = Offset(w * 0.5, h * 0.34);
 
-  /// Eine Silhouette: Schatten-Raute am Boden + Koerper + Kopf MIT GESICHT.
-  ///
-  /// Das Gesicht ist der eigentliche Sichtgewinn (Welle 12): wenige
-  /// Akzent-Linien (Augen, Mund) plus Kopfhaltung machen den Zustand lesbar
-  /// — im isometrischen Stil, ohne Comic-Details. Alle Masse sind
-  /// Vielfache der Kopfbreite [kopfR], damit nichts aus dem Rahmen faellt.
-  void _silhouette(
-    Canvas canvas,
-    Offset boden,
-    FigurZustand zustand,
-    int index,
-    bool blickNachRechts,
-  ) {
-    // Boden-Schatten (immer) — verankert die Figur AUF der Buehne.
-    final schatten = Path()
-      ..moveTo(boden.dx, boden.dy - 3)
-      ..lineTo(boden.dx + 6, boden.dy)
-      ..lineTo(boden.dx, boden.dy + 3)
-      ..lineTo(boden.dx - 6, boden.dy)
-      ..close();
-    canvas.drawPath(
-      schatten,
-      Paint()..color = Farben.flaeche0.withValues(alpha: 0.55),
-    );
+    final lanes = <(double yOffset, Color color)>[
+      (-h * 0.11, Farben.gitDevelop),
+      (0.0, Farben.gitMain),
+      (h * 0.11, licht),
+    ];
 
-    if (zustand == FigurZustand.abwesend) {
-      // Abwesend: nur ein leerer Umriss (punktiert wirkende Konturfarbe).
+    for (var l = 0; l < lanes.length; l++) {
+      final (dy, col) = lanes[l];
+      final yEnd = h * 0.32 + dy;
+      final lanePath = Path()
+        ..moveTo(leftAnchorX, yEnd)
+        ..cubicTo(
+          (leftAnchorX + midCenter.dx) * 0.5,
+          yEnd,
+          (leftAnchorX + midCenter.dx) * 0.5,
+          midCenter.dy + dy * 0.35,
+          midCenter.dx,
+          midCenter.dy + dy * 0.35,
+        )
+        ..cubicTo(
+          (midCenter.dx + rightAnchorX) * 0.5,
+          midCenter.dy + dy * 0.35,
+          (midCenter.dx + rightAnchorX) * 0.5,
+          yEnd,
+          rightAnchorX,
+          yEnd,
+        );
+
       canvas.drawPath(
-        schatten,
+        lanePath,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = Farben.rahmenHoch,
+          ..strokeWidth = l == 1 ? 1.8 : 1.2
+          ..color = col.withValues(alpha: l == 1 ? 0.55 : 0.35),
+      );
+
+      // Laufende Commit-Pakete entlang der Pipelines (deterministisch ueber _phase).
+      for (final metric in lanePath.computeMetrics()) {
+        final pos = ((_phase + l * 0.31) % 1.0) * metric.length;
+        final tangent = metric.getTangentForOffset(pos);
+        if (tangent != null) {
+          canvas.drawCircle(
+            tangent.position,
+            3.6,
+            Paint()..color = col.withValues(alpha: 0.30),
+          );
+          canvas.drawCircle(
+            tangent.position,
+            1.8,
+            Paint()..color = col,
+          );
+        }
+      }
+    }
+
+    // Zentraler Apple-Watch-Telemetrie-Kern mit Git-Branch-Symbol.
+    final coreR = math.min(h * 0.23, w * 0.105).clamp(18.0, 36.0);
+    final pulsBasis = iso.zustand == Firmzustand.krise ? 1.4 : 1.0;
+    final puls = 1 + (math.sin(_phase * 2 * math.pi) + 1) * 0.04 * pulsBasis;
+    final ringR = coreR * puls;
+
+    // Aeusserer Lichtkranz.
+    canvas.drawCircle(
+      midCenter,
+      ringR * 1.38,
+      Paint()..color = licht.withValues(alpha: 0.16),
+    );
+    // Glas-Zifferblatt.
+    canvas.drawCircle(
+      midCenter,
+      ringR,
+      Paint()..color = Farben.flaeche1.withValues(alpha: 0.94),
+    );
+    canvas.drawCircle(
+      midCenter,
+      ringR,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = Farben.rahmenHoch.withValues(alpha: 0.75),
+    );
+
+    // Qualitaets-Ring (aussen).
+    final outerRect = Rect.fromCircle(center: midCenter, radius: ringR * 0.85);
+    canvas.drawArc(
+      outerRect,
+      -math.pi / 2,
+      math.pi * 2,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.6
+        ..color = Farben.flaeche3,
+    );
+    final qSweep = (iso.szene.qualitaet.clamp(12, 100) / 100.0) * math.pi * 2;
+    canvas.drawArc(
+      outerRect,
+      -math.pi / 2,
+      qSweep,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 2.6
+        ..color = licht,
+    );
+
+    // Sprint-Fortschritts-Ring (innen).
+    final innerRect = Rect.fromCircle(center: midCenter, radius: ringR * 0.65);
+    canvas.drawArc(
+      innerRect,
+      -math.pi / 2,
+      math.pi * 2,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..color = Farben.flaeche3,
+    );
+    final sSweep = (iso.szene.sprintPhase.clamp(0.10, 1.0)) * math.pi * 2;
+    canvas.drawArc(
+      innerRect,
+      -math.pi / 2,
+      sSweep,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 2.0
+        ..color = Farben.akzent,
+    );
+
+    // Git-Branch-Fork-Motiv im Zentrum des Kerns.
+    final gR = ringR * 0.34;
+    final xMain = midCenter.dx - gR * 0.35;
+    final xFeat = midCenter.dx + gR * 0.42;
+    final forkStroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round
+      ..color = Farben.textPrimaer;
+    canvas.drawLine(
+      Offset(xMain, midCenter.dy + gR * 0.85),
+      Offset(xMain, midCenter.dy - gR * 0.85),
+      forkStroke,
+    );
+    final forkPath = Path()
+      ..moveTo(xMain, midCenter.dy + gR * 0.25)
+      ..quadraticBezierTo(
+        midCenter.dx + gR * 0.2,
+        midCenter.dy + gR * 0.2,
+        xFeat,
+        midCenter.dy - gR * 0.45,
+      );
+    canvas.drawPath(
+      forkPath,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.9
+        ..strokeCap = StrokeCap.round
+        ..color = Farben.akzent,
+    );
+    canvas.drawCircle(
+      Offset(xMain, midCenter.dy - gR * 0.78),
+      2.2,
+      Paint()..color = Farben.textPrimaer,
+    );
+    canvas.drawCircle(
+      Offset(xMain, midCenter.dy + gR * 0.78),
+      2.2,
+      Paint()..color = Farben.textPrimaer,
+    );
+    canvas.drawCircle(
+      Offset(xFeat, midCenter.dy - gR * 0.45),
+      2.2,
+      Paint()..color = Farben.akzent,
+    );
+  }
+
+  // --- Schicht 4: Squad-Telemetrie-Pods (Ingenieur-Avatare) -----------------
+
+  void _squadPods(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final n = iso.figuren;
+    final zustaende = [for (var i = 0; i < n; i++) _figurZustand(i)];
+    final spanX = w * 0.66;
+    final coreBottom = Offset(w * 0.5, h * 0.34 + math.min(h * 0.22, 32.0));
+    final podR = math
+        .min(
+          n <= 6 ? 11.5 : 9.5,
+          (spanX / math.max(n, 2)) * 0.34,
+        )
+        .clamp(6.5, 12.0);
+
+    final positionen = <Offset>[];
+    for (var i = 0; i < n; i++) {
+      final u = n == 1 ? 0.5 : i / (n - 1);
+      final x = w * 0.17 + u * spanX;
+      final arch = math.sin(u * math.pi) * (h * 0.04);
+      final y = h * 0.79 - arch;
+      positionen.add(Offset(x, y));
+    }
+
+    // Telemetrie-Leitungen vom Squad zum zentralen Repo-Kern.
+    for (var i = 0; i < n; i++) {
+      final zustand = zustaende[i];
+      if (zustand == FigurZustand.abwesend) continue;
+      final pod = positionen[i];
+      final farbe = _farbeFuer(zustand);
+      final tether = Path()
+        ..moveTo(pod.dx, pod.dy - podR)
+        ..quadraticBezierTo(
+          (pod.dx + coreBottom.dx) * 0.5,
+          (pod.dy + coreBottom.dy) * 0.5 + h * 0.06,
+          coreBottom.dx,
+          coreBottom.dy,
+        );
+      canvas.drawPath(
+        tether,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.9
+          ..color = farbe.withValues(alpha: 0.24),
+      );
+    }
+
+    // Pair-Programming / Code-Review-Bogen zwischen gepaarten Engineers.
+    for (var i = 0; i + 1 < n; i += 2) {
+      if (zustaende[i] == FigurZustand.imGespraech &&
+          zustaende[i + 1] == FigurZustand.imGespraech) {
+        final a = positionen[i];
+        final b = positionen[i + 1];
+        final ctrl = Offset(
+          (a.dx + b.dx) * 0.5,
+          math.min(a.dy, b.dy) - podR * 1.9,
+        );
+        final arc = Path()
+          ..moveTo(a.dx, a.dy - podR)
+          ..quadraticBezierTo(ctrl.dx, ctrl.dy, b.dx, b.dy - podR);
+        canvas.drawPath(
+          arc,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.4
+            ..color = Farben.akzentHell.withValues(alpha: 0.80),
+        );
+      }
+    }
+
+    for (var i = 0; i < n; i++) {
+      _zeichnePod(canvas, positionen[i], podR, zustaende[i], i);
+    }
+  }
+
+  FigurZustand _figurZustand(int i) => iso.zustandFuer(i);
+
+  void _zeichnePod(
+    Canvas canvas,
+    Offset center,
+    double r,
+    FigurZustand zustand,
+    int index,
+  ) {
+    final farbe = _farbeFuer(zustand);
+
+    if (zustand == FigurZustand.abwesend) {
+      canvas.drawCircle(
+        center,
+        r * 0.86,
+        Paint()..color = Farben.flaeche0.withValues(alpha: 0.45),
+      );
+      canvas.drawCircle(
+        center,
+        r * 0.86,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.1
+          ..color = Farben.rahmenHoch.withValues(alpha: 0.70),
       );
       return;
     }
 
-    // Koerperhaltung je Zustand: Hoehe (aufrecht/klein) und Neigung.
-    // Ein gesenkter/geduckter Zustand ist an der KOERPERHOEHE ablesbar,
-    // das Gesicht an Haltung und Mund.
-    final (hoehe, neigung) = switch (zustand) {
-      FigurZustand.anwesend => (20.0, 0.0),
-      FigurZustand.belastet => (14.0, 0.22), // gekruemmt zur Seite
-      FigurZustand.erschoepft => (13.0, 0.30), // haengt durch
-      FigurZustand.imGespraech => (19.0, 0.0),
-      FigurZustand.feiernd => (22.0, -0.08), // reckt sich
-      FigurZustand.neu => (18.0, 0.10), // ein wenig unsicher
-      FigurZustand.gehend => (20.0, 0.35), // abgewandt, Schritt weg
-      FigurZustand.abwesend => (0.0, 0.0), // oben abgefangen
-    };
-    final farbe = _farbeFuer(zustand);
-    final koerper = Paint()
-      ..color = farbe.withValues(alpha: 0.9)
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
+    final wipp = math.sin((_phase + index * 0.17) * 2 * math.pi) *
+        (zustand == FigurZustand.feiernd ? 1.5 : 0.5);
+    final c = Offset(center.dx, center.dy - wipp);
 
-    // Koerper (vom Schatten nach oben), bei Neigung leicht geneigt.
-    final kopfBasisY = boden.dy - hoehe;
-    final kopfMitte = Offset(boden.dx + neigung * 8, kopfBasisY - 4);
-    canvas.drawLine(boden, kopfMitte, koerper);
+    // Weicher Status-Schein unter dem Pod.
+    canvas.drawCircle(
+      c,
+      r * 1.32,
+      Paint()..color = farbe.withValues(alpha: 0.14),
+    );
 
-    // ARME je Zustand (optional): ein Paar kurzer Striche ab Schulter.
-    _arme(canvas, boden, kopfMitte, zustand, koerper, index);
+    // Glas-Medaillon-Hintergrund.
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()..color = Farben.flaeche1.withValues(alpha: 0.94),
+    );
 
-    // Kopf (Kreis) in der Zustandsfarbe.
-    const kopfR = 4.0;
-    canvas.drawCircle(kopfMitte, kopfR, Paint()..color = farbe);
+    // SF-Symbol-Bueste innerhalb des runden Pods geclippt.
+    canvas.save();
+    canvas.clipPath(
+      Path()..addOval(Rect.fromCircle(center: c, radius: r * 0.88)),
+    );
+    final bustPaint = Paint()..color = farbe.withValues(alpha: 0.92);
+    // Kopf
+    canvas.drawCircle(
+      Offset(c.dx, c.dy - r * 0.18),
+      r * 0.29,
+      bustPaint,
+    );
+    // Schultern
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.62),
+        width: r * 1.24,
+        height: r * 0.86,
+      ),
+      bustPaint,
+    );
+    canvas.restore();
 
-    // DAS GESICHT — der Sichtgewinn. Kopfhaltung + Augen + Mund.
-    _gesicht(canvas, kopfMitte, kopfR, zustand, blickNachRechts, index);
+    // Status-Ring um den Pod.
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = zustand == FigurZustand.neu ? 1.8 : 1.5
+        ..color = farbe,
+    );
+
+    // Kompakte Zustands-Signale.
+    if (zustand == FigurZustand.anwesend) {
+      canvas.drawCircle(
+        Offset(c.dx + r * 0.72, c.dy + r * 0.72),
+        2.6,
+        Paint()..color = Farben.erfolgText,
+      );
+    } else if (zustand == FigurZustand.neu) {
+      canvas.drawCircle(
+        c,
+        r * 1.26,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.0
+          ..color = Farben.erfolgText.withValues(alpha: 0.75),
+      );
+    } else if (zustand == FigurZustand.belastet ||
+        zustand == FigurZustand.erschoepft) {
+      canvas.drawCircle(
+        Offset(c.dx + r * 0.72, c.dy - r * 0.72),
+        2.6,
+        Paint()..color = farbe,
+      );
+    } else if (zustand == FigurZustand.feiernd) {
+      final spark = Path()
+        ..moveTo(c.dx - 3.5, c.dy - r - 2.5)
+        ..lineTo(c.dx, c.dy - r - 5.5)
+        ..lineTo(c.dx + 3.5, c.dy - r - 2.5);
+      canvas.drawPath(
+        spark,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..strokeCap = StrokeCap.round
+          ..color = Farben.auszeichnung,
+      );
+    }
   }
 
-  /// Die Zustandsfarbe der Silhouette — eine ROLLE aus dem Token-System.
+  /// Die Zustandsfarbe des Squad-Pods — eine ROLLE aus dem Token-System.
   Color _farbeFuer(FigurZustand zustand) => switch (zustand) {
         FigurZustand.anwesend => Farben.textPrimaer,
         FigurZustand.belastet => Farben.warnung,
@@ -664,243 +974,6 @@ class BueroSzeneIsoPainter extends BueroSzenePainter {
         FigurZustand.gehend => Farben.neutral,
         FigurZustand.abwesend => Farben.rahmenHoch,
       };
-
-  /// Arme/Koerperhaltung je Zustand: wenige kurze Striche ab Schulter.
-  /// Deterministisch — nur aus dem Zustand und (fuer die Wipp-Bewegung) aus
-  /// Phase und Index; kein Zufall.
-  void _arme(
-    Canvas canvas,
-    Offset boden,
-    Offset kopf,
-    FigurZustand zustand,
-    Paint stift,
-    int index,
-  ) {
-    final schulter = Offset(
-      (boden.dx + kopf.dx) / 2,
-      (boden.dy + kopf.dy) / 2,
-    );
-    final wipp = math.sin((_phase + index * 0.13) * 2 * math.pi) * 1.5;
-    switch (zustand) {
-      case FigurZustand.feiernd:
-        // Beide Arme HOCH (Erfolg) — Laecheln + Jubel.
-        canvas.drawLine(schulter, Offset(kopf.dx - 7, kopf.dy - 6), stift);
-        canvas.drawLine(schulter, Offset(kopf.dx + 7, kopf.dy - 6), stift);
-      case FigurZustand.imGespraech:
-        // Ein Arm zum Gegenueber hin (deutet), der andere ruht.
-        final zu = kopf.dx <= boden.dx ? 1.0 : -1.0;
-        canvas.drawLine(
-          schulter,
-          Offset(schulter.dx + zu * 7, schulter.dy + 3),
-          stift,
-        );
-      case FigurZustand.belastet:
-      case FigurZustand.erschoepft:
-        // Arme haengen nach unten (Druck/Erschoepfung).
-        canvas.drawLine(
-          schulter,
-          Offset(schulter.dx - 5, schulter.dy + 6),
-          stift,
-        );
-        canvas.drawLine(
-          schulter,
-          Offset(schulter.dx + 5, schulter.dy + 6),
-          stift,
-        );
-      case FigurZustand.gehend:
-        // Ein Arm nach vorn weg (verlaesst), der andere hinten.
-        canvas.drawLine(
-          schulter,
-          Offset(schulter.dx + 8, schulter.dy + 2 + wipp),
-          stift,
-        );
-      case FigurZustand.neu:
-        // Beide Arme dicht am Koerper (unsicher).
-        canvas.drawLine(
-          schulter,
-          Offset(schulter.dx - 3, schulter.dy + 5),
-          stift,
-        );
-        canvas.drawLine(
-          schulter,
-          Offset(schulter.dx + 3, schulter.dy + 5),
-          stift,
-        );
-      case FigurZustand.anwesend:
-      case FigurZustand.abwesend:
-        // Aufrecht, Arme am Koerper — und bei abwesend nie erreicht.
-        canvas.drawLine(
-          schulter,
-          Offset(schulter.dx - 4, schulter.dy + 4 + wipp),
-          stift,
-        );
-        canvas.drawLine(
-          schulter,
-          Offset(schulter.dx + 4, schulter.dy + 4 - wipp),
-          stift,
-        );
-    }
-  }
-
-  /// Das Gesicht: Kopfhaltung + Augen + Mund, in wenigen Akzent-Linien.
-  ///
-  /// WARUM NUR STRICHE/PUNKTE: Der isometrische Stil ist flaechig und
-  /// kontrastarm; ein comicartiges Gesicht wuerde ihn brechen. Die Haltung
-  /// (Neigung des Kopfes), die Augenform und die Mundlinie reichen, um den
-  /// Zustand auf einen Blick zu lesen — genau der Sichtgewinn aus Welle 12.
-  void _gesicht(
-    Canvas canvas,
-    Offset kopf,
-    double kopfR,
-    FigurZustand zustand,
-    bool blickNachRechts,
-    int index,
-  ) {
-    //
-    final gesicht = Paint()
-      ..color = Farben.flaeche0.withValues(alpha: 0.85)
-      ..strokeWidth = 1.2
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-    final augen = Paint()
-      ..color = Farben.flaeche0.withValues(alpha: 0.9)
-      ..strokeWidth = 1.4
-      ..strokeCap = StrokeCap.round;
-
-    // Kopfhaltung: Neigung (-1 .. 1) je Zustand. Negativ = erhoben,
-    // positiv = gesenkt. Fuer das Gespraech zusaetzlich die Blickrichtung.
-    final neigung = switch (zustand) {
-      FigurZustand.anwesend => 0.0,
-      FigurZustand.belastet => 0.5,
-      FigurZustand.erschoepft => 0.8, // tief gesenkt
-      FigurZustand.imGespraech => 0.1,
-      FigurZustand.feiernd => -0.4, // erhoben
-      FigurZustand.neu => 0.25,
-      FigurZustand.gehend => 0.4,
-      FigurZustand.abwesend => 0.0,
-    };
-    // Augen-Achse: leicht gedreht nach der Neigung (Gefuehl von "Kopf").
-    final augenY = kopf.dy - kopfR * 0.15 + neigung * kopfR * 0.6;
-    // Blickversatz nach rechts/links (nur beim Gespraech wirklich sichtbar).
-    final blick = blickNachRechts ? 0.6 : -0.6;
-
-    switch (zustand) {
-      case FigurZustand.anwesend:
-        // Offene Augen (Punkte), neutrale Mundlinie.
-        _augenPunkte(canvas, kopf, augenY, augen, offen: true);
-        _mundLinie(canvas, kopf, augenY, kopfR, gesicht, bogen: 0.0);
-      case FigurZustand.belastet:
-        // Augen zu Schlitzen, Mund nach UNTEN (Stirnrunzeln).
-        _augenStriche(canvas, kopf, augenY, augen, zugekniffen: true);
-        _mundLinie(canvas, kopf, augenY, kopfR, gesicht, bogen: -1.0);
-      case FigurZustand.erschoepft:
-        // Augen ZU (Striche flach), Mund leicht offen (Seufzen).
-        _augenStriche(canvas, kopf, augenY, augen, zugekniffen: true);
-        _mundOffen(canvas, kopf, augenY, kopfR, gesicht);
-      case FigurZustand.imGespraech:
-        // Offene Augen, leicht zur Gegenseite versetzt, Mund neutral.
-        _augenPunkte(canvas, kopf, augenY, augen, offen: true, blick: blick);
-        _mundLinie(canvas, kopf, augenY, kopfR, gesicht, bogen: 0.3);
-      case FigurZustand.feiernd:
-        // Augen ZUGEKNIFFEN (Freude), Mund breit nach OBEN (Laecheln).
-        _augenStriche(canvas, kopf, augenY, augen, zugekniffen: true);
-        _mundLinie(canvas, kopf, augenY, kopfR, gesicht, bogen: 1.2);
-      case FigurZustand.neu:
-        // Augen WEIT (gross), Mund klein/offen (unsicher).
-        _augenPunkte(canvas, kopf, augenY, augen, offen: true, weit: true);
-        _mundLinie(canvas, kopf, augenY, kopfR, gesicht, bogen: -0.2);
-      case FigurZustand.gehend:
-        // Augen abgewandt (nur ein Punkt sichtbar), Mund flach.
-        _augenPunkte(canvas, kopf, augenY, augen,
-            offen: true, blick: blick, halb: true);
-        _mundLinie(canvas, kopf, augenY, kopfR, gesicht, bogen: -0.3);
-      case FigurZustand.abwesend:
-        break; // nie erreicht — abwesend kehrt vor dem Gesicht zurueck.
-    }
-  }
-
-  /// Augen als zwei PUNKTE (offen). [blick] versetzt sie seitlich,
-  /// [halb] zeigt nur EIN Auge (abgewandt), [weit] macht sie groesser.
-  void _augenPunkte(
-    Canvas canvas,
-    Offset kopf,
-    double y,
-    Paint stift, {
-    required bool offen,
-    double blick = 0.0,
-    bool halb = false,
-    bool weit = false,
-  }) {
-    final r = weit ? 0.9 : 0.7;
-    final x0 = kopf.dx - 1.6 + blick;
-    final x1 = kopf.dx + 1.6 + blick;
-    canvas.drawCircle(Offset(x0, y), r, stift);
-    if (!halb) canvas.drawCircle(Offset(x1, y), r, stift);
-  }
-
-  /// Augen als zwei kurze STRICHE (zugekniffen/geschlossen).
-  void _augenStriche(
-    Canvas canvas,
-    Offset kopf,
-    double y,
-    Paint stift, {
-    required bool zugekniffen,
-  }) {
-    // Zugekniffen: leichte Woelbung nach oben; geschlossen: flach.
-    final dy = zugekniffen ? 0.0 : 0.0;
-    canvas.drawLine(
-      Offset(kopf.dx - 2.4, y + dy),
-      Offset(kopf.dx - 0.6, y + dy),
-      stift,
-    );
-    canvas.drawLine(
-      Offset(kopf.dx + 0.6, y + dy),
-      Offset(kopf.dx + 2.4, y + dy),
-      stift,
-    );
-  }
-
-  /// Die Mundlinie: ein kleiner Bogen. [bogen] > 0 = Laecheln, < 0 = nach
-  /// unten, ~0 = neutral. Alle Masse relativ zur Kopfbreite.
-  void _mundLinie(
-    Canvas canvas,
-    Offset kopf,
-    double augenY,
-    double kopfR,
-    Paint stift, {
-    required double bogen,
-  }) {
-    final y = augenY + kopfR * 0.65;
-    final halb = kopfR * 0.5;
-    final pfad = Path()
-      ..moveTo(kopf.dx - halb, y)
-      ..quadraticBezierTo(
-        kopf.dx,
-        y + bogen * kopfR * 0.5,
-        kopf.dx + halb,
-        y,
-      );
-    canvas.drawPath(pfad, stift);
-  }
-
-  /// Ein offener Mund (kleines Oval) — fuer Seufzen/Unsicherheit.
-  void _mundOffen(
-    Canvas canvas,
-    Offset kopf,
-    double augenY,
-    double kopfR,
-    Paint stift,
-  ) {
-    final y = augenY + kopfR * 0.7;
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(kopf.dx, y),
-        width: kopfR * 0.5,
-        height: kopfR * 0.4,
-      ),
-      stift,
-    );
-  }
 
   @override
   bool shouldRepaint(BueroSzeneIsoPainter old) =>

@@ -10,6 +10,26 @@
 part of 'spiel_shell.dart';
 
 extension on _SpielShellState {
+  Widget _cockpitRahmen(Widget koerper) => LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth <= 960) return koerper;
+          return Center(
+            child: Container(
+              width: 960,
+              decoration: BoxDecoration(
+                color: Marke.hintergrund,
+                border: Border.symmetric(
+                  vertical: BorderSide(
+                    color: Farben.rahmen.withValues(alpha: 0.65),
+                  ),
+                ),
+              ),
+              child: koerper,
+            ),
+          );
+        },
+      );
+
   Widget _kopfzeile() {
     final bogen = _spannungsbogen();
     final lagebild = _aktuellesLagebild();

@@ -37,9 +37,23 @@ class MarkenMotiv extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-        size: Size.square(groesse),
-        painter: _MarkenMotivMaler(farbe),
+  Widget build(BuildContext context) => Container(
+        width: groesse,
+        height: groesse,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [
+              farbe.withValues(alpha: 0.22),
+              Marke.motivBalken.withValues(alpha: 0.08),
+              Farben.transparent,
+            ],
+          ),
+        ),
+        child: CustomPaint(
+          size: Size.square(groesse),
+          painter: _MarkenMotivMaler(farbe),
+        ),
       );
 }
 

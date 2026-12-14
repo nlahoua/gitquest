@@ -293,6 +293,59 @@ class _SpielKnopfState extends State<SpielKnopf> {
             ],
           );
 
+    final hatGrad = _gefuellt;
+    final boxSchatten = hatGrad
+        ? [
+            BoxShadow(
+              color: Farben.akzent.withValues(alpha: 0.25),
+              blurRadius: Abstaende.m,
+              offset: const Offset(0, Abstaende.xs),
+            ),
+          ]
+        : null;
+    final widgetKnopf = AnimatedScale(
+      scale: skalierung,
+      duration: dauer,
+      curve: BewegungsKurve.standard,
+      child: Container(
+        // Tippziel-Regel: 44 dp HOEHE immer; die Breite nur dort, wo
+        // der Slot breit genug ist (Standard/Icon), nicht kompakt.
+        constraints: BoxConstraints(
+          minHeight: widget.mindestHoehe,
+          minWidth: widget.mindestBreite,
+        ),
+        padding: EdgeInsets.symmetric(
+          horizontal: seitenAbstand,
+          vertical: Abstaende.s,
+        ),
+        decoration: BoxDecoration(
+          gradient: hatGrad
+              ? const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Farben.akzent, Farben.akzentHell],
+                )
+              : null,
+          color: hatGrad
+              ? null
+              : (widget.rolle == KnopfRolle.tertiaer
+                  ? KitFarben.unsichtbar
+                  : (widget.rolle == KnopfRolle.gefahr && _aktiv
+                      ? Farben.gefahr.withValues(alpha: 0.14)
+                      : (_aktiv
+                          ? Farben.flaeche3
+                          : Farben.flaeche2.withValues(alpha: 0.5)))),
+          borderRadius: BorderRadius.circular(KitRadien.klein),
+          border: hatGrad || widget.rolle == KnopfRolle.tertiaer
+              ? null
+              : Border.all(color: rahmen),
+          boxShadow: boxSchatten,
+        ),
+        alignment: Alignment.center,
+        child: inhalt,
+      ),
+    );
+
     return Semantics(
       button: true,
       enabled: _aktiv,
@@ -306,36 +359,7 @@ class _SpielKnopfState extends State<SpielKnopf> {
         onTapUp: _aktiv ? (_) => _setzeGedrueckt(false) : null,
         onTapCancel: _aktiv ? () => _setzeGedrueckt(false) : null,
         onTap: _aktiv ? _tippen : null,
-        child: AnimatedScale(
-          scale: skalierung,
-          duration: dauer,
-          curve: BewegungsKurve.standard,
-          child: Container(
-            // Tippziel-Regel: 44 dp HOEHE immer; die Breite nur dort, wo
-            // der Slot breit genug ist (Standard/Icon), nicht kompakt.
-            constraints: BoxConstraints(
-              minHeight: widget.mindestHoehe,
-              minWidth: widget.mindestBreite,
-            ),
-            padding: EdgeInsets.symmetric(
-              horizontal: seitenAbstand,
-              vertical: Abstaende.s,
-            ),
-            decoration: BoxDecoration(
-              color: _gefuellt
-                  ? _farbe
-                  : (widget.rolle == KnopfRolle.tertiaer
-                      ? KitFarben.unsichtbar
-                      : (_aktiv
-                          ? Farben.flaeche3
-                          : Farben.flaeche2.withValues(alpha: 0.5))),
-              borderRadius: BorderRadius.circular(Radien.mittel),
-              border: Border.all(color: rahmen),
-            ),
-            alignment: Alignment.center,
-            child: inhalt,
-          ),
-        ),
+        child: widgetKnopf,
       ),
     );
   }

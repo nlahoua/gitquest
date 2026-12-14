@@ -221,8 +221,18 @@ class SpielShellFusszeile extends StatelessWidget {
     final z = sprungZusammenfassung;
     return Container(
       constraints: const BoxConstraints(maxHeight: 220),
-      padding: const EdgeInsets.all(Abstaende.m),
-      color: Marke.kartenFlaeche,
+      padding: const EdgeInsets.fromLTRB(
+        Abstaende.m,
+        Abstaende.s,
+        Abstaende.m,
+        Abstaende.m,
+      ),
+      decoration: BoxDecoration(
+        color: Marke.kartenFlaeche,
+        border: Border(
+          top: BorderSide(color: Farben.rahmen.withValues(alpha: 0.7)),
+        ),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -261,8 +271,8 @@ class SpielShellFusszeile extends StatelessWidget {
                         maxLines: 1,
                         style: TextStyle(
                           color: aktion!.verfuegbar
-                              ? Colors.white
-                              : Colors.white38,
+                              ? Farben.textPrimaer
+                              : Farben.textGedaempft,
                           fontSize: typoMetaHalbfein,
                           fontWeight: FontWeight.w600,
                         ),
@@ -272,7 +282,7 @@ class SpielShellFusszeile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         maxLines: 1,
                         style: const TextStyle(
-                          color: Colors.white38,
+                          color: Farben.textGedaempft,
                           fontSize: typoMikro,
                         ),
                       ),

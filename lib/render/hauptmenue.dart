@@ -66,20 +66,39 @@ class MenueKachel extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: isHero ? 7 : 4),
         child: Material(
-          color: isHero ? Marke.karteHoch : Marke.kartenFlaeche,
-          borderRadius: BorderRadius.circular(14),
+          color: Farben.transparent,
+          borderRadius: BorderRadius.circular(Radien.mittel_),
           child: InkWell(
             key: kachelKey,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(Radien.mittel_),
             onTap: onTap,
             child: Container(
-              decoration: isHero
-                  ? BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                          color: akzent.withValues(alpha: 0.6), width: 1.5),
-                    )
-                  : null,
+              decoration: BoxDecoration(
+                gradient: isHero
+                    ? LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color.alphaBlend(
+                            akzent.withValues(alpha: 0.14),
+                            Marke.karteHoch,
+                          ),
+                          Marke.kartenFlaeche,
+                        ],
+                      )
+                    : null,
+                color: isHero ? null : Marke.kartenFlaeche,
+                borderRadius: BorderRadius.circular(Radien.mittel_),
+                border: Border.all(
+                  color: isHero
+                      ? akzent.withValues(alpha: 0.65)
+                      : Marke.rahmen.withValues(alpha: 0.85),
+                  width: isHero ? 1.5 : 1.0,
+                ),
+                boxShadow: isHero
+                    ? Tiefe.schwebend.schattenListe
+                    : Tiefe.karte.schattenListe,
+              ),
               child: Opacity(
                 opacity: aktiv ? 1.0 : 0.45,
                 child: Padding(
@@ -96,6 +115,9 @@ class MenueKachel extends StatelessWidget {
                             color:
                                 akzent.withValues(alpha: isHero ? 0.22 : 0.14),
                             borderRadius: BorderRadius.circular(Radien.mittel_),
+                            border: Border.all(
+                              color: akzent.withValues(alpha: 0.35),
+                            ),
                           ),
                           child:
                               Icon(icon, color: akzent, size: isHero ? 28 : 24),
@@ -109,8 +131,8 @@ class MenueKachel extends StatelessWidget {
                             Text(
                               titel,
                               style: TextStyle(
-                                color: Colors.white,
-                                fontSize: isHero ? 18 : typoText,
+                                color: Farben.textPrimaer,
+                                fontSize: isHero ? typoUeberschrift : typoText,
                                 fontWeight:
                                     isHero ? FontWeight.w700 : FontWeight.w600,
                               ),
@@ -118,8 +140,8 @@ class MenueKachel extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               untertitel,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.6),
+                              style: const TextStyle(
+                                color: Farben.textSekundaer,
                                 fontSize: typoBestandFliess,
                               ),
                             ),
@@ -128,9 +150,7 @@ class MenueKachel extends StatelessWidget {
                       ),
                       Icon(
                         Icons.chevron_right,
-                        color: isHero
-                            ? akzent
-                            : Colors.white.withValues(alpha: 0.3),
+                        color: isHero ? akzent : Farben.textGedaempft,
                       ),
                     ],
                   ),
@@ -222,18 +242,35 @@ class Hauptmenue extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Kopf mit Marken-Logo und Name.
-                    const Center(child: MarkenMotiv(groesse: 76)),
-                    const SizedBox(height: 14),
-                    const Center(
-                      child: Text(
-                        'Commit & Co.',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: typoTitel,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
+                    // Kopf mit Marken-Logo und Name auf weichem Studio-Schein.
+                    Container(
+                      padding:
+                          const EdgeInsets.symmetric(vertical: Abstaende.s),
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          colors: [
+                            Marke.blau.withValues(alpha: 0.12),
+                            Farben.transparent,
+                          ],
+                          radius: 1.1,
                         ),
+                      ),
+                      child: const Column(
+                        children: [
+                          Center(child: MarkenMotiv(groesse: 78)),
+                          SizedBox(height: 14),
+                          Center(
+                            child: Text(
+                              'Commit & Co.',
+                              style: TextStyle(
+                                color: Farben.textPrimaer,
+                                fontSize: typoTitel,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: Abstaende.xs),

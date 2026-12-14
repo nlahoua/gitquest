@@ -87,7 +87,7 @@ class SpielChip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: farbe.withValues(alpha: alphaFlaeche),
-        borderRadius: BorderRadius.circular(KitRadien.chip),
+        borderRadius: BorderRadius.circular(KitRadien.kreis),
         border: Border.all(
           color: farbe.withValues(alpha: alphaRahmen),
           // Ausgewaehlt = kraeftigerer Rahmen — ein zweites, sofort lesbares

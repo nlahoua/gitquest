@@ -25,17 +25,17 @@ import '../tokens/tokens.dart';
 
 /// Die benannten Radien-Rollen des Kits — jeder Wert aus den Tokens.
 abstract final class KitRadien {
-  /// Kartenrundung — der im Bestand haeufigste Kartenradius (10 dp).
-  static const double karte = Radien.mittel;
+  /// Kartenrundung — Apple-proportionale Kante (12 dp).
+  static const double karte = Radien.mittel_;
 
-  /// Chip-/Badge-Rundung — die kleine Konzept-Kante (6 dp).
-  static const double chip = Radien.klein_;
+  /// Chip-/Badge-Rundung — weiche Pillen-/Kapsel-Kante (8 dp).
+  static const double chip = Radien.klein;
 
   /// Sheet-/Overlay-Rundung — die grosse Flaechenrundung (20 dp).
   static const double sheet = Radien.gross;
 
-  /// Kleine Feldrundung (8 dp, Bestandsrolle).
-  static const double klein = Radien.klein;
+  /// Kleine Feldrundung (10 dp).
+  static const double klein = Radien.mittel;
 
   /// Kreisrundung (halbe Kantenlaenge) fuer Portraet/Ring.
   static const double kreis = Radien.voll;

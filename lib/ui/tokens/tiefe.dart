@@ -50,9 +50,9 @@ abstract final class Tiefe {
   /// Ebene 1 — Karte: sanft, sitzt auf dem Grund.
   static const TiefeEbene karte = TiefeEbene(
     schatten: BoxShadow(
-      color: Color(0x33000000),
-      offset: Offset(0, 2),
-      blurRadius: 6,
+      color: Color(0x3D000000),
+      offset: Offset(0, 3),
+      blurRadius: 8,
       spreadRadius: 0,
     ),
   );
@@ -60,9 +60,9 @@ abstract final class Tiefe {
   /// Ebene 2 — schwebend: deutlicher (FAB, angehobene Karte).
   static const TiefeEbene schwebend = TiefeEbene(
     schatten: BoxShadow(
-      color: Color(0x40000000),
-      offset: Offset(0, 4),
-      blurRadius: 12,
+      color: Color(0x4D000000),
+      offset: Offset(0, 6),
+      blurRadius: 16,
       spreadRadius: 0,
     ),
   );
@@ -70,9 +70,9 @@ abstract final class Tiefe {
   /// Ebene 3 — Overlay: gross (Dialog, Menue, Sheet).
   static const TiefeEbene overlay = TiefeEbene(
     schatten: BoxShadow(
-      color: Color(0x59000000),
-      offset: Offset(0, 8),
-      blurRadius: 24,
+      color: Color(0x66000000),
+      offset: Offset(0, 10),
+      blurRadius: 28,
       spreadRadius: 2,
     ),
   );
@@ -80,9 +80,9 @@ abstract final class Tiefe {
   /// Ebene 4 — Moment: groesster Schatten (Feier, Insolvenz-Banner).
   static const TiefeEbene moment = TiefeEbene(
     schatten: BoxShadow(
-      color: Color(0x73000000),
-      offset: Offset(0, 12),
-      blurRadius: 36,
+      color: Color(0x80000000),
+      offset: Offset(0, 14),
+      blurRadius: 40,
       spreadRadius: 4,
     ),
   );

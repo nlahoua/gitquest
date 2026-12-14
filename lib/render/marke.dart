@@ -47,27 +47,26 @@ import 'package:flutter/material.dart';
 ///
 /// Alle Werte sind die bestehenden Hex-Werte aus dem Code — nichts geändert.
 abstract final class Marke {
-  /// Dunkler Markenhintergrund (Splash, Hauptmenü, gespielte Screens).
-  static const Color hintergrund = Color(0xFF1B1F2A);
+  /// Dunkler Markenhintergrund (Obsidian Space-Black).
+  static const Color hintergrund = Color(0xFF0A0C10);
 
-  /// Marken-Akzent (Blau): die Hauptlinie des Motivs, Links, aktive Kanten.
-  static const Color blau = Color(0xFF6FC3FF);
+  /// Marken-Akzent (Electric Ice-Blue): Hauptlinie, Links, aktive Kanten.
+  static const Color blau = Color(0xFF38BDF8);
 
-  /// Marken-Erfolgsgrün: der aufsteigende Balken (Wachstum), „frei"/positiv.
-  static const Color gruen = Color(0xFF7EE787);
+  /// Marken-Erfolgsgruen (Telemetry Emerald): Wachstum, "frei"/positiv.
+  static const Color gruen = Color(0xFF34D399);
 
-  /// Kartenfläche (Panels, Menü-Kacheln, AppBar-Hintergrund).
-  /// Hebt sich DEUTLICH vom [hintergrund] ab (0xFF262B38 vs. 0xFF1B1F2A).
-  static const Color kartenFlaeche = Color(0xFF262B38);
+  /// Kartenflaeche (Carbon-Panel, Menue-Kachel, AppBar).
+  static const Color kartenFlaeche = Color(0xFF131720);
 
-  /// Rahmen/Achsen/Trennlinien — eigener Ton, NICHT gleich der Kartenfläche.
-  static const Color rahmen = Color(0xFF384052);
+  /// Rahmen/Achsen/Trennlinien — feiner Hairline-Kontrast.
+  static const Color rahmen = Color(0xFF252E40);
 
   /// Hinweis-/Warnakzent (Kalender-Punkt, Abschluss-Kachel).
-  static const Color hinweis = Color(0xFFFFC857);
+  static const Color hinweis = Color(0xFFFBBF24);
 
-  /// Sekundärer Meta-Akzent (Freischaltungen).
-  static const Color meta = Color(0xFFC792EA);
+  /// Sekundaerer Meta-Akzent (Freischaltungen).
+  static const Color meta = Color(0xFFA78BFA);
 
   // --- Zwischentöne für die Spiel-Ansichten (PROF-01 / Grunddarstellung) --
   //
@@ -94,22 +93,19 @@ abstract final class Marke {
   static const Color leiste = kartenFlaeche;
 
   /// Etwas hellere Karte (Ticket-, Story-, Reaktions-Karten).
-  /// Neu konsistent heller als [kartenFlaeche] — eigener Ton statt = [chip].
-  static const Color karteHoch = Color(0xFF2F3542);
+  static const Color karteHoch = Color(0xFF1C2230);
 
   /// Kopfzeilen-Grund der Werkzeuge/Aktionsleisten.
-  /// Neu HELLER als [hintergrund] (vorher war die Kopfzeile dunkler als die
-  /// Kartenfläche — das machte die App flach und matschig).
-  static const Color kopfzeile = Color(0xFF2A3040);
+  static const Color kopfzeile = Color(0xFF171C26);
 
-  /// Feld-/Chip-Grund (Badges, kleine Flächen).
-  static const Color chip = Color(0xFF3A4252);
+  /// Feld-/Chip-Grund (Badges, kleine Flaechen).
+  static const Color chip = Color(0xFF232B3B);
 
   /// Rahmen-Variante der Karten (etwas heller als [rahmen]).
-  static const Color rahmenKarte = Color(0xFF454E62);
+  static const Color rahmenKarte = Color(0xFF313D54);
 
-  /// Rahmen-Variante für Auswahl/Bereits-entschieden (noch heller).
-  static const Color rahmenHoch = Color(0xFF525C72);
+  /// Rahmen-Variante fuer Auswahl/Bereits-entschieden (noch heller).
+  static const Color rahmenHoch = Color(0xFF455473);
 
   // --- Markenmotiv (Git-Gabelung -> aufsteigender Balken) -----------------
   // Diese beiden Töne definieren das App-Icon und die In-App-Motivfarbe.
@@ -139,37 +135,37 @@ abstract final class Marke {
   //   < chipHell < rahmenHell/kopfzeileHell < rahmenKarteHell
   //   < rahmenHochHell.
 
-  /// Heller Hintergrund (Splash, Hauptmenü, gespielte Screens).
-  static const Color hintergrundHell = Color(0xFFF4F6FB);
+  /// Heller Hintergrund (Apple-inspiriertes Soft-Off-White).
+  static const Color hintergrundHell = Color(0xFFF5F7FA);
 
   /// Helle Kartenfläche (Panels, Menü-Kacheln, AppBar-Hintergrund).
   static const Color kartenFlaecheHell = Color(0xFFFFFFFF);
 
   /// Heller Rahmen/Achsen/Trennlinien.
-  static const Color rahmenHell = Color(0xFFD5DAE6);
+  static const Color rahmenHell = Color(0xFFD8E0EC);
 
   /// Helle Leiste (Werkzeug-/Tab-/Fußzeilen, Panels) — gleiche Rolle wie
   /// [leiste], nur hell.
   static const Color leisteHell = kartenFlaecheHell;
 
   /// Hellere Karte (Ticket-, Story-, Reaktions-Karten).
-  static const Color karteHochHell = Color(0xFFEAEEF6);
+  static const Color karteHochHell = Color(0xFFEEF2F7);
 
   /// Helle Kopfzeile der Werkzeuge/Aktionsleisten.
-  static const Color kopfzeileHell = Color(0xFFE4E9F3);
+  static const Color kopfzeileHell = Color(0xFFE8EDF5);
 
   /// Helles Feld/Chip (Badges, kleine Flächen).
-  static const Color chipHell = Color(0xFFDFE4EE);
+  static const Color chipHell = Color(0xFFDFE6F0);
 
   /// Heller Kartenrahmen (etwas dunkler als [rahmenHell]).
-  static const Color rahmenKarteHell = Color(0xFFC3CAD9);
+  static const Color rahmenKarteHell = Color(0xFFC5D0E0);
 
   /// Heller Rahmen für Auswahl/Bereits-entschieden (noch dunkler).
-  static const Color rahmenHochHell = Color(0xFFAAB3C6);
+  static const Color rahmenHochHell = Color(0xFFA8B5CA);
 
   /// Textfarbe auf hellen Flächen — das Gegenstück zu Weiß auf Dunkel.
-  static const Color textHell = Color(0xFF1B1F2A);
+  static const Color textHell = Color(0xFF0F172A);
 
   /// Gedämpfte Textfarbe auf hellen Flächen (Sekundärtext).
-  static const Color textGedaempftHell = Color(0xFF5A6272);
+  static const Color textGedaempftHell = Color(0xFF475569);
 }

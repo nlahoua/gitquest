@@ -11,11 +11,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Commit &amp; Co.">
-  <meta name="theme-color" content="#12141A">
+  <meta name="theme-color" content="#0A0C10">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png">
 
-  <title>Commit &amp; Co. — GitQuest</title>
+  <title>Commit &amp; Co. — Engineering Cockpit</title>
   <link rel="manifest" href="manifest.json">
 
   <style>
@@ -24,9 +24,9 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      background-color: #12141A;
-      color: #E6EDF3;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0A0C10;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
     }
 
@@ -37,10 +37,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 20px;
-      background-color: #12141A;
+      gap: 16px;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(56, 189, 248, 0.14), transparent 54%),
+        #0A0C10;
       z-index: 9999;
-      transition: opacity 220ms ease-out;
+      transition: opacity 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     #loader.ausblenden {
@@ -49,20 +51,29 @@
     }
 
     .loader-ring {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
-      border: 3px solid rgba(111, 195, 255, 0.18);
-      border-top-color: #6FC3FF;
-      border-right-color: #7EE787;
-      animation: drehen 0.9s linear infinite;
+      border: 2.5px solid rgba(56, 189, 248, 0.16);
+      border-top-color: #38BDF8;
+      border-right-color: #34D399;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+      animation: drehen 0.85s linear infinite;
     }
 
     .loader-titel {
-      font-size: 14px;
-      letter-spacing: 0.08em;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #8B949E;
+      color: #F8FAFC;
+    }
+
+    .loader-sub {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: #94A3B8;
+      margin-top: -8px;
     }
 
     @keyframes drehen {
@@ -76,6 +87,7 @@
   <div id="loader" role="status" aria-label="Commit &amp; Co. wird geladen">
     <div class="loader-ring"></div>
     <div class="loader-titel">Commit &amp; Co.</div>
+    <div class="loader-sub">Obsidian Telemetry · Engineering Cockpit</div>
   </div>
 
   <script>

@@ -58,7 +58,7 @@ abstract final class Farben {
   /// hier als eigene Rolle benannt, damit die spaetere Migration EIN Ziel
   /// hat. ABSICHTLICH NICHT auf eine der Flaechen 0-4 eingedampft: er sitzt
   /// dunkler als flaeche3 und traegt eine eigene Rolle (Aktions-Sockel).
-  static const Color aktionsSockel = Color(0xFF2A2E3A);
+  static const Color aktionsSockel = Color(0xFF171C26);
 
   // --- Rahmen/Trennlinien -------------------------------------------------
 
@@ -93,22 +93,20 @@ abstract final class Farben {
   /// Akzent (Marken-Blau): die Hauptlinie, Links, aktive Kanten. 44x im Code.
   static const Color akzent = Marke.blau;
 
-  /// Erfolg (Marken-Gruen). 32x im Code als 0xFF2EA043.
-  static const Color erfolg = Color(0xFF2EA043);
+  /// Erfolg (Telemetry-Emerald).
+  static const Color erfolg = Color(0xFF10B981);
 
-  /// Warnung/Hinweis — Bestands-Amber 0xFFFFA657 (53x, haeufigstes Literal).
-  /// NICHT [Marke.hinweis] (0xFFFFC857): das ist der Kalender-Punkt-Ton,
-  /// waehrend das Spiel fuer Warnungen durchgaengig 0xFFFFA657 nutzt.
-  static const Color warnung = Color(0xFFFFA657);
+  /// Warnung/Hinweis — klares Amber.
+  static const Color warnung = Color(0xFFF59E0B);
 
-  /// Gefahr/Fehler — Bestands-Rot 0xFFFF5630 (38x im Code).
-  static const Color gefahr = Color(0xFFFF5630);
+  /// Gefahr/Fehler — klares Crimson-Rot.
+  static const Color gefahr = Color(0xFFEF4444);
 
   /// Sekundaerer Meta-Akzent (Freischaltungen).
   static const Color meta = Marke.meta;
 
-  /// Marken-Erfolgsgruen fuer Texte auf dunklem Grund (Bestand 0xFF6BE39B).
-  static const Color erfolgText = Color(0xFF6BE39B);
+  /// Marken-Erfolgsgruen fuer Texte auf dunklem Grund.
+  static const Color erfolgText = Color(0xFF34D399);
 
   // --- Neue Rollen (Welle 3) ----------------------------------------------
   //
@@ -121,19 +119,15 @@ abstract final class Farben {
   //   Einmal-Toenen waere schlimmer als das Literal).
   //   Alle Werte sind BESTEHENDE Bestandsfarben — nichts neu erfunden.
 
-  /// Etwas helleres Marken-Blau als [akzent] fuer Story-Flaechen, Planungs-
-  /// Akzente und Zeitstrahlen (Bestand 0xFF4C9AFF, 17x).
-  static const Color akzentHell = Color(0xFF4C9AFF);
+  /// Etwas helleres Marken-Blau fuer Story-Flaechen, Verlaeufe und Zeitstrahlen.
+  static const Color akzentHell = Color(0xFF60A5FA);
 
-  /// Gruen fuer BESTANDEN/Fortschritt in Diagrammen, Chips und Verlauf —
-  /// unterscheidet sich bewusst von [erfolg] (0xFF2EA043, Aktionen) und
-  /// [erfolgText] (0xFF6BE39B, Text auf dunkel). 0xFF3FB950, 12x.
-  static const Color erfolgBalken = Color(0xFF3FB950);
+  /// Gruen fuer BESTANDEN/Fortschritt in Diagrammen, Chips und Verlauf.
+  static const Color erfolgBalken = Color(0xFF10B981);
 
   /// Weiches Rot fuer Fehler-/Konfliktmarkierungen (Chips, ueberfuellte
-  /// Tage, Bug-Marker). Bestand 0xFFFF6B6B, 11x — bewusst NEBEN [gefahr]
-  /// (0xFFFF5630, harte Aktionen).
-  static const Color fehlerHell = Color(0xFFFF6B6B);
+  /// Tage, Bug-Marker).
+  static const Color fehlerHell = Color(0xFFF87171);
 
   /// Dunkleres Rot fuer Git-Knoten (Hotfix) und Rueckruf-Kurven.
   /// Bestand 0xFFD73A49, 9x.
@@ -145,11 +139,10 @@ abstract final class Farben {
 
   /// Sehr dunkler Text auf hellen/amberfarbenen Buttonflaechen (z. B.
   /// gefuellte Primaerknoepfe). Bestand 0xFF1A1500, 7x.
-  static const Color textAufHell = Color(0xFF1A1500);
+  static const Color textAufHell = Color(0xFF0A0C10);
 
   /// Goldgelb fuer Auszeichnungen, Siege und Erfolgs-Badges.
-  /// Bestand 0xFFFFC84A, 6x.
-  static const Color auszeichnung = Color(0xFFFFC84A);
+  static const Color auszeichnung = Color(0xFFFBBF24);
 
   /// Sekundaeres Grau fuer Chip-Beschriftungen und inaktive Labels.
   /// Bestand 0xFF9AA0AC, 6x.

@@ -280,8 +280,15 @@ class _StartAuswahlState extends State<StartAuswahl> {
     if (!widget.hatSpielstand) return true;
     final ja = await showDialog<bool>(
       context: context,
+      barrierColor: Farben.flaeche0.withValues(alpha: 0.86),
       builder: (ctx) => AlertDialog(
         key: const Key('start-verwerfen-dialog'),
+        backgroundColor: Marke.kartenFlaeche,
+        surfaceTintColor: Farben.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radien.gross),
+          side: const BorderSide(color: Marke.rahmenHoch),
+        ),
         title: const Text('Laufende Partie verwerfen?'),
         content: Text(
           widget.laufendePartieBeschreibung ??

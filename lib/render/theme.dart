@@ -28,6 +28,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../ui/tokens/tokens.dart';
 import 'marke.dart';
 
 /// Der groesste erlaubte Skalierungsfaktor der Systemschrift (UI-10).
@@ -53,18 +54,59 @@ TextScaler gedeckelteTextskala(TextScaler system) {
   return TextScaler.linear(begrenzt);
 }
 
-/// Baut das dunkle Marken-Theme (wie bisher) aus den [Marke]-Toenen.
-///
-/// WARUM UEBERHAUPT ALS FUNKTION: Damit hell und dunkel aus DERSELBEN
-/// Beschreibung entstehen — nur mit anderen Flaechen. Ein Test kann beide
-/// bauen und vergleichen.
+/// Baut das dunkle Marken-Theme aus den Obsidian-Telemetry-[Marke]-Toenen.
 ThemeData markenThemeDunkel() => ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: Marke.hintergrund,
+      canvasColor: Marke.kartenFlaeche,
+      dividerColor: Marke.rahmen,
       colorScheme: ColorScheme.fromSeed(
         seedColor: Marke.blau,
         brightness: Brightness.dark,
+        primary: Marke.blau,
+        secondary: Marke.gruen,
+        surface: Marke.kartenFlaeche,
+        surfaceContainer: Marke.kartenFlaeche,
+        surfaceContainerHigh: Marke.karteHoch,
+        surfaceContainerHighest: Marke.chip,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: Marke.kartenFlaeche,
+        surfaceTintColor: Farben.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radien.gross),
+          side: const BorderSide(color: Marke.rahmenKarte),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Marke.kartenFlaeche,
+        surfaceTintColor: Farben.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.vertical(top: Radius.circular(Radien.gross)),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: Marke.rahmen,
+        thickness: 1,
+        space: 1,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Marke.kopfzeile,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Radien.mittel),
+          borderSide: const BorderSide(color: Marke.rahmenKarte),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Radien.mittel),
+          borderSide: const BorderSide(color: Marke.rahmen),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Radien.mittel),
+          borderSide: const BorderSide(color: Marke.blau, width: 1.5),
+        ),
       ),
     );
 
@@ -77,6 +119,7 @@ ThemeData markenThemeHell() => ThemeData(
       brightness: Brightness.light,
       scaffoldBackgroundColor: Marke.hintergrundHell,
       canvasColor: Marke.hintergrundHell,
+      dividerColor: Marke.rahmenHell,
       colorScheme: ColorScheme.fromSeed(
         seedColor: Marke.blau,
         brightness: Brightness.light,
@@ -85,5 +128,26 @@ ThemeData markenThemeHell() => ThemeData(
         primary: Marke.blau,
         secondary: Marke.gruen,
         surface: Marke.kartenFlaecheHell,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: Marke.kartenFlaecheHell,
+        surfaceTintColor: Farben.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radien.gross),
+          side: const BorderSide(color: Marke.rahmenHell),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Marke.kartenFlaecheHell,
+        surfaceTintColor: Farben.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.vertical(top: Radius.circular(Radien.gross)),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: Marke.rahmenHell,
+        thickness: 1,
+        space: 1,
       ),
     );

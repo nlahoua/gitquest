@@ -103,10 +103,16 @@ class _ReiterState extends State<Reiter> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Farben.flaeche3,
+      decoration: BoxDecoration(
+        color: Farben.flaeche3,
+        border: Border(
+          bottom: BorderSide(color: Farben.rahmen.withValues(alpha: 0.75)),
+        ),
+      ),
       child: SingleChildScrollView(
         controller: _controller,
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: Abstaende.xs),
         child: Row(
           children: [
             for (var i = 0; i < widget.beschriftungen.length; i++)
@@ -129,16 +135,23 @@ class _ReiterState extends State<Reiter> {
     );
     final inhalt = Container(
       key: _keys[i],
+      margin: const EdgeInsets.symmetric(
+        horizontal: Abstaende.xs / 2,
+        vertical: Abstaende.xs,
+      ),
       padding: const EdgeInsets.symmetric(
-        horizontal: Abstaende.l,
-        vertical: Abstaende.m,
+        horizontal: Abstaende.m,
+        vertical: Abstaende.s,
       ),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: istAktiv ? Farben.akzent : KitFarben.unsichtbar,
-            width: 2,
-          ),
+        color: istAktiv
+            ? Farben.akzent.withValues(alpha: 0.14)
+            : KitFarben.unsichtbar,
+        borderRadius: BorderRadius.circular(KitRadien.chip),
+        border: Border.all(
+          color: istAktiv
+              ? Farben.akzent.withValues(alpha: 0.55)
+              : KitFarben.unsichtbar,
         ),
       ),
       child: text,

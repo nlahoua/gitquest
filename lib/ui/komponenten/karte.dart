@@ -60,16 +60,37 @@ class SpielKarte extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final inhalt = randLinks == null
+        ? Padding(padding: innenabstand, child: child)
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(left: BorderSide(color: randLinks!, width: 3)),
+            ),
+            child: Padding(padding: innenabstand, child: child),
+          );
     final karte = Container(
       decoration: BoxDecoration(
-        color: flaeche,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(
+              Farben.textPrimaer.withValues(alpha: 0.03),
+              flaeche,
+            ),
+            flaeche,
+          ],
+        ),
         borderRadius: BorderRadius.circular(radius),
-        border: randLinks == null
-            ? null
-            : Border(left: BorderSide(color: randLinks!, width: 3)),
+        border: Border.all(
+          color: Farben.rahmenKarte.withValues(alpha: 0.72),
+        ),
         boxShadow: tiefe.schattenListe,
       ),
-      child: Padding(padding: innenabstand, child: child),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: inhalt,
+      ),
     );
     if (onTap == null) return karte;
     return GestureDetector(

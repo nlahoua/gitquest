@@ -48,7 +48,12 @@ class SpielShellBereichsLeiste extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Marke.kartenFlaeche,
+      decoration: BoxDecoration(
+        color: Marke.kartenFlaeche,
+        border: Border(
+          top: BorderSide(color: Farben.rahmen.withValues(alpha: 0.85)),
+        ),
+      ),
       child: SafeArea(
         top: false,
         child: Row(
@@ -112,38 +117,58 @@ class _BereichsKnopf extends StatelessWidget {
       child: InkWell(
         key: Key('bereich-${bereich.name}'),
         onTap: onTap,
-        child: SizedBox(
-          height: 52, // >= 48 dp Tippziel (NAV-02)
+        child: Container(
+          height: 54, // >= 48 dp Tippziel (NAV-02)
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: aktiv ? Farben.akzent : Farben.transparent,
+                width: 2,
+              ),
+            ),
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Icon(
-                    _icons[bereich],
-                    size: 20,
-                    color: aktiv ? Farben.akzent : Farben.textGedaempft,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Abstaende.s,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: aktiv
+                          ? Farben.akzent.withValues(alpha: 0.14)
+                          : Farben.transparent,
+                      borderRadius: BorderRadius.circular(Radien.voll),
+                    ),
+                    child: Icon(
+                      _icons[bereich],
+                      size: 20,
+                      color: aktiv ? Farben.akzent : Farben.textGedaempft,
+                    ),
                   ),
                   // NAV-07: Die Zahl offener Dinge als Badge ueber dem Symbol.
                   if (badge > 0)
                     Positioned(
-                      right: -8,
-                      top: -6,
+                      right: -4,
+                      top: -4,
                       child: GestureDetector(
                         onTap: onBadgeTap ?? onTap,
                         child: Container(
                           key: Key('bereich-${bereich.name}-badge'),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 4, vertical: 1),
+                              horizontal: 5, vertical: 1),
                           decoration: BoxDecoration(
                             color: Farben.gefahr,
-                            borderRadius: BorderRadius.circular(Radien.klein),
+                            borderRadius: BorderRadius.circular(Radien.voll),
                           ),
                           child: Text(
                             '$badge',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: Farben.textPrimaer,
                               fontSize: typoMetaFein,
                               fontWeight: FontWeight.w700,
                             ),

@@ -131,8 +131,13 @@ class _SpielShellKopfzeileState extends State<SpielShellKopfzeile> {
       _ => Farben.textPrimaer,
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      color: Marke.kartenFlaeche,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: Marke.kartenFlaeche,
+        border: Border(
+          bottom: BorderSide(color: Farben.rahmen.withValues(alpha: 0.85)),
+        ),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -159,7 +164,8 @@ class _SpielShellKopfzeileState extends State<SpielShellKopfzeile> {
                     style: const TextStyle(
                       color: Farben.textPrimaer,
                       fontSize: typoTextKlein,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),
@@ -172,25 +178,42 @@ class _SpielShellKopfzeileState extends State<SpielShellKopfzeile> {
                     child: InkWell(
                       key: const Key('kopf-kasse'),
                       onTap: widget.onKasse,
-                      borderRadius: BorderRadius.circular(Radien.klein_),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.account_balance_wallet_rounded,
-                              size: 14, color: kasseFarbe),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              formatGeld(widget.kapital),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
+                      borderRadius: BorderRadius.circular(Radien.voll),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Abstaende.s,
+                          vertical: Abstaende.xs / 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Farben.flaeche3,
+                          borderRadius: BorderRadius.circular(Radien.voll),
+                          border: Border.all(
+                            color: Farben.rahmenKarte.withValues(alpha: 0.7),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.account_balance_wallet_rounded,
+                                size: 14, color: kasseFarbe),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                formatGeld(widget.kapital),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
                                   color: kasseFarbe,
                                   fontSize: typoTextKlein,
-                                  fontWeight: FontWeight.bold),
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

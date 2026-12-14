@@ -813,7 +813,7 @@ class _SpielShellState extends State<SpielShell> with WidgetsBindingObserver {
       },
       child: Scaffold(
         backgroundColor: Marke.hintergrund,
-        body: SafeArea(child: koerper),
+        body: SafeArea(child: _cockpitRahmen(koerper)),
       ),
     );
   }

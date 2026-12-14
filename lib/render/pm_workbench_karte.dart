@@ -520,8 +520,14 @@ class _PmKartenRahmen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(Abstaende.m),
       decoration: BoxDecoration(
-        color: Marke.kartenFlaeche,
-        borderRadius: BorderRadius.circular(Radien.klein),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Farben.flaeche2, Farben.flaeche1],
+        ),
+        borderRadius: BorderRadius.circular(Radien.mittel_),
+        border: Border.all(color: Farben.rahmenKarte.withValues(alpha: 0.8)),
+        boxShadow: Tiefe.karte.schattenListe,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -599,29 +605,52 @@ class _EvmMaler extends CustomPainter {
       canvas.drawLine(Offset(0, gy), Offset(size.width, gy), gitter);
     }
 
-    void zeichneLinie(double Function(EvmTagesPunkt) w, Color farbe) {
+    void zeichneLinie(double Function(EvmTagesPunkt) w, Color farbe,
+        {bool flaeche = false}) {
       final pfad = Path();
+      final flaechenPfad = Path();
       for (var i = 0; i < n; i++) {
         final px = x(i);
         final py = y(w(verlauf[i]));
         if (i == 0) {
           pfad.moveTo(px, py);
+          flaechenPfad.moveTo(px, size.height);
+          flaechenPfad.lineTo(px, py);
         } else {
           pfad.lineTo(px, py);
+          flaechenPfad.lineTo(px, py);
         }
+      }
+      if (flaeche) {
+        flaechenPfad.lineTo(x(n - 1), size.height);
+        flaechenPfad.close();
+        canvas.drawPath(
+          flaechenPfad,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                farbe.withValues(alpha: 0.22),
+                farbe.withValues(alpha: 0.0),
+              ],
+            ).createShader(Offset.zero & size),
+        );
       }
       canvas.drawPath(
         pfad,
         Paint()
           ..color = farbe
           ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
           ..strokeWidth = 2,
       );
     }
 
     zeichneLinie((p) => p.pv, Farben.textGedaempft);
-    zeichneLinie((p) => p.ac, Farben.gefahr);
-    zeichneLinie((p) => p.ev, Farben.erfolgBalken);
+    zeichneLinie((p) => p.ac, Farben.gefahr, flaeche: true);
+    zeichneLinie((p) => p.ev, Farben.erfolgBalken, flaeche: true);
   }
 
   @override

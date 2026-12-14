@@ -75,7 +75,7 @@ class RisikoAmpelBadge extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: hintergrundFuer(stufe),
-          borderRadius: BorderRadius.circular(KitRadien.chip),
+          borderRadius: BorderRadius.circular(KitRadien.kreis),
           border: Border.all(color: farbe.withValues(alpha: 0.45)),
         ),
         child: Row(
@@ -180,23 +180,50 @@ class _SparklinePainter extends CustomPainter {
     final spanne = (maxW - minW).abs() < 0.001 ? 1.0 : (maxW - minW);
 
     final pfad = Path();
+    final flaeche = Path();
+    Offset? letzterPunkt;
     for (var i = 0; i < werte.length; i++) {
       final x = (i / (werte.length - 1)) * size.width;
       final norm = (werte[i] - minW) / spanne;
       final y = size.height - (norm * (size.height - 4)) - 2;
+      final p = Offset(x, y);
+      letzterPunkt = p;
       if (i == 0) {
         pfad.moveTo(x, y);
+        flaeche.moveTo(x, size.height);
+        flaeche.lineTo(x, y);
       } else {
         pfad.lineTo(x, y);
+        flaeche.lineTo(x, y);
       }
     }
+    flaeche.lineTo(size.width, size.height);
+    flaeche.close();
+
+    canvas.drawPath(
+      flaeche,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            farbe.withValues(alpha: 0.28),
+            farbe.withValues(alpha: 0.0),
+          ],
+        ).createShader(Offset.zero & size),
+    );
 
     final stift = Paint()
       ..color = farbe
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round;
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(pfad, stift);
+
+    if (letzterPunkt != null) {
+      canvas.drawCircle(letzterPunkt, 2.5, Paint()..color = farbe);
+    }
   }
 
   @override
@@ -313,8 +340,14 @@ class DashboardKennzahlKachel extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(Abstaende.s),
             decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Farben.flaeche2, Farben.flaeche1],
+              ),
               borderRadius: BorderRadius.circular(KitRadien.klein),
               border: Border.all(color: rahmenFarbe),
+              boxShadow: Tiefe.karte.schattenListe,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,6 +398,7 @@ class DashboardKennzahlKachel extends StatelessWidget {
                           color: Farben.textPrimaer,
                           fontSize: typoText,
                           fontWeight: FontWeight.w800,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
