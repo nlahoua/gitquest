@@ -261,6 +261,10 @@ extension on _SpielShellState {
       _planungKarteOffen = false;
       _planungWeggelegt = false;
       _planungVorEreignissen = false;
+      if (_animationenAn) {
+        _effektArt = PartikelArt.konfetti;
+        _effektSeq++;
+      }
     });
     // REIHENFOLGE (2026-10-03): Jetzt, nach dem Planning, duerfen die
     // aufgeschobenen Tagesereignisse vorruecken.

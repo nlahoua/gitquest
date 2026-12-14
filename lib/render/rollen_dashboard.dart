@@ -16,6 +16,7 @@ import '../core/firma.dart';
 import '../core/heute.dart';
 import '../core/lagebild.dart';
 import '../core/perspektive.dart';
+import '../core/spiel_spass.dart';
 import '../spiel/heute_karte.dart';
 import '../ui/komponenten/komponenten.dart';
 import '../ui/tokens/tokens.dart';
@@ -23,6 +24,7 @@ import 'buero_ansicht.dart';
 import 'buero_szene.dart';
 import 'buero_szene_iso.dart';
 import 'kennzahl_info.dart';
+import 'spiel_spass_widgets.dart';
 
 /// Das rollenspezifische Haupt-Dashboard im Bereich „Büro" (DSH-02).
 class RollenDashboardAnsicht extends StatelessWidget {
@@ -203,6 +205,7 @@ class RollenDashboardAnsicht extends StatelessWidget {
         ? sichtbareAufgaben.sublist(1)
         : const <OffeneSache>[];
     final kacheln = lagebild.kennzahlen.take(6).toList();
+    final momentum = SpielMomentumRechner.berechne(firma, tag: tag);
 
     return SingleChildScrollView(
       key: const Key('rollen-dashboard-scroll'),
@@ -224,8 +227,13 @@ class RollenDashboardAnsicht extends StatelessWidget {
             sachen: sichtbareAufgaben,
             kasseDelta: kasseDelta,
             meldungen: tagesMeldungen,
+            meilensteinHinweis: momentum.meilensteinHinweis,
+            highlights: momentum.tagesHighlights,
             onHauptaktion: onAufgabeTippen,
           ),
+
+          // Review 15: Momentum-, Rivalen- & Meilenstein-Streifen (0 Tipps, DSH-06)
+          MomentumStreifen(snapshot: momentum),
           if (weitereAufgaben.isNotEmpty || aufgaben.weitereAnzahl > 0)
             Padding(
               padding: const EdgeInsets.symmetric(
@@ -902,119 +910,139 @@ class _RollenKarteDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final karte = perspektive.rollenKarte;
-    return AlertDialog(
+    return Dialog(
       key: const Key('rollen-karte-dialog'),
-      backgroundColor: Farben.flaeche1,
-      surfaceTintColor: Farben.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(KitRadien.karte),
-        side: const BorderSide(color: Farben.rahmenHoch),
-      ),
-      title: Row(
-        children: [
-          const Icon(Icons.badge_outlined, color: Farben.akzent),
-          const SizedBox(width: Abstaende.s),
-          Expanded(
-            child: Text(
-              'Rollenkarte: ${perspektive.name}',
-              style: const TextStyle(
-                color: Farben.textPrimaer,
-                fontSize: typoText,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+      backgroundColor: Farben.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.all(Abstaende.l),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Container(
+          padding: const EdgeInsets.all(Abstaende.l),
+          decoration: BoxDecoration(
+            color: Farben.flaeche1,
+            borderRadius: BorderRadius.circular(KitRadien.karte),
+            border: Border.all(color: Farben.rahmenHoch),
+            boxShadow: Tiefe.overlay.schattenListe,
           ),
-        ],
-      ),
-      content: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Ebene: ${perspektive.ebene.bezeichnung}',
-              style: const TextStyle(
-                color: Farben.akzent,
-                fontSize: typoMikro,
-                fontWeight: FontWeight.w700,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.badge_outlined, color: Farben.akzent),
+                  const SizedBox(width: Abstaende.s),
+                  Expanded(
+                    child: Text(
+                      'Rollenkarte: ${perspektive.name}',
+                      style: const TextStyle(
+                        color: Farben.textPrimaer,
+                        fontSize: typoText,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: Abstaende.s),
-            Text(
-              'Kernfrage: „${karte.kernfrage}“',
-              style: const TextStyle(
-                color: Farben.textPrimaer,
-                fontSize: typoLabel,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: Abstaende.s),
-            Text(
-              karte.verantwortung,
-              style: const TextStyle(
-                color: Farben.textSekundaer,
-                fontSize: typoMikro,
-              ),
-            ),
-            const SizedBox(height: Abstaende.m),
-            const Text(
-              'Worauf diese Rolle achtet:',
-              style: TextStyle(
-                color: Farben.textPrimaer,
-                fontSize: typoMikro,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: Abstaende.xs),
-            for (final punkt in karte.woraufSieAchtet)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: Text(
-                  '• $punkt',
-                  style: const TextStyle(
-                    color: Farben.textSekundaer,
-                    fontSize: typoMetaFein,
+              const SizedBox(height: Abstaende.m),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Ebene: ${perspektive.ebene.bezeichnung}',
+                        style: const TextStyle(
+                          color: Farben.akzent,
+                          fontSize: typoMikro,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: Abstaende.s),
+                      Text(
+                        'Kernfrage: „${karte.kernfrage}“',
+                        style: const TextStyle(
+                          color: Farben.textPrimaer,
+                          fontSize: typoLabel,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: Abstaende.s),
+                      Text(
+                        karte.verantwortung,
+                        style: const TextStyle(
+                          color: Farben.textSekundaer,
+                          fontSize: typoMikro,
+                        ),
+                      ),
+                      const SizedBox(height: Abstaende.m),
+                      const Text(
+                        'Worauf diese Rolle achtet:',
+                        style: TextStyle(
+                          color: Farben.textPrimaer,
+                          fontSize: typoMikro,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: Abstaende.xs),
+                      for (final punkt in karte.woraufSieAchtet)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: Text(
+                            '• $punkt',
+                            style: const TextStyle(
+                              color: Farben.textSekundaer,
+                              fontSize: typoMetaFein,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: Abstaende.m),
+                      const Text(
+                        'Typische Entscheidungen:',
+                        style: TextStyle(
+                          color: Farben.textPrimaer,
+                          fontSize: typoMikro,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: Abstaende.xs),
+                      for (final entsch in karte.typischeEntscheidungen)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: Text(
+                            '• $entsch',
+                            style: const TextStyle(
+                              color: Farben.textSekundaer,
+                              fontSize: typoMetaFein,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
-            const SizedBox(height: Abstaende.m),
-            const Text(
-              'Typische Entscheidungen:',
-              style: TextStyle(
-                color: Farben.textPrimaer,
-                fontSize: typoMikro,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: Abstaende.xs),
-            for (final entsch in karte.typischeEntscheidungen)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: Text(
-                  '• $entsch',
-                  style: const TextStyle(
-                    color: Farben.textSekundaer,
-                    fontSize: typoMetaFein,
+              const SizedBox(height: Abstaende.m),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  key: const Key('rollen-karte-schliessen'),
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text(
+                    'Verstanden',
+                    style: TextStyle(
+                      color: Farben.akzent,
+                      fontSize: typoLabel,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          key: const Key('rollen-karte-schliessen'),
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text(
-            'Verstanden',
-            style: TextStyle(
-              color: Farben.akzent,
-              fontSize: typoLabel,
-              fontWeight: FontWeight.w700,
-            ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

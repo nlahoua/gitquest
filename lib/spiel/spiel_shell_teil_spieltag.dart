@@ -28,6 +28,10 @@ extension on _SpielShellState {
       // AV-01: Die ANGEZEIGTEN Huerden kommen aus DEMSELBEN Lauf wie die
       // Buchung — die eine Stelle gibt sie zurueck (#118).
       _letzteHuerden = ergebnis.huerden;
+      if (_animationenAn &&
+          _letzteHuerden.any((h) => h.schwere == HuerdenSchwere.schwer)) {
+        _wackelSeq++;
+      }
       // UI-09: Der Tag ist abgeschlossen — das taegliche Ticken.
       _feedback.tagAbgeschlossen();
       // #114: Projektende -> Abschluss-Report oeffnen.
@@ -352,6 +356,10 @@ extension on _SpielShellState {
       }
       // #121: Der Sprung landet auf einem neuen Tag — der "gesehen"-Zaehler
       // wird nur fuer ihn geleert, damit seine Huerde wieder erscheint.
+      if (_animationenAn &&
+          _letzteHuerden.any((h) => h.schwere == HuerdenSchwere.schwer)) {
+        _wackelSeq++;
+      }
       _huerdenSichtbarkeit.zuruecksetzen(tag);
       // #114: Projektende -> Abschluss-Report oeffnen.
       _abschlussWennFertig();
@@ -406,6 +414,10 @@ extension on _SpielShellState {
         if (_entscheidungen.isNotEmpty) break;
       }
       // #121: Auch der Sprung zu einem Ereignis landet auf einem neuen Tag.
+      if (_animationenAn &&
+          _letzteHuerden.any((h) => h.schwere == HuerdenSchwere.schwer)) {
+        _wackelSeq++;
+      }
       _huerdenSichtbarkeit.zuruecksetzen(tag);
       _abschlussWennFertig();
       // A: Auch beim Sprung kann ein Sprint-Starttag getroffen werden.

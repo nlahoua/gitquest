@@ -321,6 +321,56 @@ class SpielShellFusszeile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: Abstaende.xs),
+              if (tag < projektTage && !takt.laeuft) ...[
+                Tooltip(
+                  message: 'Bis zum nächsten Ereignis vorspulen (F)',
+                  child: Semantics(
+                    label: 'Bis zum nächsten Ereignis vorspulen',
+                    button: true,
+                    child: Material(
+                      color: Farben.transparent,
+                      child: InkWell(
+                        key: const Key('weiter-bis-ereignis-direkt'),
+                        borderRadius: BorderRadius.circular(KitRadien.chip),
+                        onTap: onBisEreignis,
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Abstaende.s,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Farben.flaeche2,
+                            borderRadius: BorderRadius.circular(KitRadien.chip),
+                            border: Border.all(
+                              color: Farben.rahmenKarte.withValues(alpha: 0.9),
+                            ),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.fast_forward_rounded,
+                                size: 16,
+                                color: Farben.akzentHell,
+                              ),
+                              SizedBox(width: Abstaende.xs),
+                              Text(
+                                'Sprung',
+                                style: TextStyle(
+                                  color: Farben.textPrimaer,
+                                  fontSize: typoMikro,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: Abstaende.xs),
+              ],
               SpielKnopf.icon(
                 key: const Key('weiter-sheet'),
                 beschriftung: 'Zeit & Tempo',

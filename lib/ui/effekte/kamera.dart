@@ -106,6 +106,15 @@ class KameraEffektState extends State<KameraEffekt>
     _starten();
   }
 
+  @override
+  void didUpdateWidget(KameraEffekt oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.wackelt != oldWidget.wackelt ||
+        widget.animiert != oldWidget.animiert) {
+      _starten();
+    }
+  }
+
   void _starten() {
     if (!widget.wackelt || !widget.animiert || bewegungReduzieren.value) {
       _c.value = 1; // Kein Wackeln: Standbild.

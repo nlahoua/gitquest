@@ -73,19 +73,10 @@ import '../render/kennzahl_info.dart';
 import '../render/llm_http_transport.dart';
 import '../render/marke.dart';
 import '../ui/tokens/tokens.dart';
-// AAA-VIS-08: Das Game-UI-Kit wird in einer Folgewelle in die Ansichten
-// migriert. Dieser Import haelt die ERREICHBARKEIT der Kit-Dateien vom
-// main.dart-Graphen aus — sonst faerbt der AV-Erreichbarkeitstest
-// (test/unit/architektur_erreichbarkeit_test.dart) rot. Sonst nichts
-// geaendert: kein Verhalten, keine Nutzung.
 // ignore: unused_import
 import '../ui/komponenten/komponenten.dart';
-// AAA-MOT-05/06: Die Bildschirm-Effekte (Partikel, Kamera) werden in einer
-// Folgewelle in die Ansichten eingebunden. Dieser Import haelt die
-// ERREICHBARKEIT der Effekt-Dateien vom main.dart-Graphen aus — sonst
-// faerbt der Erreichbarkeitstest rot.
-// ignore: unused_import
 import '../ui/effekte/effekte.dart';
+import '../render/spiel_spass_widgets.dart';
 import '../render/poker_skin.dart';
 import '../render/rollen_dashboard.dart';
 import '../render/schaetz_graph.dart';
@@ -233,13 +224,9 @@ class _SpielShellState extends State<SpielShell> with WidgetsBindingObserver {
   /// Modal leben hier; die Shell fragt nur noch diesen Wert ab.
   SpielNavigation _navigation = SpielNavigation.start;
 
-  /// Die Huerden des zuletzt gespielten Tages — fuer den Hinweis in der UI.
   List<Huerde> get _letzteHuerden => _sitzung.letzteHuerden;
   set _letzteHuerden(List<Huerde> v) => _sitzung.setzeLetzteHuerden(v);
 
-  /// SD-02: Leichte Huerden erscheinen NICHT als Dialog, sondern als Zeile
-  /// im Tages-/Ereignis-Feed. Ihre Wirkung ist bereits verbucht; diese Liste
-  /// haelt sie nur fuer die Anzeige (Tag + Titel + kurze Wirkung).
   List<Huerde> get _leichteHuerdenFeed => _sitzung.leichteHuerdenFeed;
 
   /// #121: Tages-Kennung der bereits gezeigten/bestaetigten Huerden.
@@ -293,6 +280,11 @@ class _SpielShellState extends State<SpielShell> with WidgetsBindingObserver {
   /// UI-02: Animationen an/aus (Default AN), gekoppelt an die vorhandene
   /// Einstellung. Wird beim Oeffnen der Einstellungen aktualisiert.
   bool _animationenAn = true;
+
+  /// Review 15: Zaehler fuer einmalige Partikel- und Wackel-Impulse.
+  int _effektSeq = 0;
+  PartikelArt _effektArt = PartikelArt.konfetti;
+  int _wackelSeq = 0;
 
   /// UI-09: Der Kanal fuer Ton/Haptik. Ohne hereingereichten Kanal laeuft
   /// das Spiel still ([StillerFeedbackKanal]) — das ist der Test-Standard.
@@ -786,6 +778,11 @@ class _SpielShellState extends State<SpielShell> with WidgetsBindingObserver {
               if (_firmenakteOffen) _firmenakteOverlay(),
               // VK-08: Planning als Karte ueber dem aktuellen Bereich.
               if (_planungKarteOffen) _planungKarteOverlay(),
+              SpielEffektSchicht(
+                effektSeq: _effektSeq,
+                art: _effektArt,
+                animationenAn: _animationenAn,
+              ),
             ],
           ),
         ),
@@ -813,7 +810,7 @@ class _SpielShellState extends State<SpielShell> with WidgetsBindingObserver {
       },
       child: Scaffold(
         backgroundColor: Marke.hintergrund,
-        body: SafeArea(child: _cockpitRahmen(koerper)),
+        body: SafeArea(child: _spielRahmen(koerper)),
       ),
     );
   }

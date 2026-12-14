@@ -240,7 +240,12 @@ extension on _SpielShellState {
   void _achievementsPruefen() {
     final neu = _achievements.pruefe(_achievementZustand());
     if (neu.isEmpty || !mounted) return;
-    _neuZeichnen(() {});
+    _neuZeichnen(() {
+      if (_animationenAn) {
+        _effektArt = PartikelArt.konfetti;
+        _effektSeq++;
+      }
+    });
     final namen = neu.map((a) => a.titel).join(', ');
     _feedback.haptik(HaptikMuster.feier);
     // UX-02: Mehrere Auszeichnungen in einer Meldung zusammenfassen, max 3 Sekunden

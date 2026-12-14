@@ -90,6 +90,31 @@ extension on _RaetselSheetState {
                   ),
                 ),
               ),
+              if (richtig && widget.bonusBetrag > 0) ...[
+                const SizedBox(width: Abstaende.s),
+                Container(
+                  key: const Key('raetsel-bonus-badge'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Abstaende.s,
+                    vertical: Abstaende.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Farben.erfolg.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(KitRadien.kreis),
+                    border:
+                        Border.all(color: Farben.erfolg.withValues(alpha: 0.5)),
+                  ),
+                  child: Text(
+                    '+${formatGeld(widget.bonusBetrag)} Bonus',
+                    style: const TextStyle(
+                      color: Farben.erfolgText,
+                      fontSize: typoMetaFein,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: Abstaende.s),

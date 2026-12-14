@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../core/code_raetsel.dart';
 import '../core/gummiente.dart';
 import '../core/team_reaktionen.dart';
+import '../ui/format.dart';
 import '../ui/komponenten/komponenten.dart';
 import '../ui/tokens/tokens.dart';
 

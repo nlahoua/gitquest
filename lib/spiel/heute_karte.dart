@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/heute.dart';
+import '../core/juice.dart';
 import '../ui/format.dart';
 import '../ui/komponenten/komponenten.dart';
 import '../ui/tokens/tokens.dart';
@@ -24,6 +25,12 @@ class HeuteKarte extends StatelessWidget {
   /// Höchstens fünf Meldungen.
   final List<String> meldungen;
 
+  /// Review 15: Vorschau auf den naechsten Sprint-/Release-Meilenstein.
+  final String? meilensteinHinweis;
+
+  /// Review 15: Chronik-Eintraege fuer ruhige Tage (ohne Routine-Buchungen).
+  final List<FeedEintrag> highlights;
+
   /// Wird mit dem Ziel der Hauptaktion gerufen (null = „Weiter").
   final void Function(OffeneSache?) onHauptaktion;
 
@@ -33,6 +40,8 @@ class HeuteKarte extends StatelessWidget {
     required this.kasseDelta,
     required this.meldungen,
     required this.onHauptaktion,
+    this.meilensteinHinweis,
+    this.highlights = const [],
   });
 
   @override
@@ -114,6 +123,60 @@ class HeuteKarte extends StatelessWidget {
                             color: Farben.textGedaempft,
                             fontSize: typoMetaFein)),
                   ),
+              ] else if (erste == null && highlights.isNotEmpty) ...[
+                const SizedBox(height: Abstaende.s),
+                for (final h in highlights.take(2))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      '${h.emoji} ${h.titel}: ${h.text}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Farben.textSekundaer,
+                        fontSize: typoMetaFein,
+                      ),
+                    ),
+                  ),
+              ],
+              if (erste == null &&
+                  meilensteinHinweis != null &&
+                  meilensteinHinweis!.isNotEmpty) ...[
+                const SizedBox(height: Abstaende.s),
+                Container(
+                  key: const Key('heute-meilenstein-chip'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Abstaende.s,
+                    vertical: Abstaende.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Farben.flaeche3,
+                    borderRadius: BorderRadius.circular(KitRadien.chip),
+                    border:
+                        Border.all(color: Farben.rahmen.withValues(alpha: 0.7)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.schedule_outlined,
+                        size: 13,
+                        color: Farben.akzentHell,
+                      ),
+                      const SizedBox(width: Abstaende.xs),
+                      Flexible(
+                        child: Text(
+                          'Nächster Takt: $meilensteinHinweis',
+                          style: const TextStyle(
+                            color: Farben.textSekundaer,
+                            fontSize: typoMetaFein,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
               const SizedBox(height: Abstaende.m),
               // NAV-06: GENAU EIN Knopf als Hauptaktion — aber nur, wenn es eine

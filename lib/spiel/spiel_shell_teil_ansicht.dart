@@ -10,6 +10,80 @@
 part of 'spiel_shell.dart';
 
 extension on _SpielShellState {
+  bool get _kannTastenkuerzelNutzen {
+    if (_tutorialOffen ||
+        _einstellungenOffen ||
+        _abschlussOffen ||
+        _planungOffen ||
+        _investitionenOffen ||
+        _firmenakteOffen ||
+        _planungKarteOffen ||
+        _sheetOderDialogOffen) {
+      return false;
+    }
+    final fokusWidget = FocusManager.instance.primaryFocus?.context?.widget;
+    if (fokusWidget is EditableText) return false;
+    return true;
+  }
+
+  Widget _tastaturRahmen(Widget child) => CallbackShortcuts(
+        bindings: <ShortcutActivator, VoidCallback>{
+          const SingleActivator(LogicalKeyboardKey.space): () {
+            if (!_kannTastenkuerzelNutzen) return;
+            if (_takt.laeuft) {
+              _taktUmschalten();
+            } else if (tag < projektTage) {
+              _naechsterTag();
+            }
+          },
+          const SingleActivator(LogicalKeyboardKey.keyF): () {
+            if (!_kannTastenkuerzelNutzen) return;
+            if (!_takt.laeuft && tag < projektTage) {
+              _bisZumNaechstenEreignis();
+            }
+          },
+          const SingleActivator(LogicalKeyboardKey.digit1): () {
+            if (!_kannTastenkuerzelNutzen) return;
+            if (_sichtbareBereiche.isNotEmpty) {
+              _bereichWaehlen(_sichtbareBereiche[0]);
+            }
+          },
+          const SingleActivator(LogicalKeyboardKey.digit2): () {
+            if (!_kannTastenkuerzelNutzen) return;
+            if (_sichtbareBereiche.length > 1) {
+              _bereichWaehlen(_sichtbareBereiche[1]);
+            }
+          },
+          const SingleActivator(LogicalKeyboardKey.digit3): () {
+            if (!_kannTastenkuerzelNutzen) return;
+            if (_sichtbareBereiche.length > 2) {
+              _bereichWaehlen(_sichtbareBereiche[2]);
+            }
+          },
+          const SingleActivator(LogicalKeyboardKey.digit4): () {
+            if (!_kannTastenkuerzelNutzen) return;
+            if (_sichtbareBereiche.length > 3) {
+              _bereichWaehlen(_sichtbareBereiche[3]);
+            }
+          },
+          const SingleActivator(LogicalKeyboardKey.digit5): () {
+            if (!_kannTastenkuerzelNutzen) return;
+            if (_sichtbareBereiche.length > 4) {
+              _bereichWaehlen(_sichtbareBereiche[4]);
+            }
+          },
+        },
+        child: child,
+      );
+
+  Widget _spielRahmen(Widget koerper) => _tastaturRahmen(
+        KrisenWackelRahmen(
+          wackelSeq: _wackelSeq,
+          animationenAn: _animationenAn,
+          child: _cockpitRahmen(koerper),
+        ),
+      );
+
   Widget _cockpitRahmen(Widget koerper) => LayoutBuilder(
         builder: (context, constraints) {
           if (constraints.maxWidth <= 960) return koerper;
@@ -488,6 +562,10 @@ extension on _SpielShellState {
         anfrageTag: anfrageTag,
         sprintTage: firma.sprintLaenge,
       );
+      if (gewaehlt == richtig && _animationenAn) {
+        _effektArt = PartikelArt.muenzen;
+        _effektSeq++;
+      }
     });
     _nachZugSichern();
   }
@@ -503,6 +581,10 @@ extension on _SpielShellState {
         tag: tag,
         titel: aktion.name,
       );
+      if (aktion == GitFlowAktion.releaseAbschliessen && _animationenAn) {
+        _effektArt = PartikelArt.konfetti;
+        _effektSeq++;
+      }
     });
     _nachZugSichern();
   }
