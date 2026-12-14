@@ -1,8 +1,9 @@
-name: Release (APK bauen)
+name: Release (APK & Play Store AAB)
 
-# Zwei Wege, eine APK zu bekommen:
-#  1. Einen Tag pushen, z. B. "git tag v0.1.1 && git push origin v0.1.1"
-#  2. Von Hand: Actions -> "Release (APK bauen)" -> "Run workflow"
+# Drei Wege zum Release:
+#  1. Einen Tag pushen, z. B. "git tag v0.3.1 && git push origin v0.3.1"
+#  2. Automatisch nach gemergtem Play-Review-PR ueber auto-release-on-merge.yml (workflow_call)
+#  3. Manuell: Actions -> "Release (APK & Play Store AAB)" -> "Run workflow"
 on:
   push:
     tags:
@@ -10,21 +11,56 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release-Tag (z. B. v0.1.1). Muss zur Version in pubspec.yaml passen.'
+        description: 'Release-Tag oder Version (z. B. v0.3.0). Muss zur Version in pubspec.yaml passen.'
         required: true
+        type: string
+      track:
+        description: 'Google Play Track (internal, alpha, beta, production)'
+        required: false
+        default: 'internal'
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+      rollout_fraction:
+        description: 'Staged-Rollout-Anteil bei Production (0.10 = 10%, 1.0 = 100%)'
+        required: false
+        default: '0.10'
+        type: string
+  workflow_call:
+    inputs:
+      tag:
+        required: false
+        default: ''
+        type: string
+      track:
+        required: false
+        default: 'internal'
+        type: string
+      rollout_fraction:
+        required: false
+        default: '0.10'
         type: string
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   apk:
-    name: Android-APK bauen
+    name: Android APK & AAB bauen
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.vers.outputs.version }}
+      build: ${{ steps.vers.outputs.build }}
 
     steps:
       - name: Repository auschecken
         uses: actions/checkout@v5
+        with:
+          ref: ${{ (github.event_name == 'workflow_call' && inputs.tag != '') && inputs.tag || github.ref }}
 
       - name: Java einrichten
         uses: actions/setup-java@v4
@@ -65,15 +101,20 @@ jobs:
           flutter test
 
       - name: Version pruefen
+        id: vers
         run: |
-          PUBSPEC_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//' | cut -d'+' -f1)
+          PUBSPEC_RAW=$(grep '^version:' pubspec.yaml | sed 's/version: *//')
+          PUBSPEC_VERSION=$(echo "$PUBSPEC_RAW" | cut -d'+' -f1)
+          PUBSPEC_BUILD=$(echo "$PUBSPEC_RAW" | cut -d'+' -f2)
           DATEI_VERSION=$(cat tool/version.txt)
-          echo "pubspec.yaml:     $PUBSPEC_VERSION"
+          echo "pubspec.yaml:     $PUBSPEC_VERSION (+$PUBSPEC_BUILD)"
           echo "tool/version.txt: $DATEI_VERSION"
           if [ "$PUBSPEC_VERSION" != "$DATEI_VERSION" ]; then
             echo "::error::Versionen laufen auseinander: $PUBSPEC_VERSION != $DATEI_VERSION"
             exit 1
           fi
+          echo "version=$PUBSPEC_VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$PUBSPEC_BUILD" >> "$GITHUB_OUTPUT"
 
       - name: 'Release-Keystore einrichten (BAU-07: Pflicht fuer Release)'
         env:
@@ -130,14 +171,109 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-      - name: Release anlegen (nur bei Tag)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Release anlegen (bei Tag oder workflow_call)
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_call' && inputs.tag != '')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.apk
+          tag_name: ${{ inputs.tag != '' && inputs.tag || github.ref_name }}
+          files: dist/*
           generate_release_notes: true
           body: |
-            Automatisch gebaute Release-APK fuer ${{ github.ref_name }}.
+            Automatisch gebaute Release-Artefakte (APK & signiertes Play-Store-AAB).
 
-            Installation: APK herunterladen, auf dem Handy oeffnen,
-            Installation aus unbekannter Quelle erlauben.
+            Play-Store-Upload via `.aab` (`dist/CommitCo-v${{ steps.vers.outputs.version }}.aab`).
+
+  play_deploy:
+    name: Google Play Store Deployment
+    needs: apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ (github.event_name == 'workflow_call' && inputs.tag != '') && inputs.tag || github.ref }}
+
+      - name: Release-Artefakte laden
+        uses: actions/download-artifact@v4
+        with:
+          name: CommitCo-Release
+          path: dist
+
+      - name: Play-Deploy-Konfiguration pruefen
+        id: play_cfg
+        env:
+          PLAY_SA_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$PLAY_SA_JSON" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::PLAY_SERVICE_ACCOUNT_JSON ist noch nicht hinterlegt (Account: ${{ vars.PLAY_DEVELOPER_EMAIL || 'lahouaguen@gmail.com' }}). Das signierte .aab liegt als Artefakt bereit."
+          fi
+
+          TRACK="${{ inputs.track || vars.PLAY_RELEASE_TRACK || 'internal' }}"
+          echo "track=$TRACK" >> "$GITHUB_OUTPUT"
+          if [ -d "fastlane/metadata/android" ]; then
+            echo "has_whatsnew=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_whatsnew=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          FRAC="${{ inputs.rollout_fraction || vars.PLAY_PRODUCTION_ROLLOUT_FRACTION || '0.10' }}"
+          echo "rollout_fraction=$FRAC" >> "$GITHUB_OUTPUT"
+          if [ "$TRACK" = "production" ] && [ "$FRAC" != "1.0" ] && [ "$FRAC" != "1" ]; then
+            echo "status=inProgress" >> "$GITHUB_OUTPUT"
+          else
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [ "${{ vars.PLAY_AUTO_PROMOTE_PRODUCTION || 'false' }}" = "true" ] && [ "$TRACK" != "production" ]; then
+            echo "auto_promote_prod=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "auto_promote_prod=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload AAB zu Google Play (mit Release-Notes)
+        if: steps.play_cfg.outputs.configured == 'true' && steps.play_cfg.outputs.has_whatsnew == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ vars.PLAY_PACKAGE_NAME || 'de.commitco.gitquest' }}
+          releaseFiles: dist/*.aab
+          track: ${{ steps.play_cfg.outputs.track }}
+          status: ${{ steps.play_cfg.outputs.status }}
+          userFraction: ${{ steps.play_cfg.outputs.status == 'inProgress' && steps.play_cfg.outputs.rollout_fraction || '' }}
+          whatsNewDirectory: fastlane/metadata/android
+
+      - name: Upload AAB zu Google Play (ohne WhatsNew-Ordner)
+        if: steps.play_cfg.outputs.configured == 'true' && steps.play_cfg.outputs.has_whatsnew != 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ vars.PLAY_PACKAGE_NAME || 'de.commitco.gitquest' }}
+          releaseFiles: dist/*.aab
+          track: ${{ steps.play_cfg.outputs.track }}
+          status: ${{ steps.play_cfg.outputs.status }}
+          userFraction: ${{ steps.play_cfg.outputs.status == 'inProgress' && steps.play_cfg.outputs.rollout_fraction || '' }}
+
+      - name: Optionaler Staged Rollout auf Production
+        if: steps.play_cfg.outputs.configured == 'true' && steps.play_cfg.outputs.auto_promote_prod == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ vars.PLAY_PACKAGE_NAME || 'de.commitco.gitquest' }}
+          releaseFiles: dist/*.aab
+          track: production
+          status: inProgress
+          userFraction: ${{ steps.play_cfg.outputs.rollout_fraction }}
+
+      - name: Play-Store-Kommentare fuer umgesetzte Issues beantworten
+        if: steps.play_cfg.outputs.configured == 'true' && (vars.PLAY_AUTO_REPLY_REVIEWS || 'true') == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_PACKAGE_NAME: ${{ vars.PLAY_PACKAGE_NAME || 'de.commitco.gitquest' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 -m pip install --quiet -r tools/play_requirements.txt
+          python3 tools/reply_play_reviews.py --version "${{ needs.apk.outputs.version }}"

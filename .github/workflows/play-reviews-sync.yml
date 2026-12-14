@@ -1,0 +1,39 @@
+name: Play Reviews Sync (taeglich -> GitHub Issues)
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: play-reviews-sync
+  cancel-in-progress: false
+
+jobs:
+  sync_reviews:
+    name: Google Play Kommentare scannen
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v5
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Play-API-Abhaengigkeiten installieren
+        run: python3 -m pip install --quiet -r tools/play_requirements.txt
+
+      - name: Kommentare scannen, triagieren & als Issues anlegen
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_PACKAGE_NAME: ${{ vars.PLAY_PACKAGE_NAME || 'de.commitco.gitquest' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/sync_play_reviews.py
