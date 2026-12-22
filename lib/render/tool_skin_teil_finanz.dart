@@ -70,7 +70,7 @@ class FinanzSkin extends StatelessWidget {
           _entscheidungsTimeline(),
           const SizedBox(height: Abstaende.m),
           BalkenGraph(
-            titel: 'Wohin das Geld fliesst',
+            titel: 'Wohin das Geld fließt',
             balken: Verlauf.kostenAnteile(buchungen),
           ),
           const SizedBox(height: Abstaende.l),
@@ -320,7 +320,10 @@ class _FinanzInvestitionenInhalt extends StatelessWidget {
         for (final inv in InvestitionsKatalog.fuer(tag))
           _FinanzInvestitionsKarte(
             investition: inv,
-            schonGewaehlt: beantworteteEntscheidungen.contains(inv.id),
+            schonGewaehlt: _istInvestitionGewaehlt(
+              inv,
+              beantworteteEntscheidungen,
+            ),
             kapital: kapital,
             onInvestieren:
                 onInvestieren == null ? null : () => onInvestieren!(inv),
@@ -328,6 +331,15 @@ class _FinanzInvestitionenInhalt extends StatelessWidget {
       ],
     );
   }
+}
+
+bool _istInvestitionGewaehlt(
+  Investition inv,
+  List<String> beantwortete,
+) {
+  final trenner = inv.id.lastIndexOf('-');
+  final praefix = trenner > 0 ? inv.id.substring(0, trenner + 1) : inv.id;
+  return beantwortete.any((id) => id == inv.id || id.startsWith(praefix));
 }
 
 class _FinanzInvestitionsKarte extends StatelessWidget {

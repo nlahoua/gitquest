@@ -593,6 +593,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
                               setState(() {
                                 _projektart = s.art;
                                 _tageManuell = false;
+                                _projektTage = s.art.empfohleneTage;
                                 _unterschrittMerken('szenario');
                               });
                             },
@@ -884,6 +885,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
                     onTap: () => setState(() {
                       _projektart = s.art;
                       _tageManuell = false;
+                      _projektTage = s.art.empfohleneTage;
                       _unterschrittMerken('szenario');
                     }),
                     child: Container(
@@ -966,6 +968,8 @@ class _StartAuswahlState extends State<StartAuswahl> {
       child: InkWell(
         onTap: () => setState(() {
           _projektart = art;
+          _tageManuell = false;
+          _projektTage = art.empfohleneTage;
           _unterschrittMerken('projektart');
         }),
         borderRadius: BorderRadius.circular(Radien.klein),

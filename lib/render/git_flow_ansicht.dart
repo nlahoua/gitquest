@@ -170,7 +170,7 @@ class _GitFlowAnsichtState extends State<GitFlowAnsicht> {
   double _graphBreite(GitFlowGraph g) {
     final maxTag =
         g.commits.map((c) => c.spieltag).fold<int>(0, (a, b) => a > b ? a : b);
-    return (maxTag + 2) * 24.0 + 120;
+    return (maxTag + 2) * 24.0 + 180;
   }
 
   Widget _releases() {
@@ -310,10 +310,19 @@ class _GitFlowPainter extends CustomPainter {
 
   static const double _bahnHoehe = 44;
   static const double _tagBreite = 24;
+  static const double _labelSpalte = 74;
+
+  static const List<String> _bahnNamen = [
+    'main',
+    'hotfix',
+    'release',
+    'develop',
+    'feature',
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Bahnen als Hintergrund-Linien.
+    // Bahnen als Hintergrund-Linien + linksseitige Branch-Beschriftung.
     for (var i = 0; i < 5; i++) {
       final y = _bahnY(i);
       final farbe = switch (i) {
@@ -324,18 +333,73 @@ class _GitFlowPainter extends CustomPainter {
         _ => Farben.gitFeature,
       };
       canvas.drawLine(
-          Offset(0, y),
-          Offset(size.width, y),
+        Offset(_labelSpalte, y),
+        Offset(size.width, y),
+        Paint()
+          ..color = farbe.withValues(alpha: 0.30)
+          ..strokeWidth = 1.5,
+      );
+      final tp = TextPainter(
+        text: TextSpan(
+          text: _bahnNamen[i],
+          style: TextStyle(
+            color: farbe.withValues(alpha: 0.90),
+            fontSize: typoMetaFein,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: _labelSpalte - 10);
+      tp.paint(canvas, Offset(8, y - tp.height / 2));
+    }
+
+    // Verbindungslinien zwischen aufeinanderfolgenden Commits je Bahn.
+    final letzteAufBahn = <int, Offset>{};
+    Offset? letzterCommit;
+    for (final c in graph.commits) {
+      final art = _artVonZweig(c.zweig);
+      final bahn = _bahn(art);
+      final punkt =
+          Offset(c.spieltag * _tagBreite + _labelSpalte + 14, _bahnY(bahn));
+      final farbe = gitFarbe(art);
+      final vorher = letzteAufBahn[bahn];
+      if (vorher != null) {
+        canvas.drawLine(
+          vorher,
+          punkt,
           Paint()
-            ..color = farbe.withValues(alpha: 0.35)
-            ..strokeWidth = 1.5);
+            ..color = farbe.withValues(alpha: 0.85)
+            ..strokeWidth = 2.0,
+        );
+      } else if (letzterCommit != null && letzterCommit.dy != punkt.dy) {
+        // Geschwungene Branch-/Merge-Kurve beim Einstieg einer Bahn.
+        final pfad = Path()
+          ..moveTo(letzterCommit.dx, letzterCommit.dy)
+          ..cubicTo(
+            (letzterCommit.dx + punkt.dx) / 2,
+            letzterCommit.dy,
+            (letzterCommit.dx + punkt.dx) / 2,
+            punkt.dy,
+            punkt.dx,
+            punkt.dy,
+          );
+        canvas.drawPath(
+          pfad,
+          Paint()
+            ..color = farbe.withValues(alpha: 0.55)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6,
+        );
+      }
+      letzteAufBahn[bahn] = punkt;
+      letzterCommit = punkt;
     }
 
     // Commits als Punkte, Tags als Schild an main, HEAD markiert.
     final kopf = graph.kopf;
     for (final c in graph.commits) {
       final art = _artVonZweig(c.zweig);
-      final x = c.spieltag * _tagBreite + 20;
+      final x = c.spieltag * _tagBreite + _labelSpalte + 14;
       final y = _bahnY(_bahn(art));
       final farbe = gitFarbe(art);
 
@@ -343,14 +407,14 @@ class _GitFlowPainter extends CustomPainter {
         // Tags als Schild an der main-Bahn.
         _zeichneSchild(canvas, Offset(x, y), c.titel, farbe);
       } else {
-        canvas.drawCircle(Offset(x, y), 4, Paint()..color = farbe);
+        canvas.drawCircle(Offset(x, y), 4.5, Paint()..color = farbe);
       }
 
       // HEAD-Markierung am letzten Commit.
       if (c.hash == kopf.commit) {
         canvas.drawCircle(
           Offset(x, y),
-          7,
+          8,
           Paint()
             ..color = Farben.akzent
             ..style = PaintingStyle.stroke

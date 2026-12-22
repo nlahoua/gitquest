@@ -311,12 +311,6 @@ class DashboardKennzahlKachel extends StatelessWidget {
     return Icons.trending_flat;
   }
 
-  String _trendPfeil(int trend) {
-    if (trend > 0) return '↑';
-    if (trend < 0) return '↓';
-    return '→';
-  }
-
   @override
   Widget build(BuildContext context) {
     final ampelFarbe = RisikoAmpelBadge.farbeFuer(snapshot.ampel);
@@ -407,14 +401,6 @@ class DashboardKennzahlKachel extends StatelessWidget {
                       _trendIcon(snapshot.trend),
                       size: typoTextKlein,
                       color: ampelFarbe,
-                    ),
-                    Text(
-                      _trendPfeil(snapshot.trend),
-                      style: TextStyle(
-                        color: ampelFarbe,
-                        fontSize: typoMikro,
-                        fontWeight: FontWeight.w700,
-                      ),
                     ),
                   ],
                 ),
