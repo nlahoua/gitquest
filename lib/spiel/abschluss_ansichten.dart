@@ -390,6 +390,15 @@ class EndAnsichtState extends State<EndAnsicht> {
     _beraten();
   }
 
+  @override
+  void didUpdateWidget(covariant EndAnsicht oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.berater != widget.berater ||
+        oldWidget.report != widget.report) {
+      _beraten();
+    }
+  }
+
   Future<void> _beraten() async {
     setState(() => _laeuft = true);
     final b = await widget.berater.berate(widget.report);

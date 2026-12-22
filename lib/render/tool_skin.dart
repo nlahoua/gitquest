@@ -489,7 +489,8 @@ class PlanungSkin extends StatelessWidget {
                     : firma.teamFuerAnalyse
                         .leistungAmTag(tag)
                         .clamp(0.25, 100.0),
-                zielTage: quartalsTage,
+                zielTage:
+                    firma.geplanteTage > 0 ? firma.geplanteTage : quartalsTage,
               ),
             ],
           ),

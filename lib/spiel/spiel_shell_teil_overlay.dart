@@ -430,7 +430,13 @@ extension on _SpielShellState {
         llmTransport: _llmTransport,
         mitNeuesSpiel: widget.onNeuesSpiel != null,
         onBeraterGeaendert: (b) => _neuZeichnen(() => _berater = b),
-        onZurueck: () => _neuZeichnen(() => _zuModal(Modal.keine)),
+        onZurueck: () => _neuZeichnen(() {
+          if (_beendet || _abschluss != null) {
+            _zuModal(Modal.abschluss);
+          } else {
+            _zuModal(Modal.keine);
+          }
+        }),
         onNeuesSpiel: _neuesSpielBestaetigen,
         onHauptmenue: _spielVerlassen,
         onSimulationModusOeffnen: _simulationOeffnenAusMenue,

@@ -853,13 +853,14 @@ class AbschlussReport {
       endKapital: endKapital,
     );
     final teile = [
-      for (final b in s.liste) '${b.erfuellt ? '✓' : '✗'} ${b.name}',
+      for (final b in s.liste)
+        '${b.name} (${b.erfuellt ? 'erfüllt' : 'offen'})',
     ];
     final offen = s.offene;
     final schluss = offen.isEmpty
-        ? 'Alle Bedingungen erfuellt — ein sauberer Sieg.'
+        ? 'Alle Bedingungen erfüllt — ein sauberer Sieg.'
         : 'Offen: ${offen.map((b) => b.name).join(', ')}.';
-    return 'Erfuellt: ${s.anzahlErfuellt} von ${s.liste.length} '
+    return 'Erfüllt: ${s.anzahlErfuellt} von ${s.liste.length} '
         '(${teile.join(' · ')}). $schluss';
   }
 
