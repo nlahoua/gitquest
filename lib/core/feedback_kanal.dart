@@ -20,6 +20,7 @@
 //   Beide Default AN — wer sie abschaltet, bekommt keine Aufrufe mehr.
 
 import 'package:flutter/services.dart';
+import 'web_ton_stub.dart' if (dart.library.js_interop) 'web_ton_web.dart';
 
 /// Die Ereignisse, die ein Feedback ausloesen — als ENUM, damit Logik und
 /// Test dieselbe Sprache sprechen und niemand einen String erfinden muss.
@@ -164,6 +165,7 @@ class SystemFeedbackKanal implements FeedbackKanal {
 
   void _ton(SystemSoundTyp typ) {
     if (!tonAktiv) return;
+    if (spieleWebTon(hinweis: typ == SystemSoundTyp.hinweis)) return;
     switch (typ) {
       // Ein "Aufmerksamkeitston" — Windows/Android ordnen ihn dem System zu.
       case SystemSoundTyp.hinweis:

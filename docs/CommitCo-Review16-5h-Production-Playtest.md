@@ -30,7 +30,8 @@
 | 7 | `7efc378` | Komplette `Akademie`, `Einstufungstest` & alle 7 Rätselformate (Desktop + Mobile) | `1280×840`, `375×812` | 310 | 7/7 Formate Desktop & 6/6 Mobile grün; Git-Flow `ordnen`-Reihenfolge, Domänen-Badge oben rechts & dunkle Obsidian-SnackBar behoben. |
 | 8 | `e67e919` | 180-Tage-`Medizintechnik`-Endurance-Soak (Tag 0→270, alle 6 Kernrollen, `F5` Tag 71) | `1280×840` | 530 | 0 Konsolenfehler, `Aktiva == Passiva` überall; Insolvenz-Escape in `Einstellungen → Zurück`, `EndAnsicht.didUpdateWidget`, `✓`/`✗`-Tofu & `PmRoadmapCpmKarte` behoben. |
 | 9 | `12a4eee` | Cross-Viewport-Sign-Off & Szenario-Check | `360×640` → `1600×900` | 493 | 0 Konsolenfehler; dynamische `Roadmap`-Laufzeit/Sprints, Insolvenz-Tutorial-Lock, Dialog-Sperre über Abschluss, `Verbindung testen`-Auto-Aktivierung & Live-Berater auf `BeendetAnsicht`. |
-| 10 | *(Final-Commit)* | Verifikation aller Welle-9-Fixes auf `Maschinenbau` (`120 Tage`) | `1280×840` | 82 | **4/4 PASS**: `Status 200 (437 ms). (aktiviert)` ohne Klick auf `Speichern`, `Roadmap` `Tag 0 von 120 · Geplante Sprints: 12`, kein Overlay/Tutorial-Escape nach Insolvenz, `Quelle: KI-Berater` live **und** in `Abschluss ansehen`. |
+| 10 | `f4a6c9a` | Verifikation aller Welle-9-Fixes auf `Maschinenbau` (`120 Tage`) | `1280×840` | 82 | **4/4 PASS**: `Status 200 (437 ms). (aktiviert)` ohne Klick auf `Speichern`, `Roadmap` `Tag 0 von 120 · Geplante Sprints: 12`, kein Overlay/Tutorial-Escape nach Insolvenz, `Quelle: KI-Berater` live **und** in `Abschluss ansehen`. |
+| 11 | *(Lokal)* | Schließen der 5 Restpunkte: Domänen-Vokabular/Rivalen, Backlog-Nachschub, Web-Audio, `Anpassen`-Sync & sofortiges `Ergebnis` | `1280×840` | 96+ | Live bestätigt: `Design-Review`, `Änderungsakte`, `Validierung`, `Revisionsbaum`, `CAPA prüfen`, `Validierung prüfen`, `Auto (150)`, `Ergebnis −11.035 € == −11.035 €`, `0` Konsolenfehler; `MomentumStreifen` hatte `'RivalSoft'` noch hartcodiert → behoben auf `snapshot.rivalenName` (`MedNova Solutions`). |
 
 ---
 
@@ -102,17 +103,20 @@
 
 ---
 
-## 6. Ehrliche Restrisiken & offene Produkt-Punkte
+## 6. Ehrliche Restrisiken & Status nach Welle 11
 
-Trotz der erfolgreichen Härtung sind diese Schwächen **real** und sollten transparent kommuniziert werden:
+In **Welle 11** wurden die 5 lokalen Produkt-Restpunkte aus dem 5-Stunden-Review direkt geschlossen:
 
-1. **Software-Vokabular in Nicht-Software-Domänen:** In `Maschinenbau`, `Anlagenbau` und `Medizinprodukt` erscheinen innerhalb von `Werkzeuge` weiterhin Software-Begriffe (`Git Flow`, `Code-Review`, `CI`, `Bug triagieren`), der Konkurrent `RivalSoft` sowie einzelne generische Entscheidungskarten (`Die Zinslast`, `Die ausgelassene Retro`). Die Simulation selbst rechnet korrekt, aber das Wording ist dort noch nicht vollständig domänenspezifisch.
-2. **Backlog-Tiefe bei 180-Tage-`Medizintechnik`-Läufen:** Der eingebaute Story-Vorrat ist bereits um Tag 41 (Sprint 5) erschöpft; für Sprints 6–18 müssen Spieler eigene `Neue Anforderung`-Stories anlegen.
-3. **Schalter `Ton` ohne Audio-Assets:** Der Toggle ist sauber gespeichert und bedienbar, liefert aber aktuell noch keine echten Sound-Effekte.
-4. **Spezialisten-Vorschau im Wizard (`Anlagenbau`):** Vor Kampagnenstart zeigte `Anpassen` kurz Software-Defaults (`2× Junior + 1× Senior`), obwohl die gestartete Kampagne korrekt `Verfahrenstechniker + Inbetriebnehmer` nutzte.
-5. **Kleinere Anzeige-Differenz im allerersten Insolvenz-Kopf:** In Welle 10 zeigte die oberste Zusammenfassung beim ersten Insolvenz-Aufruf kurz `Ergebnis −2.733 €`, während Haupttext und gespeichertes `Abschluss ansehen` übereinstimmend `Ergebnis −15.568 €` auswiesen (nochmaliger Check beim nächsten UI-Zyklus sinnvoll).
-6. **BYOK-Schranke für Endkunden:** Ohne optionales Proxy-Backend müssen Play-Store-Nutzer für den KI-Berater einen eigenen API-Schlüssel eintragen.
-7. **Google Play Console Freischaltung:** Das Entwicklerkonto `nlahoua` (`7693285021392595136`) wartet auf die **4 persönlichen Verifikationsschritte des Account-Inhabers**, bevor das Live-Listing und der automatisierte Upload scharfgeschaltet werden können.
+1. **Domänengerechtes Vokabular & Rivalen (behoben):** `MechaTech AG` / `InduPlant Systems` / `MedNova Solutions` in `SpielMomentumRechner.rivaleFuer` und `MomentumStreifen` (`lib/core/spiel_spass.dart`, `lib/render/spiel_spass_widgets.dart`); domänenspezifische Werkzeug-Untertabs & Aktionen (`Design-Review`, `Änderungsakte`, `Validierung`, `Revisionsbaum`, `CAPA prüfen`, `Validierung prüfen`, `Prüfstand prüfen`, `Probelauf prüfen`, `Mangel prüfen`, `Störung beheben`) in `lib/render/tool_skin.dart`, `lib/render/tool_skin_2.dart`, `lib/render/git_flow_ansicht.dart` und `lib/spiel/spiel_shell_teil_ansicht.dart`. *(Hinweis: `Betrieb` erscheint weiterhin nur, wenn die Phase unter „Firma einrichten“ aktiviert ist; einzelne generische Entscheidungskarten und das Wort `CI` im Tages-Streak-Chip bleiben als nächste Ausbaustufe offen.)*
+2. **Backlog-Nachschub für 120/150/180 Tage (behoben):** `BacklogQuelle.wartungsStories(art, sprintNummer)` + Fallback in `BacklogQuelle.finde` (`lib/core/maschinen_backlog.dart`) und `PlanungsZyklus.backlogFuer` (`lib/core/planung_zyklus.dart`) liefern 4 deterministische Folge-Stories für alle 4 Projektarten.
+3. **Echter Browser-Ton ohne Audio-Assets (behoben):** Web-Audio-Synthesizer über `dart:js_interop` (`lib/core/web_ton_web.dart`, `lib/core/web_ton_stub.dart`, `lib/core/feedback_kanal.dart`) speist den `Ton`-Schalter ohne externe Dateien (`Wasm dry run succeeded`).
+4. **`Anpassen`-Sync für Laufzeit & Team (behoben für Laufzeit & Rollenwechsel):** Beim Wechsel der Projektart im `Anpassen`-Dialog werden `empfohleneTage` (`90`/`120`/`150`/`180`) und `TeamBesetzung` neu geladen; außerhalb von `Anpassen` wird `_besetzung` zurückgesetzt (`lib/render/start_auswahl.dart`, `lib/render/start_auswahl_teil_kette.dart`). *(Ehrliche Anmerkung: `Teamkatalog.fuer(Teamstrategie.realistisch, ...)` setzt kalibriert weiterhin `1× Senior + 2× Junior` als Ausgangsbasis an — die Domänen-Spezialisten wie `Verfahrenstechniker` / `Inbetriebnehmer` stehen direkt auswählbar darunter bzw. in der Vorlage `Stabil`.)*
+5. **Ergebnis-Gleichlauf bei erster Insolvenz-Anzeige (behoben & live verifiziert):** `AbschlussZeremonie` nutzt bei `animiert: false` nun `Duration.zero` (`lib/ui/momente/abschluss_zeremonie.dart`); Welle 11 bestätigte sofort **`−11.035 € == −11.035 €`** auf `Projektabschluss`.
+
+Weiterhin extern/bewusst offen:
+- **BYOK-Schranke für Endkunden:** Ohne optionales Proxy-Backend müssen Play-Store-Nutzer für den KI-Berater einen eigenen API-Schlüssel eintragen.
+- **Google Play Console Freischaltung:** Das Entwicklerkonto `nlahoua` (`7693285021392595136`) wartet auf die **4 persönlichen Verifikationsschritte des Account-Inhabers**, bevor das Live-Listing scharfgeschaltet werden kann.
+- **GitHub-Push:** Alle Commits liegen lokal auf `feat/production-playtest-hardening`; der Push erfolgt, sobald `nlahoua` lokal in Git authentifiziert ist.
 
 ---
 

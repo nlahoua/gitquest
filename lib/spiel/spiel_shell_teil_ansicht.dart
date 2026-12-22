@@ -496,22 +496,74 @@ extension on _SpielShellState {
           verfuegbar: heuteTermin,
           onTap: () => _werkzeugAktionAusfuehren('Refinement'),
         ),
-      ProzessPhase.entwicklung => WerkzeugAktion(
-          label: 'Bug triagieren',
-          beschreibung: firma.offeneBugs > 0
-              ? '${firma.offeneBugs} offene Bugs — das Team priorisiert.'
-              : 'Keine offenen Bugs. Saubere Arbeit.',
-          verfuegbar: firma.offeneBugs > 0,
-          onTap: () => _werkzeugAktionAusfuehren('Bug-Triage'),
-        ),
-      ProzessPhase.integration => WerkzeugAktion(
-          label: 'CI prüfen',
-          beschreibung: firma.ciGruen
-              ? 'Die Pipeline ist grün. Kein Handlungsbedarf.'
-              : 'Die Pipeline ist rot — das Team schaut sofort.',
-          verfuegbar: !firma.ciGruen,
-          onTap: () => _werkzeugAktionAusfuehren('CI-Check'),
-        ),
+      ProzessPhase.entwicklung => switch (firma.projektart) {
+          Projektart.maschine => WerkzeugAktion(
+              label: 'Mangel prüfen',
+              beschreibung: firma.offeneBugs > 0
+                  ? '${firma.offeneBugs == 1 ? "1 offener Mangel" : "${firma.offeneBugs} offene Mängel"} — Konstruktion & Prüfstand priorisieren.'
+                  : 'Keine offenen Mängel. Saubere Fertigung.',
+              verfuegbar: firma.offeneBugs > 0,
+              onTap: () => _werkzeugAktionAusfuehren('Mängelprüfung'),
+            ),
+          Projektart.anlage => WerkzeugAktion(
+              label: 'Störung beheben',
+              beschreibung: firma.offeneBugs > 0
+                  ? '${firma.offeneBugs == 1 ? "1 offene Störung" : "${firma.offeneBugs} offene Störungen"} — Technik & Leitstand priorisieren.'
+                  : 'Keine offenen Störungen. Sauberer Aufbau.',
+              verfuegbar: firma.offeneBugs > 0,
+              onTap: () => _werkzeugAktionAusfuehren('Störungsprüfung'),
+            ),
+          Projektart.medizinprodukt => WerkzeugAktion(
+              label: 'CAPA prüfen',
+              beschreibung: firma.offeneBugs > 0
+                  ? '${firma.offeneBugs == 1 ? "1 offener Befund" : "${firma.offeneBugs} offene Befunde"} — Qualität & Zulassung priorisieren.'
+                  : 'Keine offenen Befunde. Saubere Akte.',
+              verfuegbar: firma.offeneBugs > 0,
+              onTap: () => _werkzeugAktionAusfuehren('CAPA-Prüfung'),
+            ),
+          Projektart.software => WerkzeugAktion(
+              label: 'Bug triagieren',
+              beschreibung: firma.offeneBugs > 0
+                  ? '${firma.offeneBugs} offene Bugs — das Team priorisiert.'
+                  : 'Keine offenen Bugs. Saubere Arbeit.',
+              verfuegbar: firma.offeneBugs > 0,
+              onTap: () => _werkzeugAktionAusfuehren('Bug-Triage'),
+            ),
+        },
+      ProzessPhase.integration => switch (firma.projektart) {
+          Projektart.maschine => WerkzeugAktion(
+              label: 'Prüfstand prüfen',
+              beschreibung: firma.ciGruen
+                  ? 'Der Prüfstand ist grün. Kein Handlungsbedarf.'
+                  : 'Prüfstand rot — das Team prüft sofort.',
+              verfuegbar: !firma.ciGruen,
+              onTap: () => _werkzeugAktionAusfuehren('Prüfstand-Check'),
+            ),
+          Projektart.anlage => WerkzeugAktion(
+              label: 'Probelauf prüfen',
+              beschreibung: firma.ciGruen
+                  ? 'Probelauf & Integration sind grün.'
+                  : 'Probelauf gestört — Inbetriebnahme schaut sofort.',
+              verfuegbar: !firma.ciGruen,
+              onTap: () => _werkzeugAktionAusfuehren('Probelauf-Check'),
+            ),
+          Projektart.medizinprodukt => WerkzeugAktion(
+              label: 'Validierung prüfen',
+              beschreibung: firma.ciGruen
+                  ? 'Validierung & Prüfprotokoll sind grün.'
+                  : 'Validierung rot — Labor & QM prüfen sofort.',
+              verfuegbar: !firma.ciGruen,
+              onTap: () => _werkzeugAktionAusfuehren('Validierungs-Check'),
+            ),
+          Projektart.software => WerkzeugAktion(
+              label: 'CI prüfen',
+              beschreibung: firma.ciGruen
+                  ? 'Die Pipeline ist grün. Kein Handlungsbedarf.'
+                  : 'Die Pipeline ist rot — das Team schaut sofort.',
+              verfuegbar: !firma.ciGruen,
+              onTap: () => _werkzeugAktionAusfuehren('CI-Check'),
+            ),
+        },
       ProzessPhase.finanz => WerkzeugAktion(
           label: 'Hauptbuch prüfen',
           beschreibung: 'Die Finanzlage im Blick behalten.',

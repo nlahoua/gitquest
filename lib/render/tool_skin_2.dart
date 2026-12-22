@@ -63,7 +63,9 @@ class EntwicklungSkin extends StatelessWidget {
     // #95: PR-Liste aus dem echten Spielverlauf. Gemergte PRs kommen aus
     // featureMerged; offene aus noch nicht behobenen Bug-Tickets.
     final merges = firma.gemergtePrs;
-    final tabs = anmutungFuer(stil, ProzessPhase.entwicklung).tabs;
+    final anmutung =
+        anmutungFuer(stil, ProzessPhase.entwicklung, art: firma.projektart);
+    final tabs = anmutung.tabs;
     final prs = <_Pr>[
       // Zuletzt gemergte zuerst (GitHub zeigt Neuestes oben).
       for (int i = merges.length - 1; i >= 0; i--)
@@ -170,11 +172,12 @@ class EntwicklungSkin extends StatelessWidget {
             ),
     };
     return ToolSkin(
-      werkzeugName: anmutungFuer(stil, ProzessPhase.entwicklung).badge,
+      werkzeugName: anmutung.badge,
       phaseLabel: 'Entwicklung',
       stil: stil,
       sprintNummer: firma.sprint(tag)?.nummer ?? 1,
       phase: ProzessPhase.entwicklung,
+      art: firma.projektart,
       tabs: tabs,
       aktivTab: aktivIndex,
       onTabWechsel: onUntertabWechsel == null
@@ -781,13 +784,16 @@ class BetriebSkin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final uptime = (98 + firma.qualitaet / 100).clamp(0, 99.99);
-    final tabs = anmutungFuer(stil, ProzessPhase.betrieb).tabs;
+    final anmutung =
+        anmutungFuer(stil, ProzessPhase.betrieb, art: firma.projektart);
+    final tabs = anmutung.tabs;
     return ToolSkin(
-      werkzeugName: anmutungFuer(stil, ProzessPhase.betrieb).badge,
+      werkzeugName: anmutung.badge,
       phaseLabel: 'Betrieb',
       stil: stil,
       sprintNummer: firma.sprintAnzahl > 0 ? firma.sprintAnzahl : 1,
       phase: ProzessPhase.betrieb,
+      art: firma.projektart,
       tabs: tabs,
       aktivTab: indexFuerUntertab(tabs, untertab),
       onTabWechsel: onUntertabWechsel == null
@@ -1061,7 +1067,9 @@ class KommunikationSkin extends StatelessWidget {
     final sichtbar = gefiltert.length > 12
         ? gefiltert.sublist(gefiltert.length - 12)
         : gefiltert;
-    final tabs = anmutungFuer(stil, ProzessPhase.kommunikation).tabs;
+    final anmutung =
+        anmutungFuer(stil, ProzessPhase.kommunikation, art: firma.projektart);
+    final tabs = anmutung.tabs;
     assert(
       untertab == null || tabs.any((t) => t.schluessel == untertab),
       'Ungültiger Untertab $untertab in Kommunikation. Erlaubt: ${tabs.map((t) => t.schluessel)}',
@@ -1069,11 +1077,12 @@ class KommunikationSkin extends StatelessWidget {
     final aktivTab = indexFuerUntertab(tabs, untertab);
     final aktiverSchluessel = tabs[aktivTab].schluessel;
     return ToolSkin(
-      werkzeugName: anmutungFuer(stil, ProzessPhase.kommunikation).badge,
+      werkzeugName: anmutung.badge,
       phaseLabel: 'Kommunikation',
       stil: stil,
       sprintNummer: firma.sprintAnzahl > 0 ? firma.sprintAnzahl : 1,
       phase: ProzessPhase.kommunikation,
+      art: firma.projektart,
       tabs: tabs,
       aktivTab: aktivTab,
       onTabWechsel: onUntertabWechsel == null

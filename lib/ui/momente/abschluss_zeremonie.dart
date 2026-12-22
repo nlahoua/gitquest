@@ -247,7 +247,7 @@ class AbschlussZeremonieState extends State<AbschlussZeremonie>
                 key: const Key('zeremonie-ergebnis'),
                 von: 0,
                 auf: widget.ergebnis,
-                dauer: BewegungsDauer.gross,
+                dauer: widget.animiert ? BewegungsDauer.gross : Duration.zero,
                 formatierer: formatGeld,
                 farbe: farbe,
                 stufe: Typo.ueberschrift,

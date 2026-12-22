@@ -65,7 +65,8 @@ class MomentumStreifen extends StatelessWidget {
             key: const Key('momentum-rivale'),
             farbe: rivalenFarbe,
             icon: Icons.leaderboard_outlined,
-            text: '#${snapshot.rivalenPlatz} RivalSoft $abstandText',
+            text:
+                '#${snapshot.rivalenPlatz} ${snapshot.rivalenName} $abstandText',
           ),
           Row(
             mainAxisSize: MainAxisSize.min,

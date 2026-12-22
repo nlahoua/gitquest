@@ -42,6 +42,7 @@ import '../core/perspektive.dart';
 import '../core/sim_beratung.dart';
 import '../core/planung.dart';
 import '../core/planung_zyklus.dart';
+import '../core/projektart.dart';
 import '../core/progression.dart';
 import '../core/prozess.dart';
 import '../core/repo_signal.dart';

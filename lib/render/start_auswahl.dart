@@ -591,6 +591,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
                               final s = SzenarioKatalog.nachId(id);
                               if (s == null) return;
                               setState(() {
+                                if (_projektart != s.art) _besetzung = null;
                                 _projektart = s.art;
                                 _tageManuell = false;
                                 _projektTage = s.art.empfohleneTage;
@@ -883,6 +884,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
                     key: Key('szenario-${s.id}'),
                     borderRadius: BorderRadius.circular(Radien.klein),
                     onTap: () => setState(() {
+                      if (_projektart != s.art) _besetzung = null;
                       _projektart = s.art;
                       _tageManuell = false;
                       _projektTage = s.art.empfohleneTage;
@@ -967,6 +969,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
       label: art.bezeichnung,
       child: InkWell(
         onTap: () => setState(() {
+          if (_projektart != art) _besetzung = null;
           _projektart = art;
           _tageManuell = false;
           _projektTage = art.empfohleneTage;

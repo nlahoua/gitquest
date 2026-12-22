@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 
 import '../core/firma.dart';
 import '../core/git_flow.dart';
+import '../core/projektart.dart';
 import '../ui/komponenten/komponenten.dart';
 import '../ui/tokens/tokens.dart';
 
@@ -81,13 +82,23 @@ class _GitFlowAnsichtState extends State<GitFlowAnsicht> {
   }
 
   Widget _sichtAuswahl() {
-    final beschriftungen = [
-      'Git Flow',
-      'Releases',
-      'Entwicklung',
-      'Hotfixes',
-      'Commit-Log',
-    ];
+    final beschriftungen = widget.firma.projektart == Projektart.software
+        ? const [
+            'Git Flow',
+            'Releases',
+            'Entwicklung',
+            'Hotfixes',
+            'Commit-Log',
+          ]
+        : [
+            'Revisionsbaum',
+            widget.firma.projektart == Projektart.medizinprodukt
+                ? 'Zulassungen'
+                : 'Freigaben',
+            'Entwicklung',
+            'Eiländerungen',
+            'Änderungsprotokoll',
+          ];
     return SizedBox(
       height: 34,
       child: ListView(

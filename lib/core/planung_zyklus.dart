@@ -260,8 +260,8 @@ class PlanungsZyklus {
       for (final a in quelle)
         if (!_erledigt.contains(a.id)) a,
     ];
-    if (offene.length < 5 && art == Projektart.software) {
-      return [...offene, ...Backlog.wartungsStories(sprintNummer)];
+    if (offene.length < 5) {
+      return [...offene, ...BacklogQuelle.wartungsStories(art, sprintNummer)];
     }
     return offene;
   }

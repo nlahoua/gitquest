@@ -123,7 +123,21 @@ class _StartKetteDialogState extends State<_StartKetteDialog> {
             InkWell(
               key: Key('kette-art-${a.name}'),
               borderRadius: BorderRadius.circular(Radien.klein),
-              onTap: () => setState(() => _art = a),
+              onTap: () => setState(() {
+                if (_art != a) {
+                  _art = a;
+                  _projektTage = a.empfohleneTage;
+                  _besetzung = TeamBesetzung(
+                    wahl: Teamwahl.vorlage(
+                      Teamstrategie.realistisch,
+                      a,
+                      a.empfohleneTage,
+                    ),
+                    projektTage: a.empfohleneTage,
+                    ki: _besetzung.ki,
+                  );
+                }
+              }),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),

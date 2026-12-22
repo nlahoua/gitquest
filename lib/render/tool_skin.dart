@@ -11,6 +11,7 @@ import '../core/git_flow.dart';
 import '../core/huerden.dart';
 import '../core/investitionen.dart';
 import '../core/maschinen_backlog.dart' show BacklogQuelle;
+import '../core/projektart.dart';
 import '../core/prozess.dart';
 import '../core/scrum.dart';
 import 'dynamik.dart';
@@ -60,15 +61,68 @@ const Map<ToolStil, Map<String, String>> _stilBeschriftungen = {
   },
 };
 
-StilAnmutung anmutungFuer(ToolStil stil, ProzessPhase phase,
-    {int? sprintNummer}) {
+const Map<Projektart, Map<String, String>> _domaenenBeschriftungen = {
+  Projektart.maschine: {
+    'pullRequests': 'Änderungen',
+    'codeReview': 'Konstruktionsprüfung',
+    'techDebt': 'Konstruktionsschuld',
+    'pipeline': 'Prüfstand',
+    'branches': 'Baugruppen',
+    'releases': 'Serienfreigabe',
+    'incidents': 'Ausfälle',
+    'bugs': 'Mängel',
+    'deployments': 'Auslieferung',
+  },
+  Projektart.anlage: {
+    'pullRequests': 'Änderungen',
+    'codeReview': 'Technik-Review',
+    'techDebt': 'Anlagenschuld',
+    'pipeline': 'Probelauf',
+    'branches': 'Teilsysteme',
+    'releases': 'Übergaben',
+    'incidents': 'Störfälle',
+    'bugs': 'Störungen',
+    'deployments': 'Aufstellungen',
+  },
+  Projektart.medizinprodukt: {
+    'pullRequests': 'Änderungsakte',
+    'codeReview': 'Design-Review',
+    'techDebt': 'Prüf- & Dokuschuld',
+    'pipeline': 'Validierung',
+    'branches': 'Prüfpfade',
+    'releases': 'Zulassungen',
+    'incidents': 'Vorkommnisse',
+    'bugs': 'CAPA-Befunde',
+    'deployments': 'Inverkehrbringung',
+  },
+};
+
+StilAnmutung anmutungFuer(
+  ToolStil stil,
+  ProzessPhase phase, {
+  int? sprintNummer,
+  Projektart art = Projektart.software,
+}) {
   final basis = werkzeugUntertabs[phase] ?? const <WerkzeugUntertab>[];
   final stilTitel = _stilBeschriftungen[stil] ?? const <String, String>{};
+  final domaeneTitel = _domaenenBeschriftungen[art] ?? const <String, String>{};
   final tabs = <WerkzeugUntertab>[
     for (final t in basis)
-      WerkzeugUntertab(t.schluessel, stilTitel[t.schluessel] ?? t.titel),
+      WerkzeugUntertab(
+        t.schluessel,
+        domaeneTitel[t.schluessel] ?? stilTitel[t.schluessel] ?? t.titel,
+      ),
   ];
   final sprintText = 'Sprint ${sprintNummer ?? 1}';
+  if (stil == ToolStil.repoNative && art != Projektart.software) {
+    final badge = switch (art) {
+      Projektart.maschine => 'PLM',
+      Projektart.anlage => 'Leitstand',
+      Projektart.medizinprodukt => 'QM-Akte',
+      Projektart.software => 'Repo',
+    };
+    return StilAnmutung(badge, 'Stamm', tabs);
+  }
   return switch (stil) {
     ToolStil.klassisch => StilAnmutung('Board', sprintText, tabs),
     ToolStil.boardOps => StilAnmutung('Board', sprintText, tabs),
@@ -126,6 +180,7 @@ class ToolSkin extends StatelessWidget {
   final ToolStil? stil; // #85: optionaler Stil-Zusatz
   final int? sprintNummer; // VK-05: aktueller Sprint
   final ProzessPhase? phase;
+  final Projektart art;
 
   /// GP-LOOP-08: Die phasen-gebundene Aktion des Werkzeugs. Leer = keine.
   final WerkzeugAktion? aktion;
@@ -144,6 +199,7 @@ class ToolSkin extends StatelessWidget {
     this.stil,
     this.sprintNummer,
     this.phase,
+    this.art = Projektart.software,
     this.aktion,
   });
 
@@ -211,9 +267,12 @@ class ToolSkin extends StatelessWidget {
                       borderRadius: BorderRadius.circular(Radien.klein_),
                     ),
                     child: Text(
-                      anmutungFuer(stil!, phase ?? ProzessPhase.planung,
-                              sprintNummer: sprintNummer)
-                          .headerExtra,
+                      anmutungFuer(
+                        stil!,
+                        phase ?? ProzessPhase.planung,
+                        sprintNummer: sprintNummer,
+                        art: art,
+                      ).headerExtra,
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
                       style: const TextStyle(
@@ -337,13 +396,16 @@ class PlanungSkin extends StatelessWidget {
     // erkennt, WELCHE Zustaende es gibt (offen / in Arbeit / Review / fertig)
     // und wie viel jeweils drin steckt — auch wenn eine Spalte (noch) leer ist.
     final gesamt = spalten.values.fold<int>(0, (a, v) => a + v.length);
-    final tabs = anmutungFuer(stil, ProzessPhase.planung).tabs;
+    final anmutung =
+        anmutungFuer(stil, ProzessPhase.planung, art: firma.projektart);
+    final tabs = anmutung.tabs;
     return ToolSkin(
-      werkzeugName: anmutungFuer(stil, ProzessPhase.planung).badge,
+      werkzeugName: anmutung.badge,
       phaseLabel: 'Planung',
       stil: stil,
       sprintNummer: sprintAktuell?.nummer ?? 1,
       phase: ProzessPhase.planung,
+      art: firma.projektart,
       tabs: tabs,
       aktivTab: indexFuerUntertab(tabs, untertab),
       onTabWechsel: onUntertabWechsel == null
@@ -929,7 +991,9 @@ class IntegrationSkin extends StatelessWidget {
             merges: firma.merges,
             reverted: firma.engine.s.reverted,
           ));
-    final tabs = anmutungFuer(stil, ProzessPhase.integration).tabs;
+    final anmutung =
+        anmutungFuer(stil, ProzessPhase.integration, art: firma.projektart);
+    final tabs = anmutung.tabs;
     final laeufe = GitFlow.pipelineLaeufe(graph);
 
     Widget inhalt;
@@ -947,11 +1011,12 @@ class IntegrationSkin extends StatelessWidget {
     }
 
     return ToolSkin(
-      werkzeugName: anmutungFuer(stil, ProzessPhase.integration).badge,
+      werkzeugName: anmutung.badge,
       phaseLabel: 'Integration',
       stil: stil,
       sprintNummer: firma.sprint(tag)?.nummer ?? 1,
       phase: ProzessPhase.integration,
+      art: firma.projektart,
       tabs: tabs,
       aktivTab: indexFuerUntertab(tabs, untertab),
       onTabWechsel: onUntertabWechsel == null

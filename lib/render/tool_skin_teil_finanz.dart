@@ -86,7 +86,9 @@ class FinanzSkin extends StatelessWidget {
           for (final l in letzte.reversed) BuchungsZeile(buchung: l),
         ];
 
-    final tabs = anmutungFuer(stil, ProzessPhase.finanz).tabs;
+    final anmutung =
+        anmutungFuer(stil, ProzessPhase.finanz, art: firma.projektart);
+    final tabs = anmutung.tabs;
     final aktiverTab = tabs[_sichererTabIndex(
       indexFuerUntertab(tabs, untertab),
       tabs.length,
@@ -141,11 +143,12 @@ class FinanzSkin extends StatelessWidget {
         ),
     };
     return ToolSkin(
-      werkzeugName: anmutungFuer(stil, ProzessPhase.finanz).badge,
+      werkzeugName: anmutung.badge,
       phaseLabel: 'Finanzen',
       stil: stil,
       sprintNummer: firma.sprint(tag)?.nummer ?? 1,
       phase: ProzessPhase.finanz,
+      art: firma.projektart,
       tabs: tabs,
       aktivTab: indexFuerUntertab(tabs, untertab),
       onTabWechsel: onUntertabWechsel == null

@@ -232,12 +232,123 @@ class BacklogQuelle {
         Projektart.medizinprodukt => MedizinBacklog.alle,
       };
 
-  static Anforderung? finde(Projektart art, String id) => switch (art) {
-        Projektart.software => Backlog.finde(id),
-        Projektart.maschine => MaschinenBacklog.finde(id),
-        Projektart.anlage => AnlagenBacklog.finde(id),
-        Projektart.medizinprodukt => MedizinBacklog.finde(id),
+  static List<Anforderung> wartungsStories(Projektart art, int sprintNummer) =>
+      switch (art) {
+        Projektart.software => Backlog.wartungsStories(sprintNummer),
+        Projektart.maschine => [
+            Anforderung(
+              id: 'maschine-pruefstand-$sprintNummer',
+              titel: 'Dauerlauf & Prüfstand $sprintNummer',
+              churn: 450,
+              rang: Rang.muss,
+              begruendung: 'Laufender Dauertest von Mechanik und Antrieb.',
+            ),
+            Anforderung(
+              id: 'maschine-toleranz-$sprintNummer',
+              titel: 'Serientoleranzen & Fertigung $sprintNummer',
+              churn: 130,
+              rang: Rang.muss,
+              begruendung:
+                  'Sicherung von Passungen und Maßhaltigkeit in Serie.',
+            ),
+            Anforderung(
+              id: 'maschine-emv-$sprintNummer',
+              titel: 'EMV- & Sicherheitsprüfung $sprintNummer',
+              churn: 120,
+              rang: Rang.soll,
+              begruendung: 'Prüfnachweise für elektrische Sicherheit und EMV.',
+            ),
+            Anforderung(
+              id: 'maschine-firmware-$sprintNummer',
+              titel: 'Regelungs-Feinabstimmung $sprintNummer',
+              churn: 480,
+              rang: Rang.soll,
+              begruendung: 'Optimierung von Regelkreisen und Taktzeiten.',
+            ),
+          ],
+        Projektart.anlage => [
+            Anforderung(
+              id: 'anlage-wartung-$sprintNummer',
+              titel: 'Wartungszyklus & Verschleiß $sprintNummer',
+              churn: 130,
+              rang: Rang.muss,
+              begruendung: 'Planbare Instandhaltung und Verschleißteilstausch.',
+            ),
+            Anforderung(
+              id: 'anlage-logistik-$sprintNummer',
+              titel: 'Verbrauchsmaterial-Logistik $sprintNummer',
+              churn: 450,
+              rang: Rang.muss,
+              begruendung:
+                  'Zuverlässige Nachschubkette für den laufenden Betrieb.',
+            ),
+            Anforderung(
+              id: 'anlage-takt-$sprintNummer',
+              titel: 'SPS-Taktzeitoptimierung $sprintNummer',
+              churn: 480,
+              rang: Rang.soll,
+              begruendung: 'Durchsatzsteigerung und stabiler Anlagenbetrieb.',
+            ),
+            Anforderung(
+              id: 'anlage-audit-$sprintNummer',
+              titel: 'Verfügbarkeits-Audit $sprintNummer',
+              churn: 120,
+              rang: Rang.soll,
+              begruendung: 'Prüfung der SLA-Ziele und Störfallprotokolle.',
+            ),
+          ],
+        Projektart.medizinprodukt => [
+            Anforderung(
+              id: 'med-capa-$sprintNummer',
+              titel: 'CAPA- & Vigilanz-Prüfung $sprintNummer',
+              churn: 130,
+              rang: Rang.muss,
+              begruendung: 'Bearbeitung von Korrektur- und Vorbeugemaßnahmen.',
+            ),
+            Anforderung(
+              id: 'med-charge-$sprintNummer',
+              titel: 'Chargen- & Sterilfreigabe $sprintNummer',
+              churn: 450,
+              rang: Rang.muss,
+              begruendung: 'Freigabeprüfung steriler Verbrauchschargen.',
+            ),
+            Anforderung(
+              id: 'med-pms-$sprintNummer',
+              titel: 'PMS-Felddatenbericht $sprintNummer',
+              churn: 120,
+              rang: Rang.soll,
+              begruendung: 'Auswertung der Post-Market-Surveillance-Daten.',
+            ),
+            Anforderung(
+              id: 'med-revalidierung-$sprintNummer',
+              titel: 'Re-Validierung & Audit-Akte $sprintNummer',
+              churn: 480,
+              rang: Rang.soll,
+              begruendung:
+                  'Aktualisierung der technischen Dokumentation für Audits.',
+            ),
+          ],
       };
+
+  static Anforderung? finde(Projektart art, String id) {
+    final direkt = switch (art) {
+      Projektart.software => Backlog.finde(id),
+      Projektart.maschine => MaschinenBacklog.finde(id),
+      Projektart.anlage => AnlagenBacklog.finde(id),
+      Projektart.medizinprodukt => MedizinBacklog.finde(id),
+    };
+    if (direkt != null) return direkt;
+    final teile = id.split('-');
+    if (teile.length >= 2) {
+      final nr = int.tryParse(teile.last);
+      if (nr != null) {
+        for (final a in wartungsStories(art, nr)) {
+          if (a.id == id) return a;
+        }
+      }
+    }
+    return null;
+  }
 
   static int gesamtPunkte(Projektart art) => switch (art) {
         Projektart.software => Backlog.gesamtPunkte,

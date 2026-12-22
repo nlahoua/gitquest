@@ -9,6 +9,7 @@
 import 'economy.dart';
 import 'firma.dart';
 import 'juice.dart';
+import 'projektart.dart';
 import 'scrum.dart';
 import 'spiel_dynamik.dart';
 
@@ -28,6 +29,7 @@ class SpielMomentumSnapshot {
   final int multiplikator;
   final int rivalenPlatz;
   final double rivalenAbstand;
+  final String rivalenName;
   final String meilensteinTitel;
   final int meilensteinInTagen;
   final String meilensteinHinweis;
@@ -40,6 +42,7 @@ class SpielMomentumSnapshot {
     required this.multiplikator,
     required this.rivalenPlatz,
     required this.rivalenAbstand,
+    this.rivalenName = 'RivalSoft',
     required this.meilensteinTitel,
     required this.meilensteinInTagen,
     required this.meilensteinHinweis,
@@ -61,9 +64,14 @@ class SpielMomentumRechner {
     LedgerArt.kiBetrieb,
   };
 
-  /// Standard-Rivalenkurve im Vergleich (deterministisch pro Tag).
+  /// Standard-Rivalenkurve im Vergleich (deterministisch pro Tag, domänengerecht).
   static Rivale rivaleFuer(Firma firma) => Rivale(
-        name: 'RivalSoft',
+        name: switch (firma.projektart) {
+          Projektart.software => 'RivalSoft',
+          Projektart.maschine => 'MechaTech AG',
+          Projektart.anlage => 'InduPlant Systems',
+          Projektart.medizinprodukt => 'MedNova Solutions',
+        },
         startKapital: firma.startKapital,
         wachstumProTag: 95.0,
       );
@@ -109,6 +117,7 @@ class SpielMomentumRechner {
       multiplikator: multiplikator,
       rivalenPlatz: vergleich.platz,
       rivalenAbstand: vergleich.rueckstand,
+      rivalenName: rivale.name,
       meilensteinTitel: meilenstein.titel,
       meilensteinInTagen: meilenstein.inTagen,
       meilensteinHinweis: meilenstein.hinweis,
