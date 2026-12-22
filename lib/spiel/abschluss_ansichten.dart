@@ -473,7 +473,7 @@ class EndAnsichtState extends State<EndAnsicht> {
         // Groesster Kostenblock.
         if (r.groessterPosten != null)
           _block(
-            'Grösster Kostenblock',
+            'Größter Kostenblock',
             '${r.groessterPosten!.titel}: '
                 '${_eur(r.groessterPosten!.betrag)}',
           ),
@@ -526,18 +526,14 @@ class EndAnsichtState extends State<EndAnsicht> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  _beratung!.zusammenfassung,
-                  style: const TextStyle(
-                      color: Colors.white, fontSize: typoBestandFliess),
-                ),
+                _MarkdownBeratungText(text: _beratung!.zusammenfassung),
                 const SizedBox(height: Abstaende.s),
                 Text(
                   _beratung!.quelle == 'llm'
-                      ? 'Quelle: Modell'
+                      ? 'Quelle: KI-Berater'
                       : 'Quelle: lokale Analyse',
                   style: const TextStyle(
-                    color: Colors.white38,
+                    color: Farben.textGedaempft,
                     fontSize: typoMikro,
                     fontStyle: FontStyle.italic,
                   ),
@@ -845,4 +841,176 @@ class SprintReportBlatt extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// Rendert einfache Markdown-Ausgaben des KI-Beraters (### Überschriften,
+/// Stichpunkte, nummerierte Listen, **fett**, `code` und --- Trennlinien)
+/// als saubere Token-konforme Flutter-Widgets ohne externe Abhängigkeiten.
+class _MarkdownBeratungText extends StatelessWidget {
+  final String text;
+
+  const _MarkdownBeratungText({required this.text});
+
+  static final RegExp _inlineMuster =
+      RegExp(r'(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)');
+
+  @override
+  Widget build(BuildContext context) {
+    final zeilen = text.replaceAll('\r\n', '\n').split('\n');
+    final kinder = <Widget>[];
+    for (final roh in zeilen) {
+      final z = roh.trim();
+      if (z.isEmpty) {
+        if (kinder.isNotEmpty) {
+          kinder.add(const SizedBox(height: Abstaende.xs));
+        }
+        continue;
+      }
+      if (RegExp(r'^(-{3,}|\*{3,}|_{3,})$').hasMatch(z)) {
+        kinder.add(
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: Abstaende.s),
+            child: Divider(color: Farben.rahmenKarte, height: 1),
+          ),
+        );
+        continue;
+      }
+      final kopfMatch = RegExp(r'^#{1,4}\s+(.+)$').firstMatch(z);
+      if (kopfMatch != null) {
+        kinder.add(
+          Padding(
+            padding: EdgeInsets.only(
+              top: kinder.isEmpty ? 0 : Abstaende.s,
+              bottom: Abstaende.xs,
+            ),
+            child: Text(
+              kopfMatch.group(1)!.replaceAll('**', '').trim(),
+              style: const TextStyle(
+                color: Farben.akzentHell,
+                fontSize: typoLabel,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        );
+        continue;
+      }
+      final punktMatch = RegExp(r'^[-*•]\s+(.+)$').firstMatch(z);
+      if (punktMatch != null) {
+        kinder.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: Abstaende.xs),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '• ',
+                  style: TextStyle(
+                    color: Farben.akzent,
+                    fontSize: typoBestandFliess,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Expanded(child: _inlineText(punktMatch.group(1)!)),
+              ],
+            ),
+          ),
+        );
+        continue;
+      }
+      final numMatch = RegExp(r'^(\d+\.)\s+(.+)$').firstMatch(z);
+      if (numMatch != null) {
+        kinder.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: Abstaende.xs),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${numMatch.group(1)!} ',
+                  style: const TextStyle(
+                    color: Farben.akzent,
+                    fontSize: typoBestandFliess,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Expanded(child: _inlineText(numMatch.group(2)!)),
+              ],
+            ),
+          ),
+        );
+        continue;
+      }
+      kinder.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: Abstaende.xs),
+          child: _inlineText(z),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: kinder,
+    );
+  }
+
+  Widget _inlineText(String eingabe) {
+    final spans = <InlineSpan>[];
+    var cursor = 0;
+    for (final m in _inlineMuster.allMatches(eingabe)) {
+      if (m.start > cursor) {
+        spans.add(TextSpan(text: eingabe.substring(cursor, m.start)));
+      }
+      final token = m.group(0)!;
+      if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+        spans.add(
+          TextSpan(
+            text: token.substring(2, token.length - 2),
+            style: const TextStyle(
+              color: Farben.textPrimaer,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        );
+      } else if (token.startsWith('`') &&
+          token.endsWith('`') &&
+          token.length > 2) {
+        spans.add(
+          TextSpan(
+            text: token.substring(1, token.length - 1),
+            style: const TextStyle(
+              color: Farben.akzentHell,
+              fontFamily: 'monospace',
+              fontSize: typoMikro,
+            ),
+          ),
+        );
+      } else if (token.startsWith('*') &&
+          token.endsWith('*') &&
+          token.length > 2) {
+        spans.add(
+          TextSpan(
+            text: token.substring(1, token.length - 1),
+            style: const TextStyle(fontStyle: FontStyle.italic),
+          ),
+        );
+      } else {
+        spans.add(TextSpan(text: token));
+      }
+      cursor = m.end;
+    }
+    if (cursor < eingabe.length) {
+      spans.add(TextSpan(text: eingabe.substring(cursor)));
+    }
+    return Text.rich(
+      TextSpan(
+        style: const TextStyle(
+          color: Farben.textPrimaer,
+          fontSize: typoBestandFliess,
+          height: 1.4,
+        ),
+        children: spans,
+      ),
+    );
+  }
 }

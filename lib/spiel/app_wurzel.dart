@@ -193,8 +193,10 @@ class _CommitCoAppState extends State<CommitCoApp> {
   /// SE-06: Der Abschluss-Report eines beendeten Standes. Er wird aus dem
   /// gespeicherten Spielstand neu gebaut — dasselbe deterministische
   /// Rezept wie im laufenden Spiel.
-  AbschlussReport _abschlussFuerStand(Spielstand stand) =>
-      AbschlussReport.aus(stand.firmaWiederherstellen());
+  AbschlussReport _abschlussFuerStand(Spielstand stand) => AbschlussReport.aus(
+        stand.firmaWiederherstellen(),
+        gespielteTage: stand.tag,
+      );
 
   /// SD-07: Die Rekorde aus der Ablage lesen. Kein gueltiges JSON oder keine
   /// Ablage => ein leeres Rekordbuch (ehrlich: kein Rekord bekannt).

@@ -450,7 +450,7 @@ extension on _SpielShellState {
         : zustand.status;
     switch (status) {
       case EndeStatus.abschluss:
-        _abschluss = AbschlussReport.aus(firma);
+        _abschluss = AbschlussReport.aus(firma, gespielteTage: tag);
         if (widget.metaSpeicher != null) {
           final sterne = Sterne.ausReport(
             imPlus: _abschluss!.imPlus,

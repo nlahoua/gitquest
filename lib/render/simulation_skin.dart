@@ -17,6 +17,7 @@
 //   (kein Chart-Paket). Die Zahlen kommen AUSSCHLIESSLICH aus [SimErgebnis] —
 //   was hier nicht steht, gibt es im Graphen nicht.
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'dart:isolate';
 
@@ -101,14 +102,25 @@ class _SimulationSkinState extends State<SimulationSkin> {
   int _gesamt = 0;
   bool _laeuft = false;
 
+  bool _abgebrochen = false;
+
   void _starte() {
     if (_laeuft) return; // Ein zweiter Tipp waehrend der Rechnung stoert nur.
+    _abgebrochen = false;
     setState(() {
       _ergebnis = null;
       _fertig = 0;
       _gesamt = widget.laeufe;
       _laeuft = true;
     });
+
+    // Flutter Web unterstuetzt kein dart:isolate / ReceivePort.sendPort.
+    // Dort rechnen wir kooperativ in kleinen, nicht-blockierenden Haeufchen
+    // auf dem Event-Loop, damit Fortschritt animiert und nichts abstuerzt.
+    if (kIsWeb) {
+      _starteKooperativ();
+      return;
+    }
 
     // WICHTIG (SIM-MC-03): Die Rechnung laeuft in einem SEPARATEN ISOLATE.
     //
@@ -156,11 +168,51 @@ class _SimulationSkinState extends State<SimulationSkin> {
     });
   }
 
+  /// Kooperativer Event-Loop-Lauf für Flutter Web (vermeidet ReceivePort).
+  Future<void> _starteKooperativ() async {
+    // Auf Web Single-Thread deckeln wir auf 2.500 Läufe für zügige Antwortzeit,
+    // wenn der Standard 100.000 gewählt ist; kleinere explizite Tests bleiben exakt.
+    final effektiveLaeufe = widget.laeufe > 2500 ? 2500 : widget.laeufe;
+    setState(() {
+      _gesamt = effektiveLaeufe;
+    });
+    final ergebnisse = <SimLauf>[];
+    final uhr = Stopwatch()..start();
+    var letzteYield = 0;
+
+    for (var k = 0; k < effektiveLaeufe; k++) {
+      if (_abgebrochen || !mounted) return;
+      final seed = k * MonteCarlo.seedSchritt +
+          _spieler.index * 31 +
+          _szenario.name.length;
+      ergebnisse.add(MonteCarlo.laufOeffentlich(_szenario, _spieler, seed));
+      final fertig = k + 1;
+      if (uhr.elapsedMilliseconds - letzteYield >= 45 ||
+          fertig == effektiveLaeufe) {
+        letzteYield = uhr.elapsedMilliseconds;
+        setState(() {
+          _fertig = fertig;
+          _gesamt = effektiveLaeufe;
+          _ergebnis = SimErgebnis(
+            szenario: _szenario,
+            spieler: _spieler,
+            laeufe: List<SimLauf>.of(ergebnisse),
+          );
+          if (fertig == effektiveLaeufe) _laeuft = false;
+        });
+        if (fertig < effektiveLaeufe) {
+          await Future<void>.delayed(Duration.zero);
+        }
+      }
+    }
+  }
+
   /// Der Kanal zum laufenden Isolate — fuer Aufraeumen beim Verlassen.
   ReceivePort? _steuer;
 
   @override
   void dispose() {
+    _abgebrochen = true;
     _steuer?.close();
     _steuer = null;
     super.dispose();

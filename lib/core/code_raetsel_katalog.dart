@@ -547,13 +547,13 @@ abstract final class CodeRaetselKatalog {
           'print(s.upper())',
         ],
         'Welchen Wert liefert s.upper()?',
-        ['HALLO', 'hallo', 'Hallo', 'HALLO '],
+        ['HALLO', 'hallo', 'Hallo', 'HALLO!'],
         0,
         'upper() wandelt alle Buchstaben in Großbuchstaben.',
         [
           'hallo wäre die Eingabe.',
           'Hallo kapitalisiert nur den ersten.',
-          'Ein Leerzeichen wird nicht angehängt.',
+          'Ein Ausrufezeichen wird nicht angehängt.',
         ]),
     _r(
         'CR-025',
@@ -757,7 +757,7 @@ abstract final class CodeRaetselKatalog {
           'print(s.split(???).length);',
         ],
         'Was gehört in Zeile 2, damit der Code 3 ausgibt?',
-        ['","', '" "', '""', '"," '],
+        ['","', '" "', '""', '";"'],
         0,
         'split(",") trennt an jedem Komma: drei Teile.',
         [

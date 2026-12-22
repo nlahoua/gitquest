@@ -398,7 +398,7 @@ class HuerdenKatalog {
   }) {
     final t = _text(art, variante);
     final istWiederholung = vorkommen > 1;
-    final titel = istWiederholung ? 'Wieder ${t.titel} – −0,5 Tage' : t.titel;
+    final titel = istWiederholung ? 'Wieder: ${t.titel} (−0,5 Tage)' : t.titel;
     final beschreibung = istWiederholung
         ? 'Wieder ${t.titel}: Bekannte Hürde, kurzer Verzug (-0,5 Tage).'
         : '${t.titel}: ${t.warum}';

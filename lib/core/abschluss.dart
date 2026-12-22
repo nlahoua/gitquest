@@ -573,7 +573,7 @@ class AbschlussReport {
   ///
   /// Gelesen wird ausschliesslich ueber die lesbaren Sichten der Firma
   /// (#102) — kein Direktzugriff auf engine.s oder engine.ledger.
-  factory AbschlussReport.aus(Firma firma) {
+  factory AbschlussReport.aus(Firma firma, {int? gespielteTage}) {
     final buchungen = firma.buchungen;
 
     // --- Einnahmen und Ausgaben aus dem Hauptbuch trennen ---------------
@@ -646,7 +646,7 @@ class AbschlussReport {
       firmenwert: firma.firmenwert,
       geplanteTage: firma.geplanteTage,
       tatsaechlicheTage: firma.projektTage,
-      gespielteTage: firma.tag,
+      gespielteTage: gespielteTage ?? firma.tag,
       huerden: firma.huerden,
       verloreneTage: firma.verloreneTage,
       endQualitaet: firma.qualitaet,
@@ -776,7 +776,8 @@ class AbschlussReport {
         BerichtKapitel(
           titel: 'Der Start',
           text: '${r.firmenname} startete als '
-              '${r.projektart}-Projekt mit ${_eur0(r.startKapital)} Kapital '
+              '${r.projektart.toLowerCase().contains('projekt') ? r.projektart : '${r.projektart}-Projekt'} '
+              'mit ${_eur0(r.startKapital)} Kapital '
               'und einer geplanten Laufzeit von ${r.geplanteTage} Tagen. '
               'Das Ziel war klar: das Projekt bis zum Release bringen — und '
               'dabei im Plus bleiben.',
@@ -871,21 +872,21 @@ class AbschlussReport {
   String _ursachenketteText() {
     final groesster = groessterPosten;
     if (groesster == null) {
-      return 'Es gab keine Kosten zu erklaeren — das Projekt lief ohne Aufwand.';
+      return 'Es gab keine Kosten zu erklären — das Projekt lief ohne Aufwand.';
     }
     final teile = <String>[];
     teile.add('Am teuersten war "${groesster.titel}" mit '
         '${_eur0(groesster.betrag)}');
     if (groesster.erklaerung.isNotEmpty) {
-      teile.add('dahinter steht: ${groesster.erklaerung}');
+      teile.add('Regel je Buchung: ${groesster.erklaerung}');
     }
     final ziele = fuerKostenGruppe(groesster.titel);
     if (ziele.isNotEmpty) {
-      teile.add('die Lektion dahinter: ${ziele.first.titel}');
+      teile.add('Lektion dahinter: ${ziele.first.titel}');
     }
     final lehre = wirksamsteLehre;
     if (lehre != null && lehre.ersparnis > 0) {
-      teile.add('die wirksamste Gegenmassnahme: ${lehre.titel} — bis zu '
+      teile.add('wirksamste Gegenmaßnahme: ${lehre.titel} — bis zu '
           '${_eur0(lehre.ersparnis)}');
     }
     return '${teile.join(' — ')}.';

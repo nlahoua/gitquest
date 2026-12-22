@@ -192,7 +192,7 @@ extension on _SpielShellState {
             // Schliessen: das Projekt endet sofort mit Report.
             _rettungVerbrauchen();
             _zuModal(Modal.keine);
-            _abschluss = AbschlussReport.aus(firma);
+            _abschluss = AbschlussReport.aus(firma, gespielteTage: tag);
             _zuModal(Modal.abschluss);
             _beendet = true;
             break;

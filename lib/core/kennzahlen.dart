@@ -155,7 +155,7 @@ abstract final class KennzahlKatalog {
       wie:
           'Steigt, sobald Kapital-, Qualitäts- und Terminziele erfüllt werden.',
       warum: 'Zeigt auf einen Blick, ob die Firma auf Siegkurs liegt.',
-      zielText: 'Ziel: 3/3 Ziele',
+      zielText: '3/3 Ziele',
     ),
     'verzug': KennzahlDefinition(
       id: 'verzug',
@@ -351,7 +351,7 @@ abstract final class KennzahlKatalog {
       was: 'Zurückgerollte Änderungen nach fehlerhaften Auslieferungen.',
       wie: 'Steigt bei Notfall-Rollbacks; erfordert anschließend einen Hotfix.',
       warum: 'Jeder Revert kostet Zeit, Vertrauen und verzögert Funktionen.',
-      zielText: 'Ziel: 0 offene Reverts',
+      zielText: '0 offene Reverts',
     ),
     'review_quote': KennzahlDefinition(
       id: 'review_quote',

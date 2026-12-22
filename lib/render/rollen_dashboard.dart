@@ -798,7 +798,7 @@ class _RollenAuswahlSheet extends StatelessWidget {
             ),
             const SizedBox(height: Abstaende.m),
             const Text(
-              'Kern-Perspektiven (V1)',
+              'Kern-Perspektiven',
               style: TextStyle(
                 color: Farben.akzent,
                 fontSize: typoMikro,

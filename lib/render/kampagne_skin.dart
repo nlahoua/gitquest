@@ -170,7 +170,7 @@ class KampagnenKarte extends StatelessWidget {
                       ),
                       if (!p.offen)
                         Text(
-                          'Noch ${p.fehlendeSterne} Sterne im vorigen Szenario',
+                          'Noch ${p.fehlendeSterne} ${p.fehlendeSterne == 1 ? 'Stern' : 'Sterne'} im vorigen Szenario',
                           style: const TextStyle(
                               color: Colors.white38, fontSize: typoMetaFein),
                         )

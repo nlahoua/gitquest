@@ -22,7 +22,7 @@ extension on _SpielShellState {
       kapitalWarnStufe: JuiceTexte.warnStufe(firma.engine.s),
       onNaechsterTag: _naechsterTag,
       onAbschlussOeffnen: () => _neuZeichnen(() {
-        _abschluss ??= AbschlussReport.aus(firma);
+        _abschluss ??= AbschlussReport.aus(firma, gespielteTage: tag);
         _zuModal(Modal.abschluss);
       }),
       onVorspulen: _vorspulen,
@@ -72,6 +72,9 @@ extension on _SpielShellState {
         _taktPuls?.cancel();
         _taktPuls = null;
       } else {
+        if (_takt.tempo.istPause) {
+          _takt.setzeTempo(taktTempoMitId('normal'));
+        }
         _takt.ereignisErledigt();
         _takt.start();
         _taktStarten();

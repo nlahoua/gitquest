@@ -226,8 +226,9 @@ class LlmBerater implements Berater {
             'content': 'Du bist ein erfahrener Projektleiter und Coach. '
                 'Analysiere den folgenden Projektabschluss eines '
                 'Softwareprojekts. Antworte auf Deutsch, sachlich, ohne '
-                'Floskeln. Sage klar, was gut lief und was nicht, und nenne '
-                'die zwei wichtigsten Hebel für den nächsten Durchlauf. '
+                'Floskeln. Gliedere kurz mit Überschriften (### Was gut lief, '
+                '### Was nicht gut lief, ### Zwei Hebel) und knappen '
+                'Stichpunkten. Verwende keine horizontalen Trennlinien (---). '
                 'Erfinde KEINE Zahlen — nutze nur die gelieferten.',
           },
           {

@@ -432,7 +432,12 @@ class DashboardKennzahlKachel extends StatelessWidget {
                   ),
                 const SizedBox(height: Abstaende.xs),
                 Text(
-                  'Ziel: ${snapshot.zielText}',
+                  snapshot.zielText.startsWith('Ziel') ||
+                          snapshot.zielText.startsWith('Limit') ||
+                          snapshot.zielText.startsWith('Optimal') ||
+                          snapshot.zielText.startsWith('Sicher')
+                      ? snapshot.zielText
+                      : 'Ziel: ${snapshot.zielText}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
