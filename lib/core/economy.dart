@@ -162,6 +162,43 @@ class LedgerEntry {
     this.art = LedgerArt.merge,
     this.kette = const [],
   });
+
+  Map<String, Object?> toJson() => {
+        'day': day,
+        'cause': cause,
+        'formula': formula,
+        'amount': amount,
+        'capitalAfter': capitalAfter,
+        'art': art.name,
+        if (kette.isNotEmpty) 'kette': kette,
+      };
+
+  static LedgerEntry? fromJson(Map<String, Object?> json) {
+    final day = json['day'] is num ? (json['day'] as num).toInt() : null;
+    final amount =
+        json['amount'] is num ? (json['amount'] as num).toDouble() : null;
+    final capitalAfter = json['capitalAfter'] is num
+        ? (json['capitalAfter'] as num).toDouble()
+        : null;
+    if (day == null || amount == null || capitalAfter == null) return null;
+    final artName = json['art']?.toString();
+    final art = LedgerArt.values.firstWhere(
+      (a) => a.name == artName,
+      orElse: () => LedgerArt.merge,
+    );
+    final ketteRoh = json['kette'];
+    final kette =
+        ketteRoh is List ? [for (final k in ketteRoh) '$k'] : const <String>[];
+    return LedgerEntry(
+      day,
+      json['cause']?.toString() ?? '',
+      json['formula']?.toString() ?? '',
+      amount,
+      capitalAfter,
+      art: art,
+      kette: kette,
+    );
+  }
 }
 
 /// OEK-03 (Review 5): Die WIRKUNG EINER BUCHUNGSART auf KASSE und ERGEBNIS.

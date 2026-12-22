@@ -596,6 +596,11 @@ class Spielstand {
   final String aktiveRolle;
   final List<String> geseheneRollenKarten;
 
+  /// Vollständiges Hauptbuch für exakte F5-/Neustart-Persistenz von
+  /// Geldfluss, Bilanz, Reichweite, Investitionen und Abschlussbericht.
+  /// Optional und abwärtskompatibel (leere Liste in älteren v5-Ständen).
+  final List<LedgerEntry> ledger;
+
   const Spielstand({
     this.version = spielstandVersion,
     required this.firmenname,
@@ -661,6 +666,7 @@ class Spielstand {
     this.letzterUeberraschungTag,
     this.aktiveRolle = 'ceo',
     this.geseheneRollenKarten = const [],
+    this.ledger = const [],
   });
 
   // -------------------------------------------------------------------------
@@ -798,6 +804,7 @@ class Spielstand {
           'letzterUeberraschungTag': letzterUeberraschungTag,
         'aktiveRolle': aktiveRolle,
         'geseheneRollenKarten': geseheneRollenKarten,
+        if (ledger.isNotEmpty) 'ledger': [for (final e in ledger) e.toJson()],
       };
 
   /// JSON-Text — das, was [SpielstandSpeicher] ablegt.
@@ -1038,6 +1045,14 @@ class Spielstand {
           : null,
       aktiveRolle: asString(json['aktiveRolle'], 'ceo'),
       geseheneRollenKarten: asStringList(json['geseheneRollenKarten']),
+      ledger: [
+        for (final e
+            in (json['ledger'] is List ? json['ledger'] as List : const []))
+          if (e is Map)
+            LedgerEntry.fromJson(
+              {for (final x in e.entries) '${x.key}': x.value},
+            )
+      ].whereType<LedgerEntry>().toList(),
     );
   }
 
@@ -1184,6 +1199,9 @@ class Spielstand {
     for (final s in gebuchteZeremonien) {
       engine.markiereZeremonieGebucht(s);
     }
+    if (ledger.isNotEmpty) {
+      engine.stelleLedgerWiederHer(ledger);
+    }
 
     final scrumBasis = ScrumPlan.fuer(
       projektTage,
@@ -1323,6 +1341,7 @@ class Spielstand {
       letzterUeberraschungTag: firma.letzterUeberraschungTag,
       aktiveRolle: aktiveRolle,
       geseheneRollenKarten: geseheneRollenKarten,
+      ledger: List<LedgerEntry>.of(firma.engine.ledger),
     );
   }
 }

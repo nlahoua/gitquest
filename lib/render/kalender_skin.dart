@@ -524,7 +524,7 @@ class KalenderSkin extends StatelessWidget {
               const SizedBox(width: Abstaende.s),
               Expanded(
                 child: _zahl(
-                  'Uebersprungen',
+                  'Übersprungen',
                   '$uebersprungen',
                   uebersprungen > 0 ? Farben.warnung : Farben.neutral,
                 ),

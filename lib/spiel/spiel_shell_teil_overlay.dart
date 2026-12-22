@@ -317,8 +317,12 @@ extension on _SpielShellState {
       // (ihr Tagessatz), auch wenn sie noch in der Einarbeitung ist.
       _verdrahteBesetzung();
     });
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.clearSnackBars();
+    final ctrl = messenger.showSnackBar(
       SnackBar(
+        duration: const Duration(seconds: 4),
+        behavior: SnackBarBehavior.floating,
         content: Text(
             '${a.rolle.bezeichnung} aufgestockt (Tagessatz ${a.tagessatz.toStringAsFixed(0)} €)'),
         action: SnackBarAction(
@@ -332,6 +336,9 @@ extension on _SpielShellState {
         ),
       ),
     );
+    Timer(const Duration(seconds: 4), () {
+      if (mounted) ctrl.close();
+    });
   }
 
   /// Bucht eine Entlassung — ebenfalls gedeckelt mit VK-09 Bestaetigung.
@@ -383,8 +390,12 @@ extension on _SpielShellState {
       -e.abfindung,
       LedgerArt.personal,
     );
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.clearSnackBars();
+    final ctrl = messenger.showSnackBar(
       SnackBar(
+        duration: const Duration(seconds: 4),
+        behavior: SnackBarBehavior.floating,
         content: Text(
             '${e.rolle.bezeichnung} entlassen (${e.abfindung.toStringAsFixed(0)} € Abfindung)'),
         action: SnackBarAction(
@@ -405,6 +416,9 @@ extension on _SpielShellState {
         ),
       ),
     );
+    Timer(const Duration(seconds: 4), () {
+      if (mounted) ctrl.close();
+    });
   }
 
   /// #114: Die Einstellungen als eigene Ansicht. Der Berater wird (falls

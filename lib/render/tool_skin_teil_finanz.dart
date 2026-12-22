@@ -173,7 +173,7 @@ class FinanzSkin extends StatelessWidget {
         Expanded(
           child: _kachel(
             'Kapital',
-            firma.kapital.toStringAsFixed(0),
+            formatGeld(firma.kapital),
             Farben.erfolg,
           ),
         ),
@@ -181,7 +181,7 @@ class FinanzSkin extends StatelessWidget {
         Expanded(
           child: _kachel(
             'Schulden',
-            firma.schulden.toStringAsFixed(0),
+            formatGeld(firma.schulden),
             Farben.warnung,
           ),
         ),
@@ -189,7 +189,7 @@ class FinanzSkin extends StatelessWidget {
         Expanded(
           child: _kachel(
             'Eigenkapital',
-            ek.toStringAsFixed(0),
+            formatGeld(ek),
             ek <= 0 ? Farben.rotDunkel : Farben.akzent,
           ),
         ),

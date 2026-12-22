@@ -174,6 +174,14 @@ class EconomyEngine {
   }) =>
       _book(day, cause, formula, amount, art, kette: kette);
 
+  /// Stellt gespeicherte Hauptbuch-Einträge beim Laden eines Spielstands
+  /// wieder her, ohne die Kasse erneut zu verändern.
+  void stelleLedgerWiederHer(List<LedgerEntry> eintraege) {
+    _ledger
+      ..clear()
+      ..addAll(eintraege);
+  }
+
   /// Rechnet die Faktoren der Merge-Einnahme aus, OHNE den Zustand zu aendern.
   /// Gibt den Betrag und die Faktorwerte zurueck, damit die Formel exakt den
   /// gebuchten Wert beschreibt (#87).

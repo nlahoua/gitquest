@@ -127,21 +127,17 @@ extension on _SpielShellState {
       _neuZeichnen(() {
         switch (wahl) {
           case 'kredit':
-            // SE-02: Der Kredit hebt das EIGENKAPITAL wirklich — nicht nur das
-            // Kapital. Vorher wurde nur `capital` erhoeht, waehrend `debt`
-            // unberuehrt blieb; die Insolvenz (`capital - debt <= 0`) blieb
-            // damit bestehen und der Dialog feuerte erneut. Jetzt wird beides
-            // gebucht: Schuld UND Deckung — wie ein Investor, der gegen
-            // Firmenanteile einsteigt.
-            firma.engine.s.setzeFuerEngine(
-              capital: firma.engine.s.capital + _rettungsKreditBetrag,
-            );
+            // SE-02: Genau EINMAL buchen (vorher doppelte Gutschrift durch
+            // setzeFuerEngine + buche() und falsche Art LedgerArt.zins).
+            // LedgerArt.entscheidung hebt Kasse UND Eigenkapital synchron,
+            // sodass die Bilanz ausgeglichen bleibt (Aktiva == Passiva) und
+            // Geldfluss keine falschen "Zinsen" als Zufluss zeigt.
             firma.engine.buche(
               tag,
-              'Brückenkredit',
+              'Brückenkredit (Beteiligung)',
               'Rettung bei Insolvenz — Investor steigt gegen Anteile ein',
               _rettungsKreditBetrag,
-              LedgerArt.zins,
+              LedgerArt.entscheidung,
             );
             firma.engine.s.setzeFuerEngine(
               quality: (firma.engine.s.quality - 3).clamp(0, 100),
