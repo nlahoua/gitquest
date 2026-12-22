@@ -346,29 +346,31 @@ class _PlanningAnsichtState extends State<PlanningAnsicht> {
   /// Stories lassen sich jederzeit wieder entfernen.
   List<Widget> _sprintBacklogKinder() {
     return [
+      if (!w.abgeschlossen) ...[
+        Row(
+          children: [
+            Expanded(
+              child: SpielKnopf.kompakt(
+                key: const Key('vorschlag-uebernehmen'),
+                beschriftung: 'Vorschlag übernehmen',
+                rolle: KnopfRolle.sekundaer,
+                onDruck: w.onVorschlag,
+              ),
+            ),
+            const SizedBox(width: Abstaende.s),
+            Expanded(
+              child: SpielKnopf.kompakt(
+                key: const Key('planung-ueberspringen'),
+                beschriftung: 'Planning überspringen',
+                rolle: KnopfRolle.sekundaer,
+                onDruck: w.onUeberspringen,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Abstaende.m),
+      ],
       _schaetzKasten(),
-      const SizedBox(height: Abstaende.m),
-      Row(
-        children: [
-          Expanded(
-            child: SpielKnopf.kompakt(
-              key: const Key('vorschlag-uebernehmen'),
-              beschriftung: 'Vorschlag übernehmen',
-              rolle: KnopfRolle.sekundaer,
-              onDruck: w.onVorschlag,
-            ),
-          ),
-          const SizedBox(width: Abstaende.s),
-          Expanded(
-            child: SpielKnopf.kompakt(
-              key: const Key('planung-ueberspringen'),
-              beschriftung: 'Planning überspringen',
-              rolle: KnopfRolle.sekundaer,
-              onDruck: w.onUeberspringen,
-            ),
-          ),
-        ],
-      ),
       const SizedBox(height: Abstaende.s),
       PmSprintOptimiererLeiste(
         plan: plan,

@@ -90,7 +90,7 @@ void main() {
       final titel = r.kapitel.map((k) => k.titel).toList();
       expect(titel, contains('Die Siegbedingungen'));
       final k = r.kapitel.firstWhere((k) => k.titel == 'Die Siegbedingungen');
-      expect(k.text, contains('Erfuellt:'));
+      expect(k.text, contains('Erfüllt:'));
       expect(k.text, anyOf(contains('Geliefert'), contains('Tragfähig')));
     });
 

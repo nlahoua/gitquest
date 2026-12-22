@@ -16,7 +16,7 @@ extension on _SpielShellState {
         insolvent: firma.engine.s.insolvent,
         reportBildKey: _reportBildKey,
         onZurueck: () {
-          if (_beendet) {
+          if (_beendet && widget.onHauptmenue != null) {
             widget.onHauptmenue?.call();
           } else {
             _neuZeichnen(() => _zuModal(Modal.keine));

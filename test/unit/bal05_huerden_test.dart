@@ -76,9 +76,9 @@ void main() {
           if (altVorkommen > 0) {
             expect(
               h.titel,
-              startsWith('Wieder '),
+              startsWith('Wieder: '),
               reason:
-                  'Hürde ${h.art.name} an Tag $tag (Vorkommen ${altVorkommen + 1}) muss mit "Wieder " beginnen',
+                  'Hürde ${h.art.name} an Tag $tag (Vorkommen ${altVorkommen + 1}) muss mit "Wieder: " beginnen',
             );
             expect(
               h.titel,

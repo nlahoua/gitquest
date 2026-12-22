@@ -54,8 +54,9 @@ void main() {
       expect(find.textContaining('Miete'), findsWidgets);
       expect(find.text('Zuflüsse'), findsOneWidget);
       expect(find.text('Abflüsse'), findsOneWidget);
-      // Der Ueberschuss ist ohne Text erkennbar (Pfeil) — hier ist er da.
-      expect(find.textContaining('Saldo ▲'), findsOneWidget);
+      // Der Ueberschuss ist ohne Text erkennbar (Material-Icon-Pfeil) — hier ist er da.
+      expect(find.textContaining('Saldo '), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
     });
 
     testWidgets('ohne Fluss zeigt es den ehrlichen Leerzustand',

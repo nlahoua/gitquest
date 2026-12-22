@@ -781,14 +781,14 @@ class _AkademieAnsichtState extends State<AkademieAnsicht> {
           ],
         ),
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 780),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Abstaende.m,
-              vertical: Abstaende.s,
-            ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Abstaende.m,
+          vertical: Abstaende.s,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 840),
             child: Column(
               children: [
                 if (_fortschritt.trainermodusAktiv) ...[

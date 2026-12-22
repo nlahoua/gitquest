@@ -147,7 +147,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Fehlt noch: UI-Geruest'), findsOneWidget);
+    expect(find.text('Fehlt noch: UI-Gerüst'), findsOneWidget);
     // Das Urteil nennt die falsche Grundlage VOR der Ueberladung.
     expect(
       find.textContaining('auf falscher Grundlage'),

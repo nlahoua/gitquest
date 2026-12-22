@@ -40,20 +40,18 @@ void main() {
       expect(find.byKey(const Key('taktFab')), findsNothing);
     });
 
-    testWidgets('Tempo "Pause" deaktiviert den Start-Knopf', (tester) async {
+    testWidgets('Tempo "Pause": Play-Knopf startet Standardtempo Normal',
+        (tester) async {
       await tester.pumpWidget(_huelle());
       await tester.pumpAndSettle();
       // NAV-04: Der Takt-Start-Knopf liegt im Zeit-Sheet.
       await tester.tap(find.byKey(const Key('weiter-sheet')));
       await tester.pumpAndSettle();
-      // Standard ist Pause -> der Start-Knopf ist nicht bedienbar.
-      // Welle 9 (AAA-VIS-08): Der Takt-Knopf ist jetzt ein icon-only
-      // [SpielKnopf] (Kit) statt eines Material-IconButtons. Die Zusicherung
-      // bleibt dieselbe: ohne Tempo ist onDruck null (deaktiviert).
+      // Play ist auch aus Pause heraus bedienbar und schaltet auf Normal (3 s/Tag).
       final knopf = tester.widget<SpielKnopf>(
         find.byKey(const Key('taktStartPause')),
       );
-      expect(knopf.onDruck, isNull);
+      expect(knopf.onDruck, isNotNull);
     });
   });
 

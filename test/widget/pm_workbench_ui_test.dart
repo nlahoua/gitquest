@@ -126,10 +126,14 @@ void main() {
       expect(find.text('PM-Algorithmen'), findsOneWidget);
       expect(find.byType(PmEvmGraph, skipOffstage: false), findsOneWidget);
       expect(find.byType(PmCpmSlackGraph, skipOffstage: false), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byType(PmBrooksKingmanGraph),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(
           find.byType(PmWsjfParetoGraph, skipOffstage: false), findsOneWidget);
-      expect(find.byType(PmBrooksKingmanGraph, skipOffstage: false),
-          findsOneWidget);
+      expect(find.byType(PmBrooksKingmanGraph), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       final eng = EconomyEngine(const Balancing(), 25000, 90);
