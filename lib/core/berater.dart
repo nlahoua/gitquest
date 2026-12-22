@@ -284,11 +284,13 @@ class LlmBerater implements Berater {
       );
       if (antwort.statusCode != 200) {
         // Fehler werden zur lokalen Beratung — mit ehrlichem Hinweis.
+        final grund = _fehlerHinweis(antwort.body, token);
         final lokal = await const LokalerBerater().berate(report);
         return Beratung(
           zusammenfassung: lokal.zusammenfassung,
           zusatz: [
-            'Der Modell-Dienst antwortete mit Status ${antwort.statusCode} — '
+            'Der Modell-Dienst antwortete mit Status ${antwort.statusCode}'
+                '${grund.isEmpty ? "" : " ($grund)"} — '
                 'die Analyse stammt daher aus den Regeln, nicht vom Modell.',
             ...lokal.zusatz,
           ],
@@ -323,11 +325,45 @@ class LlmBerater implements Berater {
   }
 
   /// Der chat/completions-Endpunkt zur konfigurierten Base-URL.
-  Uri get _endpunkt => Uri.parse(
-        baseUrl.endsWith('/')
-            ? '${baseUrl}chat/completions'
-            : '$baseUrl/chat/completions',
+  /// Normalisiert Google-AI-Studio-URLs automatisch auf den
+  /// OpenAI-kompatiblen `/v1beta/openai/chat/completions`-Pfad.
+  Uri get _endpunkt {
+    final roh = baseUrl.trim().replaceAll(RegExp(r'/+$'), '');
+    final uri = Uri.tryParse(roh);
+    if (uri != null &&
+        uri.host.toLowerCase() == 'generativelanguage.googleapis.com' &&
+        !uri.path.toLowerCase().contains('/openai')) {
+      return Uri.parse(
+        'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
       );
+    }
+    return Uri.parse('$roh/chat/completions');
+  }
+
+  /// Liest einen kurzen, bereinigten Fehlerhinweis aus JSON-Fehlerantworten.
+  static String _fehlerHinweis(String body, String token) {
+    try {
+      final decoded = jsonDecode(body);
+      Map<String, dynamic>? errMap;
+      if (decoded is List && decoded.isNotEmpty && decoded.first is Map) {
+        final first = decoded.first as Map;
+        if (first['error'] is Map) {
+          errMap = (first['error'] as Map).cast<String, dynamic>();
+        }
+      } else if (decoded is Map && decoded['error'] is Map) {
+        errMap = (decoded['error'] as Map).cast<String, dynamic>();
+      }
+      var msg = (errMap?['message'] as String?)?.trim() ?? '';
+      if (msg.isEmpty) return '';
+      if (token.trim().isNotEmpty) {
+        msg = msg.replaceAll(token.trim(), '***');
+      }
+      msg = msg.replaceAll(RegExp(r'\s+'), ' ');
+      return msg.length > 140 ? '${msg.substring(0, 139)}…' : msg;
+    } catch (_) {
+      return '';
+    }
+  }
 
   /// Der Inhalt der ersten Antwort (oder null).
   static String? _leseText(String body) {
@@ -387,10 +423,12 @@ class LlmBerater implements Berater {
           statusCode: antwort.statusCode,
         );
       }
+      final grund = _fehlerHinweis(antwort.body, token);
       return Verbindungstest(
         ok: false,
         meldung: 'Dienst antwortete mit Status ${antwort.statusCode} '
-            '(${uhr.elapsedMilliseconds} ms).',
+            '(${uhr.elapsedMilliseconds} ms)'
+            '${grund.isEmpty ? "." : ": $grund"}',
         statusCode: antwort.statusCode,
       );
     } catch (e) {

@@ -194,7 +194,7 @@ def classify_with_gemini(
     )
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
-        "gemini-2.5-flash:generateContent"
+        "gemini-flash-lite-latest:generateContent"
     )
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],

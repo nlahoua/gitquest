@@ -280,7 +280,14 @@ class _RaetselSheetState extends State<RaetselSheet> {
   Widget _kopf() {
     final r = widget.raetsel;
     final herkunftText = r.herkunft ?? widget.prTitel;
-    final wirkungText = r.wirkung ?? '+${widget.bonusBetrag} €';
+    final String badgeText;
+    if (r.wirkung != null && r.wirkung!.trim().isNotEmpty) {
+      badgeText = 'Stufe ${r.stufe} · ${r.wirkung}';
+    } else if (widget.bonusBetrag > 0) {
+      badgeText = 'Stufe ${r.stufe} · +${widget.bonusBetrag} €';
+    } else {
+      badgeText = 'Stufe ${r.stufe}';
+    }
     return Row(
       children: [
         Expanded(
@@ -309,18 +316,33 @@ class _RaetselSheetState extends State<RaetselSheet> {
         ),
         const SizedBox(width: Abstaende.s),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          padding: const EdgeInsets.symmetric(
+            horizontal: Abstaende.s,
+            vertical: Abstaende.xs,
+          ),
           decoration: BoxDecoration(
             color: Farben.flaeche4,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(KitRadien.chip),
           ),
           child: Text(
-            'Stufe ${r.stufe} · $wirkungText',
+            badgeText,
             style: const TextStyle(
               color: Farben.akzent,
               fontSize: typoMikro,
               fontWeight: FontWeight.w700,
             ),
+          ),
+        ),
+        const SizedBox(width: Abstaende.xs),
+        SizedBox(
+          width: 44,
+          height: 44,
+          child: SpielKnopf.icon(
+            key: const Key('raetsel-schliessen'),
+            beschriftung: 'Schließen',
+            iconData: Icons.close,
+            rolle: KnopfRolle.sekundaer,
+            onDruck: () => Navigator.of(context).maybePop(),
           ),
         ),
       ],

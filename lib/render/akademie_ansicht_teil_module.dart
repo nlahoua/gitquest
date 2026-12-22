@@ -256,14 +256,7 @@ extension on _AkademieAnsichtState {
           borderRadius: BorderRadius.circular(KitRadien.karte),
           onTap: () {
             if (!freigeschaltet) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Modul gesperrt: Erreiche Stufe ${modul.stufe} im Einstufungstest oder schließe vorherige Module ab.',
-                  ),
-                  duration: const Duration(seconds: 3),
-                ),
-              );
+              _zeigeGesperrtDialog(modul);
               return;
             }
             _oeffneLernkarte(modul);

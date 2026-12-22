@@ -27,6 +27,7 @@ import '../render/hauptmenue.dart';
 import '../render/menue_seiten.dart';
 import '../render/splash.dart';
 import '../render/start_auswahl.dart';
+import '../render/token_speicher.dart';
 import '../ui/tokens/tokens.dart';
 import '../render/theme.dart';
 import '../render/version.dart';
@@ -87,6 +88,9 @@ class _CommitCoAppState extends State<CommitCoApp> {
 
   /// SD-07: Die Kampagne (Szenarien als Weg, Sterne schalten frei).
   final Kampagne _kampagne = Kampagne.standard();
+
+  /// Gemeinsamer RAM-Token-Speicher zwischen Hauptmenü-Einstellungen und Spiel.
+  final TokenSpeicher _tokenSpeicher = NurImSpeicher();
 
   /// Der beim Start gelesene Stand (null = keiner / ungueltig).
   Spielstand? _stand;
@@ -366,6 +370,7 @@ class _CommitCoAppState extends State<CommitCoApp> {
                   _profil,
                   onGeaendert: () => _profilSpeicher.speichere(_profil),
                 ),
+                tokenSpeicher: _tokenSpeicher,
                 metaSpeicher: ProfilMetaLoopSpeicher(
                   _profil,
                   onGeaendert: () => _profilSpeicher.speichere(_profil),
@@ -516,6 +521,7 @@ class _CommitCoAppState extends State<CommitCoApp> {
   void _oeffneEinstellungen(BuildContext context) {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => EinstellungenSeite(
+        tokenSpeicher: _tokenSpeicher,
         einstellungen: ProfilEinstellungSpeicher(
           _profil,
           onGeaendert: () => _profilSpeicher.speichere(_profil),
@@ -546,12 +552,19 @@ class _CommitCoAppState extends State<CommitCoApp> {
           _profil,
           onGeaendert: () => _profilSpeicher.speichere(_profil),
         ),
+        tokenSpeicher: _tokenSpeicher,
         metaSpeicher: ProfilMetaLoopSpeicher(
           _profil,
           onGeaendert: () => _profilSpeicher.speichere(_profil),
         ),
         onHauptmenue: () async {
           await _standPruefen();
+          if (mounted) {
+            setState(() {
+              _direktimSpiel = false;
+              _imHauptmenue = true;
+            });
+          }
           if (navigator.canPop()) {
             navigator.pop();
           }
@@ -584,12 +597,19 @@ class _CommitCoAppState extends State<CommitCoApp> {
           _profil,
           onGeaendert: () => _profilSpeicher.speichere(_profil),
         ),
+        tokenSpeicher: _tokenSpeicher,
         metaSpeicher: ProfilMetaLoopSpeicher(
           _profil,
           onGeaendert: () => _profilSpeicher.speichere(_profil),
         ),
         onHauptmenue: () async {
           await _standPruefen();
+          if (mounted) {
+            setState(() {
+              _direktimSpiel = false;
+              _imHauptmenue = true;
+            });
+          }
           if (navigator.canPop()) {
             navigator.pop();
           }

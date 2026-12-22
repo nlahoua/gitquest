@@ -74,7 +74,7 @@ class TutorialInhalt {
       id: 'ueberblick',
       titel: 'Das Spiel in einem Satz',
       zusammenfassung:
-          'Euer Repo ist eine Firma. Ihr baut ein Produkt und müttert das '
+          'Euer Repo ist eine Firma. Ihr baut ein Produkt und führt das '
           'Projekt durch Sprints bis zum Release.',
       schritte: [
         'Jeden Tag weiterklicken: der Tag bringt Signale aus dem Repo.',
@@ -85,7 +85,7 @@ class TutorialInhalt {
         TutorialElement('Kopfzeile',
             'Firmenwert, Warnstufe und Hürden-Zähler — immer sichtbar.'),
         TutorialElement(
-            'Fusszeile',
+            'Fußzeile',
             'Der Nächste-Tag-Knopf und das Tempo (Turbo, +5 Tage, '
                 'Bis Ereignis).'),
       ],
@@ -105,7 +105,7 @@ class TutorialInhalt {
         TutorialElement('Sprint-Gitter',
             'Eine Zeile je Sprint: Termin-Punkte UND Story-Punkte.'),
         TutorialElement('Review-Tag',
-            'Der vorletzte (endTag-1) Tag eines Sprints: hier wird bewertet.'),
+            'Der vorletzte Tag eines Sprints: hier wird bewertet.'),
         TutorialElement('Verzug',
             'Hürden verschieben das Release — der Kalender wächst mit.'),
       ],

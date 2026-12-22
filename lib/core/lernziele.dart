@@ -86,7 +86,21 @@ enum Kennzahl {
   qualitaet,
   reputation,
   firmenwert,
-  reichweiteTage,
+  reichweiteTage;
+
+  /// Lesbarer deutscher Anzeigename für UI-Karten (keine rohen camelCase-IDs).
+  String get bezeichnung => switch (this) {
+        Kennzahl.kasse => 'Kassenbestand',
+        Kennzahl.forderungen => 'Offene Forderungen',
+        Kennzahl.ergebnis => 'Projektergebnis',
+        Kennzahl.eigenkapital => 'Eigenkapital',
+        Kennzahl.deckungsbeitrag => 'Deckungsbeitrag',
+        Kennzahl.kapazitaet => 'Sprint-Kapazität',
+        Kennzahl.qualitaet => 'Produktqualität',
+        Kennzahl.reputation => 'Reputation',
+        Kennzahl.firmenwert => 'Firmenwert',
+        Kennzahl.reichweiteTage => 'Liquiditäts-Reichweite (Tage)',
+      };
 }
 
 /// Der vollstaendige Lernziel-Katalog (rund 14 Ziele, LRN-01).

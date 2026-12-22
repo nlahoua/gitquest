@@ -341,9 +341,18 @@ class _SettingsSkinState extends State<SettingsSkin> {
     setState(() {});
     widget.onBeraterGeaendert?.call(_baueBerater());
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Einstellungen gespeichert'),
-        duration: Duration(seconds: 2),
+      SnackBar(
+        backgroundColor: Farben.flaeche2,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(KitRadien.chip),
+          side: const BorderSide(color: Farben.rahmenHoch),
+        ),
+        content: const Text(
+          'Einstellungen gespeichert',
+          style: TextStyle(color: Farben.textPrimaer, fontSize: typoTextKlein),
+        ),
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -453,185 +462,300 @@ class _SettingsSkinState extends State<SettingsSkin> {
     lehren: [],
   );
 
+  void _setzePreset(String url, String modell) {
+    setState(() {
+      _urlController.text = url;
+      _modellController.text = modell;
+      _testOk = null;
+      _testMeldung = '';
+    });
+  }
+
+  Widget _presetLeiste() => Wrap(
+        spacing: Abstaende.s,
+        runSpacing: Abstaende.xs,
+        children: [
+          _presetChip(
+            key: const Key('llm-preset-gemini'),
+            label: 'Google Gemini (Flash-Lite)',
+            url: 'https://generativelanguage.googleapis.com/v1beta/openai',
+            modell: 'gemini-flash-lite-latest',
+          ),
+          _presetChip(
+            key: const Key('llm-preset-openai'),
+            label: 'OpenAI (gpt-4o-mini)',
+            url: 'https://api.openai.com/v1',
+            modell: 'gpt-4o-mini',
+          ),
+          _presetChip(
+            key: const Key('llm-preset-ollama'),
+            label: 'Lokal (Ollama)',
+            url: 'http://localhost:11434/v1',
+            modell: 'llama3.2',
+          ),
+        ],
+      );
+
+  Widget _presetChip({
+    required Key key,
+    required String label,
+    required String url,
+    required String modell,
+  }) {
+    final aktiv = _urlController.text.trim() == url &&
+        _modellController.text.trim() == modell;
+    return Semantics(
+      button: true,
+      selected: aktiv,
+      label: 'Vorlage $label',
+      child: InkWell(
+        key: key,
+        borderRadius: BorderRadius.circular(KitRadien.kreis),
+        onTap: () => _setzePreset(url, modell),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Abstaende.m,
+            vertical: Abstaende.xs,
+          ),
+          decoration: BoxDecoration(
+            color:
+                aktiv ? Farben.akzent.withValues(alpha: 0.16) : Farben.flaeche2,
+            borderRadius: BorderRadius.circular(KitRadien.kreis),
+            border: Border.all(
+              color: aktiv ? Farben.akzent : Farben.rahmenKarte,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: aktiv ? Farben.akzentHell : Farben.textSekundaer,
+              fontSize: typoMikro,
+              fontWeight: aktiv ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(Abstaende.l),
-      children: [
-        if (!widget.nurSpielEinstellungen) ...[
-          _titel('Erweitert: Berater (optional)'),
-          _hinweis(
-            'Ohne Token bleibt alles lokal: der Report rechnet und erklärt '
-            'sich selbst. Mit Token formuliert ein Modell die Analyse aus. '
-            'Übertragen werden NUR die Zahlen des Reports.',
-          ),
-          const SizedBox(height: Abstaende.s),
-          _hinweis(
-            'Das Token wird ${widget.speicher.beschreibung} gehalten. Es '
-            'verlässt dieses Gerät nur als Authorization-Header an die '
-            'eingetragene Adresse.',
-            farbe: Farben.akzent,
-          ),
-          const SizedBox(height: Abstaende.l),
-          _feld('Base-URL', _urlController, 'https://api.example.com/v1'),
-          const SizedBox(height: Abstaende.m),
-          _feld('Modell', _modellController, 'z.B. gpt-4o-mini'),
-          const SizedBox(height: Abstaende.m),
-          _tokenFeld(),
-          const SizedBox(height: Abstaende.l),
-          Row(
-            children: [
-              Expanded(
-                child: SpielKnopf.kompakt(
-                  beschriftung: _laeuft ? 'Teste…' : 'Verbindung testen',
-                  rolle: KnopfRolle.sekundaer,
-                  onDruck: _laeuft ? null : _testen,
-                ),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: ListView(
+          padding: const EdgeInsets.all(Abstaende.l),
+          children: [
+            if (!widget.nurSpielEinstellungen) ...[
+              _titel('Erweitert: Berater (optional)'),
+              _hinweis(
+                'Ohne Token bleibt alles lokal: der Report rechnet und erklärt '
+                'sich selbst. Mit Token formuliert ein Modell die Analyse aus. '
+                'Übertragen werden NUR die Zahlen des Reports.',
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: SpielKnopf.kompakt(
-                  beschriftung: 'Speichern',
-                  onDruck: _speichern,
-                ),
+              const SizedBox(height: Abstaende.s),
+              _hinweis(
+                'Das Token wird ${widget.speicher.beschreibung} gehalten. Es '
+                'verlässt dieses Gerät nur als Authorization-Header an die '
+                'eingetragene Adresse.',
+                farbe: Farben.akzent,
               ),
+              const SizedBox(height: Abstaende.m),
+              _presetLeiste(),
+              const SizedBox(height: Abstaende.m),
+              _feld('Base-URL', _urlController,
+                  'https://generativelanguage.googleapis.com/v1beta/openai'),
+              const SizedBox(height: Abstaende.m),
+              _feld(
+                  'Modell', _modellController, 'z.B. gemini-flash-lite-latest'),
+              const SizedBox(height: Abstaende.m),
+              _tokenFeld(),
+              const SizedBox(height: Abstaende.l),
+              Row(
+                children: [
+                  Expanded(
+                    child: SpielKnopf.kompakt(
+                      key: const Key('llm-verbindung-testen'),
+                      beschriftung: _laeuft ? 'Teste…' : 'Verbindung testen',
+                      rolle: KnopfRolle.sekundaer,
+                      onDruck: _laeuft ? null : _testen,
+                    ),
+                  ),
+                  const SizedBox(width: Abstaende.s),
+                  Expanded(
+                    child: SpielKnopf.kompakt(
+                      key: const Key('einstellungen-speichern'),
+                      beschriftung: 'Speichern',
+                      onDruck: _speichern,
+                    ),
+                  ),
+                ],
+              ),
+              if (_testOk != null) ...[
+                const SizedBox(height: Abstaende.m),
+                _rueckmeldung(),
+              ],
+              const SizedBox(height: Abstaende.xl),
             ],
-          ),
-          if (_testOk != null) ...[
-            const SizedBox(height: Abstaende.m),
-            _rueckmeldung(),
-          ],
-          const SizedBox(height: Abstaende.xl),
-        ],
-        // UI-02: Animationen (Geld-Bewegung, Szene-Leerlauf) an/aus.
-        // Default AN; wer keine Bewegung moechte, schaltet hier ab.
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Animationen an',
-                style: TextStyle(color: Colors.white, fontSize: typoLabel),
-              ),
+            // UI-02: Animationen (Geld-Bewegung, Szene-Leerlauf) an/aus.
+            // Default AN; wer keine Bewegung moechte, schaltet hier ab.
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Animationen an',
+                    style: TextStyle(
+                        color: Farben.textPrimaer, fontSize: typoLabel),
+                  ),
+                ),
+                Semantics(
+                  label: 'Animationen an',
+                  child: Switch(
+                    key: const Key('animationenSchalter'),
+                    value: _animationen,
+                    activeThumbColor: Farben.akzent,
+                    onChanged: (v) {
+                      setState(() => _animationen = v);
+                      // ignore: discarded_futures
+                      _einst.schreibAnimationen(v);
+                    },
+                  ),
+                ),
+              ],
             ),
-            Semantics(
-              label: 'Animationen an',
-              child: Switch(
-                key: const Key('animationenSchalter'),
-                value: _animationen,
-                activeThumbColor: Colors.amber,
-                onChanged: (v) => setState(() => _animationen = v),
-              ),
+            // UI-09: Ton bei wichtigen Ereignissen (Situation, Insolvenz,
+            // Sterne-Feier, bestaetigte Entscheidung). Default AN.
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Ton an',
+                    style: TextStyle(
+                        color: Farben.textPrimaer, fontSize: typoLabel),
+                  ),
+                ),
+                Semantics(
+                  label: 'Ton an',
+                  child: Switch(
+                    key: const Key('tonSchalter'),
+                    value: _ton,
+                    activeThumbColor: Farben.akzent,
+                    onChanged: (v) {
+                      setState(() => _ton = v);
+                      // ignore: discarded_futures
+                      _einst.schreibTon(v);
+                    },
+                  ),
+                ),
+              ],
             ),
+            // UI-09: Haptik (Vibration) bei wichtigen Ereignissen. Default AN.
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Haptik an',
+                    style: TextStyle(
+                        color: Farben.textPrimaer, fontSize: typoLabel),
+                  ),
+                ),
+                Semantics(
+                  label: 'Haptik an',
+                  child: Switch(
+                    key: const Key('haptikSchalter'),
+                    value: _haptik,
+                    activeThumbColor: Farben.akzent,
+                    onChanged: (v) {
+                      setState(() => _haptik = v);
+                      // ignore: discarded_futures
+                      _einst.schreibHaptik(v);
+                    },
+                  ),
+                ),
+              ],
+            ),
+            // VK-19: Trainermodus nur über die Einstellungen (mit Rückfrage).
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Trainermodus für Schulungen',
+                    style: TextStyle(
+                        color: Farben.textPrimaer, fontSize: typoLabel),
+                  ),
+                ),
+                Semantics(
+                  label: 'Trainermodus für Schulungen',
+                  child: Switch(
+                    key: const Key('einstellungen-trainermodus-schalter'),
+                    value: _trainermodus,
+                    activeThumbColor: Farben.warnung,
+                    onChanged: (_) => _trainermodusUmschalten(),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Abstaende.xs),
+            _hinweis(
+              'Hinweis zu Benachrichtigungen: Lokale Meldungen wirken nur, '
+              'solange die App geöffnet ist oder im Hintergrund läuft.',
+              farbe: Farben.textGedaempft2,
+            ),
+            // GP-PAY-05/10: Zusaetzliche Karten (Gruendungs-Angebot,
+            // Datenschutz-Zusage) liegen IN dieser Liste — kein verschachteltes
+            // Scrollable.
+            if (widget.zusatzKarten.isNotEmpty) ...[
+              const SizedBox(height: Abstaende.xl),
+              for (final k in widget.zusatzKarten) k,
+            ],
           ],
         ),
-        // UI-09: Ton bei wichtigen Ereignissen (Situation, Insolvenz,
-        // Sterne-Feier, bestaetigte Entscheidung). Default AN.
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Ton an',
-                style: TextStyle(color: Colors.white, fontSize: typoLabel),
-              ),
-            ),
-            Semantics(
-              label: 'Ton an',
-              child: Switch(
-                key: const Key('tonSchalter'),
-                value: _ton,
-                activeThumbColor: Colors.amber,
-                onChanged: (v) => setState(() => _ton = v),
-              ),
-            ),
-          ],
-        ),
-        // UI-09: Haptik (Vibration) bei wichtigen Ereignissen. Default AN.
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Haptik an',
-                style: TextStyle(color: Colors.white, fontSize: typoLabel),
-              ),
-            ),
-            Semantics(
-              label: 'Haptik an',
-              child: Switch(
-                key: const Key('haptikSchalter'),
-                value: _haptik,
-                activeThumbColor: Colors.amber,
-                onChanged: (v) => setState(() => _haptik = v),
-              ),
-            ),
-          ],
-        ),
-        // VK-19: Trainermodus nur über die Einstellungen (mit Rückfrage).
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Trainermodus für Schulungen',
-                style: TextStyle(color: Colors.white, fontSize: typoLabel),
-              ),
-            ),
-            Semantics(
-              label: 'Trainermodus für Schulungen',
-              child: Switch(
-                key: const Key('einstellungen-trainermodus-schalter'),
-                value: _trainermodus,
-                activeThumbColor: Colors.amber,
-                onChanged: (_) => _trainermodusUmschalten(),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        _hinweis(
-          'Ehrliche Grenze: Lokale Hinweise wirken nur, solange die App '
-          'läuft oder im Hintergrund ist. Ein Hinweis bei komplett '
-          'geschlossener App bräuchte einen Server (Push/FCM) und ist '
-          'hier bewusst nicht gebaut.',
-          farbe: Farben.textGedaempft2,
-        ),
-        // GP-PAY-05/10: Zusaetzliche Karten (Gruendungs-Angebot,
-        // Datenschutz-Zusage) liegen IN dieser Liste — kein verschachteltes
-        // Scrollable.
-        if (widget.zusatzKarten.isNotEmpty) ...[
-          const SizedBox(height: Abstaende.xl),
-          for (final k in widget.zusatzKarten) k,
-        ],
-      ],
+      ),
     );
   }
 
   Widget _tokenFeld() => TextField(
+        key: const Key('llm-token-feld'),
         controller: _tokenController,
         obscureText: _versteckt,
         autocorrect: false,
         enableSuggestions: false,
-        style: const TextStyle(color: Colors.white, fontSize: typoLabel),
+        style: const TextStyle(color: Farben.textPrimaer, fontSize: typoLabel),
         decoration: InputDecoration(
           labelText: 'Token',
-          labelStyle: const TextStyle(color: Colors.white70),
+          labelStyle: const TextStyle(color: Farben.textSekundaer),
           floatingLabelBehavior: FloatingLabelBehavior.always,
           filled: true,
           fillColor: Marke.kartenFlaeche,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(Radien.klein),
-            borderSide: BorderSide.none,
+            borderSide: const BorderSide(color: Farben.rahmenKarte),
           ),
-          hintText: 'sk-…',
-          hintStyle: const TextStyle(color: Colors.white24),
-          suffixIcon: SpielKnopf.icon(
-            // Welle 9 (AAA-VIS-08): IconButton -> SpielKnopf.icon.
-            // WARUM: Icon-only-Knoepfe brauchten Material, weil [SpielKnopf]
-            // eine Beschriftung verlangt. Die Icon-Form zeigt allein das
-            // Symbol; die Beschriftung lebt als Semantik-Label fuer den
-            // Screenreader weiter (AAA-QA-01). Tippziel 44 dp bleibt.
-            beschriftung: _versteckt ? 'Token anzeigen' : 'Token verbergen',
-            iconData: _versteckt ? Icons.visibility_off : Icons.visibility,
-            rolle: KnopfRolle.sekundaer,
-            onDruck: () => setState(() => _versteckt = !_versteckt),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(Radien.klein),
+            borderSide: const BorderSide(color: Farben.rahmenKarte),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(Radien.klein),
+            borderSide: const BorderSide(color: Farben.akzent),
+          ),
+          hintText: 'API-Schlüssel einfügen',
+          hintStyle: const TextStyle(color: Farben.textGedaempft),
+          suffixIconConstraints:
+              const BoxConstraints(minWidth: 52, minHeight: 44),
+          suffixIcon: Padding(
+            padding: const EdgeInsets.only(right: Abstaende.xs),
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: SpielKnopf.icon(
+                key: const Key('llm-token-sichtbarkeit'),
+                beschriftung: _versteckt ? 'Token anzeigen' : 'Token verbergen',
+                iconData: _versteckt ? Icons.visibility_off : Icons.visibility,
+                rolle: KnopfRolle.sekundaer,
+                onDruck: () => setState(() => _versteckt = !_versteckt),
+              ),
+            ),
           ),
         ),
       );
@@ -639,26 +763,35 @@ class _SettingsSkinState extends State<SettingsSkin> {
   Widget _feld(String label, TextEditingController c, String hinweis) =>
       TextField(
         controller: c,
-        style: const TextStyle(color: Colors.white, fontSize: typoLabel),
+        style: const TextStyle(color: Farben.textPrimaer, fontSize: typoLabel),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: const TextStyle(color: Colors.white70),
+          labelStyle: const TextStyle(color: Farben.textSekundaer),
           floatingLabelBehavior: FloatingLabelBehavior.always,
           filled: true,
           fillColor: Marke.kartenFlaeche,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(Radien.klein),
-            borderSide: BorderSide.none,
+            borderSide: const BorderSide(color: Farben.rahmenKarte),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(Radien.klein),
+            borderSide: const BorderSide(color: Farben.rahmenKarte),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(Radien.klein),
+            borderSide: const BorderSide(color: Farben.akzent),
           ),
           hintText: hinweis,
-          hintStyle: const TextStyle(color: Colors.white24),
+          hintStyle: const TextStyle(color: Farben.textGedaempft),
         ),
       );
 
   Widget _rueckmeldung() {
     final ok = _testOk == true;
-    final farbe = ok ? Farben.erfolgText : const Color(0xFFFF8A65);
+    final farbe = ok ? Farben.erfolgText : Farben.gefahr;
     return Container(
+      key: const Key('llm-test-rueckmeldung'),
       width: double.infinity,
       padding: const EdgeInsets.all(Abstaende.m),
       decoration: BoxDecoration(
@@ -681,7 +814,7 @@ class _SettingsSkinState extends State<SettingsSkin> {
           Text(
             _testMeldung,
             style: const TextStyle(
-                color: Colors.white70, fontSize: typoMetaHalbfein),
+                color: Farben.textSekundaer, fontSize: typoMetaHalbfein),
           ),
         ],
       ),
@@ -689,18 +822,18 @@ class _SettingsSkinState extends State<SettingsSkin> {
   }
 
   Widget _titel(String t) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.only(bottom: Abstaende.xs),
         child: Text(
           t,
           style: const TextStyle(
-            color: Colors.white,
-            fontSize: 15,
+            color: Farben.textPrimaer,
+            fontSize: typoText,
             fontWeight: FontWeight.w600,
           ),
         ),
       );
 
-  Widget _hinweis(String t, {Color farbe = Colors.white54}) => Text(
+  Widget _hinweis(String t, {Color farbe = Farben.textSekundaer}) => Text(
         t,
         style:
             TextStyle(color: farbe, fontSize: typoMetaHalbfein, height: 1.35),

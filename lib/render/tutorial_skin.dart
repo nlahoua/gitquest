@@ -39,25 +39,28 @@ class TutorialAnsicht extends StatelessWidget {
         children: [
           _kopf(kapitelListe.length),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(14),
-              children: [
-                _hinweis(),
-                const SizedBox(height: Abstaende.m),
-                for (final k in kapitelListe) ...[
-                  _kapitelKarte(k),
-                  const SizedBox(height: 10),
-                ],
-                const SizedBox(height: 6),
-                // Welle 5 (Kit-Migration, AAA-VIS-08): Abschluss des Tutorials
-                // als [SpielKnopf] (primaer, Vollweite durch die Column).
-                SpielKnopf(
-                  key: const Key('tutorial-fertig'),
-                  beschriftung: 'Verstanden — los spielen',
-                  rolle: KnopfRolle.primaer,
-                  onDruck: onFertig,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: ListView(
+                  padding: const EdgeInsets.all(Abstaende.m),
+                  children: [
+                    _hinweis(),
+                    const SizedBox(height: Abstaende.m),
+                    for (final k in kapitelListe) ...[
+                      _kapitelKarte(k),
+                      const SizedBox(height: Abstaende.s),
+                    ],
+                    const SizedBox(height: Abstaende.xs),
+                    SpielKnopf(
+                      key: const Key('tutorial-fertig'),
+                      beschriftung: 'Verstanden — los spielen',
+                      rolle: KnopfRolle.primaer,
+                      onDruck: onFertig,
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ],
@@ -66,34 +69,59 @@ class TutorialAnsicht extends StatelessWidget {
   }
 
   Widget _kopf(int anzahlKapitel) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: Abstaende.m,
+          vertical: Abstaende.s,
+        ),
         color: Marke.kartenFlaeche,
         child: Row(
           children: [
-            const Icon(Icons.school, color: Colors.amber, size: 18),
+            const Icon(Icons.school, color: Farben.akzent, size: 18),
             const SizedBox(width: Abstaende.s),
             const Text(
               'Tutorial',
               style: TextStyle(
-                color: Colors.white,
-                fontSize: 15,
+                color: Farben.textPrimaer,
+                fontSize: typoTextKlein,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const Spacer(),
-            Text(
-              '$anzahlKapitel Kapitel',
-              style: const TextStyle(
-                  color: Colors.white38, fontSize: typoMetaFein),
+            const SizedBox(width: Abstaende.s),
+            Expanded(
+              child: Text(
+                '$anzahlKapitel Kapitel',
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    color: Farben.textGedaempft, fontSize: typoMetaFein),
+              ),
+            ),
+            const SizedBox(width: Abstaende.xs),
+            TextButton(
+              key: const Key('tutorial-ueberspringen'),
+              onPressed: onFertig,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Abstaende.s,
+                  vertical: Abstaende.xs,
+                ),
+                minimumSize: const Size(0, 36),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text(
+                'Überspringen',
+                style: TextStyle(
+                  color: Farben.akzent,
+                  fontSize: typoMikro,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ],
         ),
       );
 
-  /// Der Hinweis, wo neue Elemente einzutragen sind. Ohne ihn findet der
-  /// naechste Entwickler die zentrale Stelle nicht.
   Widget _hinweis() => Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(Abstaende.s),
         decoration: BoxDecoration(
           color: Farben.akzentHell.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(Radien.klein_),
@@ -101,8 +129,8 @@ class TutorialAnsicht extends StatelessWidget {
               left: BorderSide(color: Farben.akzentHell, width: 3)),
         ),
         child: const Text(
-          'Das Tutorial wächst mit: Neue Elemente werden in '
-          'lib/render/tutorial_inhalt.dart ergänzt — an EINER Stelle.',
+          'Kurze Einführung in die wichtigsten Mechaniken. Du kannst das '
+          'Tutorial jederzeit überspringen und sofort losspielen.',
           style: TextStyle(color: Farben.akzent, fontSize: typoMikro),
         ),
       );
@@ -113,7 +141,8 @@ class TutorialAnsicht extends StatelessWidget {
         decoration: BoxDecoration(
           color: Marke.kartenFlaeche,
           borderRadius: BorderRadius.circular(Radien.klein),
-          border: const Border(left: BorderSide(color: Colors.amber, width: 3)),
+          border:
+              const Border(left: BorderSide(color: Farben.akzent, width: 3)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

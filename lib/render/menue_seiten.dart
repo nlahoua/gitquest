@@ -21,6 +21,8 @@ import '../core/berater.dart';
 import '../core/lernziele.dart';
 import '../core/perspektive.dart';
 import '../core/spiel_dynamik.dart';
+import '../spiel/spiel_shell_einstellungen.dart'
+    show BarrierefreiheitKarte, DatenschutzKarte;
 import 'llm_http_transport.dart';
 import 'marke.dart';
 import '../ui/tokens/tokens.dart';
@@ -33,8 +35,13 @@ import 'token_speicher.dart';
 /// wie im Spiel; die Seite reicht nur Speicher/Transport durch.
 class EinstellungenSeite extends StatelessWidget {
   final EinstellungSpeicher? einstellungen;
+  final TokenSpeicher? tokenSpeicher;
 
-  const EinstellungenSeite({super.key, this.einstellungen});
+  const EinstellungenSeite({
+    super.key,
+    this.einstellungen,
+    this.tokenSpeicher,
+  });
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -44,10 +51,14 @@ class EinstellungenSeite extends StatelessWidget {
           title: const Text('Einstellungen'),
         ),
         body: SettingsSkin(
-          speicher: NurImSpeicher(),
+          speicher: tokenSpeicher ?? NurImSpeicher(),
           einstellungen: einstellungen,
           berater: const LokalerBerater(),
           transport: const HttpLlmTransport(),
+          zusatzKarten: const [
+            BarrierefreiheitKarte(),
+            DatenschutzKarte(),
+          ],
         ),
       );
 }
@@ -79,7 +90,7 @@ class LernzieleAnsicht extends StatelessWidget {
         ),
         body: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
+            constraints: const BoxConstraints(maxWidth: 680),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
               children: [
@@ -132,10 +143,12 @@ class LernzieleAnsicht extends StatelessWidget {
                   const SizedBox(width: Abstaende.s),
                   Expanded(
                     child: Text(
-                      z.titel,
+                      z.titel.isEmpty
+                          ? z.titel
+                          : '${z.titel[0].toUpperCase()}${z.titel.substring(1)}',
                       style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
+                        color: Farben.textPrimaer,
+                        fontSize: typoTextKlein,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -172,7 +185,7 @@ class LernzieleAnsicht extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Kennzahl: ${z.kennzahl.name}',
+                'Kennzahl: ${z.kennzahl.bezeichnung}',
                 style: TextStyle(
                   color: Marke.gruen.withValues(alpha: 0.85),
                   fontSize: typoMikro,
@@ -214,7 +227,7 @@ class _FreischaltungenAnsichtState extends State<FreischaltungenAnsicht> {
         ),
         body: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
+            constraints: const BoxConstraints(maxWidth: 680),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
               children: [

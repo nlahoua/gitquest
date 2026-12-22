@@ -110,11 +110,22 @@ extension on _SpielShellState {
     final an = (await _einstellungen.liesAnimationen()) ?? true;
     final ton = (await _einstellungen.liesTon()) ?? true;
     final haptik = (await _einstellungen.liesHaptik()) ?? true;
+    final url = (await _einstellungen.liesBaseUrl()) ?? '';
+    final modell = (await _einstellungen.liesModell()) ?? '';
+    final token = (await _tokenSpeicher.lies()) ?? '';
     if (!mounted) return;
     _neuZeichnen(() {
       _animationenAn = an;
       _tonAn = ton;
       _haptikAn = haptik;
+      if (url.trim().isNotEmpty && token.trim().isNotEmpty) {
+        _berater = LlmBerater(
+          baseUrl: url.trim(),
+          modell: modell.trim(),
+          token: token.trim(),
+          transport: _llmTransport,
+        );
+      }
       _feedbackAktualisieren();
     });
   }

@@ -110,16 +110,88 @@ class _AkademieAnsichtState extends State<AkademieAnsicht> {
     );
   }
 
+  void _zeigeGesperrtDialog(AkademieModul modul) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog(
+        key: const Key('akademie-modul-gesperrt-dialog'),
+        backgroundColor: Farben.transparent,
+        elevation: 0,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Container(
+            padding: const EdgeInsets.all(Abstaende.l),
+            decoration: BoxDecoration(
+              color: Farben.flaeche1,
+              borderRadius: BorderRadius.circular(KitRadien.karte),
+              border: Border.all(color: Farben.rahmenHoch),
+              boxShadow: Tiefe.overlay.schattenListe,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.lock_outline, color: Farben.warnung),
+                    SizedBox(width: Abstaende.s),
+                    Expanded(
+                      child: Text(
+                        'Modul gesperrt',
+                        style: TextStyle(
+                          color: Farben.textPrimaer,
+                          fontSize: typoText,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Abstaende.s),
+                Text(
+                  '„${modul.titel}“ wird freigeschaltet, sobald du Stufe '
+                  '${modul.stufe} im Einstufungstest erreichst oder die '
+                  'vorherigen Module abschließt.',
+                  style: const TextStyle(
+                    color: Farben.textSekundaer,
+                    fontSize: typoTextKlein,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: Abstaende.l),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SpielKnopf.kompakt(
+                        beschriftung: 'Verstanden',
+                        rolle: KnopfRolle.sekundaer,
+                        onDruck: () => Navigator.of(ctx).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: Abstaende.s),
+                    Expanded(
+                      child: SpielKnopf.kompakt(
+                        beschriftung: 'Einstufung starten',
+                        rolle: KnopfRolle.primaer,
+                        onDruck: () {
+                          Navigator.of(ctx).pop();
+                          _starteEinstufung();
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _starteModulUebung(AkademieModul modul) {
     if (!_fortschritt.istModulFreigeschaltet(modul)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Modul gesperrt: Erreiche Stufe ${modul.stufe} im Einstufungstest oder schließe vorherige Module ab.',
-          ),
-          duration: const Duration(seconds: 3),
-        ),
-      );
+      _zeigeGesperrtDialog(modul);
       return;
     }
 
@@ -466,7 +538,7 @@ class _AkademieAnsichtState extends State<AkademieAnsicht> {
         await showModalBottomSheet<void>(
           context: context,
           isScrollControlled: true,
-          backgroundColor: Colors.transparent,
+          backgroundColor: Farben.transparent,
           builder: (ctx) => SafeArea(
             child: Padding(
               padding: EdgeInsets.only(
@@ -514,16 +586,16 @@ class _AkademieAnsichtState extends State<AkademieAnsicht> {
               ),
               actions: [
                 SpielKnopf.kompakt(
-                  key: const Key('einstufung-weiter-knopf'),
-                  rolle: KnopfRolle.sekundaer,
-                  beschriftung: 'Weiter',
-                  onDruck: () => Navigator.of(ctx).pop(false),
-                ),
-                SpielKnopf.kompakt(
                   key: const Key('einstufung-abbrechen-knopf'),
-                  rolle: KnopfRolle.primaer,
+                  rolle: KnopfRolle.sekundaer,
                   beschriftung: 'Abbrechen',
                   onDruck: () => Navigator.of(ctx).pop(true),
+                ),
+                SpielKnopf.kompakt(
+                  key: const Key('einstufung-weiter-knopf'),
+                  rolle: KnopfRolle.primaer,
+                  beschriftung: 'Weiter',
+                  onDruck: () => Navigator.of(ctx).pop(false),
                 ),
               ],
             ),
@@ -695,31 +767,36 @@ class _AkademieAnsichtState extends State<AkademieAnsicht> {
           ],
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Abstaende.m,
-          vertical: Abstaende.s,
-        ),
-        child: Column(
-          children: [
-            if (_fortschritt.trainermodusAktiv) ...[
-              _baueTrainerBanner(),
-              const SizedBox(height: Abstaende.s),
-            ],
-            _baueWiederholungskarte(),
-            const SizedBox(height: Abstaende.s),
-            _baueAufgabeDesTagesKarte(),
-            const SizedBox(height: Abstaende.s),
-            _baueEinstufungskarte(),
-            const SizedBox(height: Abstaende.s),
-            _baueTrainingBanner(),
-            const SizedBox(height: Abstaende.m),
-            _baueUebersichtHeader(),
-            const SizedBox(height: Abstaende.s),
-            _baueModulListe(),
-            const SizedBox(height: Abstaende.l),
-            _baueFortschrittskarte(),
-          ],
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 780),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Abstaende.m,
+              vertical: Abstaende.s,
+            ),
+            child: Column(
+              children: [
+                if (_fortschritt.trainermodusAktiv) ...[
+                  _baueTrainerBanner(),
+                  const SizedBox(height: Abstaende.s),
+                ],
+                _baueWiederholungskarte(),
+                const SizedBox(height: Abstaende.s),
+                _baueAufgabeDesTagesKarte(),
+                const SizedBox(height: Abstaende.s),
+                _baueEinstufungskarte(),
+                const SizedBox(height: Abstaende.s),
+                _baueTrainingBanner(),
+                const SizedBox(height: Abstaende.m),
+                _baueUebersichtHeader(),
+                const SizedBox(height: Abstaende.s),
+                _baueModulListe(),
+                const SizedBox(height: Abstaende.l),
+                _baueFortschrittskarte(),
+              ],
+            ),
+          ),
         ),
       ),
     );

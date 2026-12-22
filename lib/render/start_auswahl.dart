@@ -114,6 +114,14 @@ class _StartAuswahlState extends State<StartAuswahl> {
     }
   }
 
+  void _direktInsHauptmenue() {
+    if (_bedingungenOffen) {
+      setState(() => _bedingungenOffen = false);
+      return;
+    }
+    widget.onHauptmenue?.call();
+  }
+
   void _zurueckInStartAuswahl() {
     if (_bedingungenOffen) {
       setState(() => _bedingungenOffen = false);
@@ -354,443 +362,471 @@ class _StartAuswahlState extends State<StartAuswahl> {
         : Scaffold(
             backgroundColor: Marke.hintergrund,
             body: SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (widget.onHauptmenue != null) ...[
-                      Row(
-                        children: [
-                          SpielKnopf.icon(
-                            key: const Key('startauswahl-zurueck'),
-                            beschriftung: 'Hauptmenü',
-                            iconData: Icons.arrow_back,
-                            rolle: KnopfRolle.sekundaer,
-                            onDruck: _zurueckInStartAuswahl,
-                          ),
-                          const SizedBox(width: Abstaende.s),
-                          const Text(
-                            'Hauptmenü',
-                            style: TextStyle(
-                              color: Farben.textGedaempft,
-                              fontSize: typoMetaFein,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (widget.onHauptmenue != null) ...[
+                          InkWell(
+                            borderRadius: BorderRadius.circular(KitRadien.chip),
+                            onTap: _direktInsHauptmenue,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SpielKnopf.icon(
+                                  key: const Key('startauswahl-zurueck'),
+                                  beschriftung: 'Hauptmenü',
+                                  iconData: Icons.arrow_back,
+                                  rolle: KnopfRolle.sekundaer,
+                                  onDruck: _direktInsHauptmenue,
+                                ),
+                                const SizedBox(width: Abstaende.s),
+                                const Text(
+                                  'Hauptmenü',
+                                  style: TextStyle(
+                                    color: Farben.textSekundaer,
+                                    fontSize: typoMetaFein,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(width: Abstaende.s),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                    ] else
-                      const SizedBox(height: 20),
-                    const Text(
-                      'Commit & Co.',
-                      style: TextStyle(
-                        color: Farben.textPrimaer,
-                        fontSize: typoDisplay,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Euer Repo ist eine Firma.',
-                      style: TextStyle(
-                          color: Farben.textGedaempft, fontSize: typoTextKlein),
-                    ),
-                    const SizedBox(height: 22),
-
-                    // FORTSETZEN: Gibt es eine gespeicherte Partie, steht sie
-                    // GANZ OBEN — der haeufigste Fall beim App-Neustart ist
-                    // "weiterspielen", nicht "neu anfangen".
-                    if (widget.hatSpielstand &&
-                        widget.onFortsetzen != null) ...[
-                      // Welle 5 (Kit-Migration, AAA-VIS-08): Vollbreiter Primaerknopf
-                      // als [SpielKnopf]. Der Key wandert auf den Kit-Knopf, damit
-                      // die bestehenden Widget-Tests ihn weiter finden.
-                      SpielKnopf(
-                        key: const Key('fortsetzen'),
-                        beschriftung: 'Fortsetzen',
-                        rolle: KnopfRolle.primaer,
-                        onDruck: widget.onFortsetzen,
-                      ),
-                      const SizedBox(height: 6),
-                      const Center(
-                        child: Text(
-                          'Setzt die gespeicherte Partie an der letzten Stelle fort.',
+                          const SizedBox(height: 12),
+                        ] else
+                          const SizedBox(height: 20),
+                        const Text(
+                          'Commit & Co.',
+                          style: TextStyle(
+                            color: Farben.textPrimaer,
+                            fontSize: typoDisplay,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Euer Repo ist eine Firma.',
                           style: TextStyle(
                               color: Farben.textGedaempft,
-                              fontSize: typoMetaFein),
+                              fontSize: typoTextKlein),
                         ),
-                      ),
-                      const SizedBox(height: 18),
-                      const Row(
-                        children: [
-                          Expanded(child: Divider(color: Color(0xFF2A2F3A))),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
+                        const SizedBox(height: 22),
+
+                        // FORTSETZEN: Gibt es eine gespeicherte Partie, steht sie
+                        // GANZ OBEN — der haeufigste Fall beim App-Neustart ist
+                        // "weiterspielen", nicht "neu anfangen".
+                        if (widget.hatSpielstand &&
+                            widget.onFortsetzen != null) ...[
+                          // Welle 5 (Kit-Migration, AAA-VIS-08): Vollbreiter Primaerknopf
+                          // als [SpielKnopf]. Der Key wandert auf den Kit-Knopf, damit
+                          // die bestehenden Widget-Tests ihn weiter finden.
+                          SpielKnopf(
+                            key: const Key('fortsetzen'),
+                            beschriftung: 'Fortsetzen',
+                            rolle: KnopfRolle.primaer,
+                            onDruck: widget.onFortsetzen,
+                          ),
+                          const SizedBox(height: 6),
+                          const Center(
                             child: Text(
-                              'oder neu starten',
+                              'Setzt die gespeicherte Partie an der letzten Stelle fort.',
                               style: TextStyle(
                                   color: Farben.textGedaempft,
                                   fontSize: typoMetaFein),
                             ),
                           ),
-                          Expanded(child: Divider(color: Color(0xFF2A2F3A))),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                    ] else ...[
-                      // GP-ONB-01: Auch OHNE gespeicherte Partie ist der Save-Slot
-                      // sichtbar — der Free-Tier hat genau einen Slot. Der Nutzer
-                      // sieht, dass automatisch gesichert wird.
-                      Container(
-                        key: const Key('save-slot-frei'),
-                        padding: const EdgeInsets.all(10),
-                        margin: const EdgeInsets.only(bottom: 18),
-                        decoration: BoxDecoration(
-                          color: Marke.kartenFlaeche,
-                          borderRadius: BorderRadius.circular(Radien.klein),
-                          border: const Border(
-                            left: BorderSide(color: Marke.rahmenHoch, width: 3),
+                          const SizedBox(height: 18),
+                          const Row(
+                            children: [
+                              Expanded(
+                                  child: Divider(color: Color(0xFF2A2F3A))),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 10),
+                                child: Text(
+                                  'oder neu starten',
+                                  style: TextStyle(
+                                      color: Farben.textGedaempft,
+                                      fontSize: typoMetaFein),
+                                ),
+                              ),
+                              Expanded(
+                                  child: Divider(color: Color(0xFF2A2F3A))),
+                            ],
                           ),
-                        ),
-                        child: const Row(
-                          children: [
-                            Icon(Icons.save_outlined,
-                                color: Farben.textGedaempft, size: 16),
-                            SizedBox(width: Abstaende.s),
-                            Expanded(
-                              child: Text(
-                                'Speicherplatz 1 — frei. Die Partie wird automatisch '
-                                'nach jedem Tag und jeder Entscheidung gesichert.',
-                                style: TextStyle(
-                                    color: Farben.textGedaempft,
-                                    fontSize: typoMetaFein),
+                          const SizedBox(height: 18),
+                        ] else ...[
+                          // GP-ONB-01: Auch OHNE gespeicherte Partie ist der Save-Slot
+                          // sichtbar — der Free-Tier hat genau einen Slot. Der Nutzer
+                          // sieht, dass automatisch gesichert wird.
+                          Container(
+                            key: const Key('save-slot-frei'),
+                            padding: const EdgeInsets.all(10),
+                            margin: const EdgeInsets.only(bottom: 18),
+                            decoration: BoxDecoration(
+                              color: Marke.kartenFlaeche,
+                              borderRadius: BorderRadius.circular(Radien.klein),
+                              border: const Border(
+                                left: BorderSide(
+                                    color: Marke.rahmenHoch, width: 3),
                               ),
                             ),
+                            child: const Row(
+                              children: [
+                                Icon(Icons.save_outlined,
+                                    color: Farben.textGedaempft, size: 16),
+                                SizedBox(width: Abstaende.s),
+                                Expanded(
+                                  child: Text(
+                                    'Speicherplatz 1 — frei. Die Partie wird automatisch '
+                                    'nach jedem Tag und jeder Entscheidung gesichert.',
+                                    style: TextStyle(
+                                        color: Farben.textGedaempft,
+                                        fontSize: typoMetaFein),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+
+                        // Projektart: die erste Entscheidung. Sie bestimmt, WAS
+                        // gebaut wird und wer das Fertigsein entscheiden darf.
+                        const Text(
+                          'Was baut ihr?',
+                          style: TextStyle(
+                              color: Farben.textSekundaer, fontSize: typoLabel),
+                        ),
+                        const SizedBox(height: Abstaende.xs),
+                        const Text(
+                          'Aufbau, Aufwand und Abnahme-Macht.',
+                          style: TextStyle(
+                              color: Farben.textGedaempft,
+                              fontSize: typoMetaFein),
+                        ),
+                        const SizedBox(height: Abstaende.s),
+                        _projektartRaster(),
+
+                        // ROL-02: Perspektivwahl beim Start („Aus welcher Rolle spielst du?")
+                        const SizedBox(height: Abstaende.l),
+                        const Text(
+                          'Aus welcher Rolle spielst du?',
+                          style: TextStyle(
+                            color: Farben.textSekundaer,
+                            fontSize: typoLabel,
+                          ),
+                        ),
+                        const SizedBox(height: Abstaende.xs),
+                        Text(
+                          '${PerspektivenKatalog.fuer(_perspektive).name} — '
+                          '„${PerspektivenKatalog.fuer(_perspektive).kernfrage}“ '
+                          '(jederzeit im Spiel wechselbar)',
+                          style: const TextStyle(
+                            color: Farben.textGedaempft,
+                            fontSize: typoMetaFein,
+                          ),
+                        ),
+                        const SizedBox(height: Abstaende.s),
+                        Wrap(
+                          spacing: Abstaende.s,
+                          runSpacing: Abstaende.xs,
+                          children: [
+                            for (final p in PerspektivenKatalog.v1Rollen)
+                              SpielChip.auswahl(
+                                key: Key('rolle-start-${p.rolle.name}'),
+                                beschriftung: p.rolle == SpielerRolle.ceo
+                                    ? '${p.kuerzel} (Empfohlen)'
+                                    : p.kuerzel,
+                                ausgewaehlt: _perspektive == p.rolle,
+                                onTap: () => setState(() {
+                                  _perspektive = p.rolle;
+                                  _unterschrittMerken('perspektive');
+                                }),
+                              ),
                           ],
                         ),
-                      ),
-                    ],
 
-                    // Projektart: die erste Entscheidung. Sie bestimmt, WAS
-                    // gebaut wird und wer das Fertigsein entscheiden darf.
-                    const Text(
-                      'Was baut ihr?',
-                      style: TextStyle(
-                          color: Farben.textSekundaer, fontSize: typoLabel),
-                    ),
-                    const SizedBox(height: Abstaende.xs),
-                    const Text(
-                      'Aufbau, Aufwand und Abnahme-Macht.',
-                      style: TextStyle(
-                          color: Farben.textGedaempft, fontSize: typoMetaFein),
-                    ),
-                    const SizedBox(height: Abstaende.s),
-                    _projektartRaster(),
-
-                    // ROL-02: Perspektivwahl beim Start („Aus welcher Rolle spielst du?")
-                    const SizedBox(height: Abstaende.l),
-                    const Text(
-                      'Aus welcher Rolle spielst du?',
-                      style: TextStyle(
-                        color: Farben.textSekundaer,
-                        fontSize: typoLabel,
-                      ),
-                    ),
-                    const SizedBox(height: Abstaende.xs),
-                    Text(
-                      '${PerspektivenKatalog.fuer(_perspektive).name} — '
-                      '„${PerspektivenKatalog.fuer(_perspektive).kernfrage}“ '
-                      '(jederzeit im Spiel wechselbar)',
-                      style: const TextStyle(
-                        color: Farben.textGedaempft,
-                        fontSize: typoMetaFein,
-                      ),
-                    ),
-                    const SizedBox(height: Abstaende.s),
-                    Wrap(
-                      spacing: Abstaende.s,
-                      runSpacing: Abstaende.xs,
-                      children: [
-                        for (final p in PerspektivenKatalog.v1Rollen)
-                          SpielChip.auswahl(
-                            key: Key('rolle-start-${p.rolle.name}'),
-                            beschriftung: p.rolle == SpielerRolle.ceo
-                                ? '${p.kuerzel} (Empfohlen)'
-                                : p.kuerzel,
-                            ausgewaehlt: _perspektive == p.rolle,
-                            onTap: () => setState(() {
-                              _perspektive = p.rolle;
-                              _unterschrittMerken('perspektive');
-                            }),
-                          ),
-                      ],
-                    ),
-
-                    // GP-RET-06: Die Szenarien — benannte Startkonfigurationen
-                    // aus den echten Katalogen (Kunde/Vertrag/Team).
-                    const SizedBox(height: Abstaende.l),
-                    const Text(
-                      'Szenario',
-                      style: TextStyle(
-                          color: Farben.textSekundaer, fontSize: typoLabel),
-                    ),
-                    const SizedBox(height: Abstaende.xs),
-                    const Text(
-                      'Ein benannter Rahmen: Art, Auftrag und Team.',
-                      style: TextStyle(
-                          color: Farben.textGedaempft, fontSize: typoMetaFein),
-                    ),
-                    const SizedBox(height: Abstaende.s),
-                    _szenarioStreifen(),
-
-                    // SD-07: Die Kampagnen-Karte — der Weg mit den erreichten
-                    // Sternen. Nur sichtbar, wenn die Auswahl Kampagne und Rekorde
-                    // kennt; sonst bleibt alles wie bisher.
-                    if (widget.kampagne != null && widget.rekorde != null) ...[
-                      const SizedBox(height: Abstaende.l),
-                      KampagnenKarte(
-                        kampagne: widget.kampagne!,
-                        rekorde: widget.rekorde!,
-                        // MEC-04: der Weg als Lehrplan — jede Stufe nennt das
-                        // Lernziel, das sie erfahrbar macht.
-                        lehrplan: Lehrplan.standard(),
-                        onWaehlen: (id) {
-                          final s = SzenarioKatalog.nachId(id);
-                          if (s == null) return;
-                          setState(() {
-                            _projektart = s.art;
-                            _tageManuell = false;
-                            _unterschrittMerken('szenario');
-                          });
-                        },
-                      ),
-                    ],
-
-                    const SizedBox(height: 22),
-
-                    // ---- Sprintlaenge: der Takt des Projekts ----
-                    const Text(
-                      'Wie lang ist ein Sprint?',
-                      style: TextStyle(
-                          color: Farben.textSekundaer, fontSize: typoLabel),
-                    ),
-                    const SizedBox(height: Abstaende.xs),
-                    const Text(
-                      'Kurz = häufige Reviews und Refinements, lang = weniger Termine. '
-                      'Die Kapazität wächst mit (3.2 P/Tag).',
-                      style: TextStyle(
-                          color: Farben.textGedaempft, fontSize: typoMetaFein),
-                    ),
-                    const SizedBox(height: Abstaende.s),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final t in SpielKonfiguration.sprintTagePresets)
-                          _chipAuswahl(
-                            key: ValueKey('sprintTage-$t'),
-                            text: '$t Tage',
-                            aktiv: _sprintTage == t,
-                            onTap: () => setState(() {
-                              _sprintTage = t;
-                              _unterschrittMerken('sprintlaenge');
-                            }),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: Abstaende.s),
-                    _grobePlanung(), const SizedBox(height: 22),
-
-                    // ---- Der schnelle Weg (Default) ----
-                    _karte(
-                      titel: 'Sofort spielen',
-                      untertitel:
-                          'Standard-Firma, Standard-Werkzeuge. Kein Setup.',
-                      aktiv: _modus == StartModus.schnell,
-                      onTap: () => setState(() {
-                        _modus = StartModus.schnell;
-                        _unterschrittVerlauf
-                            .removeWhere((s) => s == 'firma_einrichten');
-                      }),
-                    ),
-                    const SizedBox(height: 10),
-
-                    // ---- Der Wahlweg ----
-                    _karte(
-                      titel: 'Firma einrichten',
-                      untertitel:
-                          'Name, Werkzeug-Stil und Prozessphasen wählen.',
-                      aktiv: _modus == StartModus.eigen,
-                      onTap: () => setState(() {
-                        _modus = StartModus.eigen;
-                        _unterschrittMerken('firma_einrichten');
-                      }),
-                    ),
-                    const SizedBox(height: 10),
-
-                    // ---- Das Tutorial: eigene Startoption ----
-                    // Nicht mehr der Sonderfall "Tutorial-Sprint-1" im Normalspiel.
-                    // Das Tutorial zeigt das Vorgehen und erklaert die Elemente.
-                    _karte(
-                      key: const Key('start-tutorial'),
-                      titel: 'Tutorial',
-                      untertitel:
-                          'Zeigt das Vorgehen und erklärt Kalender, Planning, '
-                          'Review, Zeremonien, Entscheidungen und Graphen.',
-                      aktiv: _modus == StartModus.tutorial,
-                      onTap: () => setState(() {
-                        _modus = StartModus.tutorial;
-                        _unterschrittVerlauf
-                            .removeWhere((s) => s == 'firma_einrichten');
-                        _unterschrittMerken('tutorial');
-                      }),
-                    ),
-
-                    if (_modus == StartModus.eigen) ...[
-                      const SizedBox(height: Abstaende.xl),
-                      const Text(
-                        'Projektperiode',
-                        style: TextStyle(
-                            color: Farben.textSekundaer, fontSize: typoLabel),
-                      ),
-                      const SizedBox(height: Abstaende.xs),
-                      const Text(
-                        'Wie lange läuft das Projekt? Vorschlag folgt der Projektart.',
-                        style: TextStyle(
-                            color: Farben.textGedaempft,
-                            fontSize: typoMetaFein),
-                      ),
-                      const SizedBox(height: Abstaende.s),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final t in SpielKonfiguration.periodenPresets)
-                            _chipAuswahl(
-                              key: ValueKey('projektTage-$t'),
-                              text: '$t Tage',
-                              aktiv: (_tageManuell
-                                      ? _projektTage
-                                      : _projektart.empfohleneTage) ==
-                                  t,
-                              onTap: () => setState(() {
-                                _tageManuell = true;
-                                _projektTage = t;
-                                _unterschrittMerken('projektperiode');
-                              }),
-                            ),
-                          _chipAuswahl(
-                            key: const ValueKey('projektTage-auto'),
-                            text: 'Auto (${_projektart.empfohleneTage})',
-                            aktiv: !_tageManuell,
-                            onTap: () => setState(() {
-                              _tageManuell = false;
-                              _unterschrittMerken('projektperiode');
-                            }),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: Abstaende.xl),
-                      const Text(
-                        'Firmenname',
-                        style: TextStyle(
-                            color: Farben.textSekundaer, fontSize: typoLabel),
-                      ),
-                      const SizedBox(height: 6),
-                      TextField(
-                        controller: _nameController,
-                        style: const TextStyle(color: Farben.textPrimaer),
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: Marke.kartenFlaeche,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(Radien.klein),
-                          ),
-                          isDense: true,
+                        // GP-RET-06: Die Szenarien — benannte Startkonfigurationen
+                        // aus den echten Katalogen (Kunde/Vertrag/Team).
+                        const SizedBox(height: Abstaende.l),
+                        const Text(
+                          'Szenario',
+                          style: TextStyle(
+                              color: Farben.textSekundaer, fontSize: typoLabel),
                         ),
-                      ),
-                      const SizedBox(height: Abstaende.xl),
-                      const Text(
-                        'Werkzeug-Stil',
-                        style: TextStyle(
-                            color: Farben.textSekundaer, fontSize: typoLabel),
-                      ),
-                      const SizedBox(height: Abstaende.s),
-                      for (final s in ToolStil.values) ...[
-                        _stilKarte(s),
+                        const SizedBox(height: Abstaende.xs),
+                        const Text(
+                          'Ein benannter Rahmen: Art, Auftrag und Team.',
+                          style: TextStyle(
+                              color: Farben.textGedaempft,
+                              fontSize: typoMetaFein),
+                        ),
                         const SizedBox(height: Abstaende.s),
-                      ],
-                      const SizedBox(height: Abstaende.l),
-                      const Text(
-                        'Prozessphasen',
-                        style: TextStyle(
-                            color: Farben.textSekundaer, fontSize: typoLabel),
-                      ),
-                      const SizedBox(height: Abstaende.xs),
-                      const Text(
-                        'Mindestens eine Phase bleibt aktiv.',
-                        style: TextStyle(
-                            color: Farben.textGedaempft,
-                            fontSize: typoMetaFein),
-                      ),
-                      const SizedBox(height: Abstaende.s),
-                      // #86: Phasen an-/abwaehlbar (Betrieb ist so erreichbar).
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final t in prozessTools)
-                            _phasenChip(t.phase, t.titel),
+                        _szenarioStreifen(),
+
+                        // SD-07: Die Kampagnen-Karte — der Weg mit den erreichten
+                        // Sternen. Nur sichtbar, wenn die Auswahl Kampagne und Rekorde
+                        // kennt; sonst bleibt alles wie bisher.
+                        if (widget.kampagne != null &&
+                            widget.rekorde != null) ...[
+                          const SizedBox(height: Abstaende.l),
+                          KampagnenKarte(
+                            kampagne: widget.kampagne!,
+                            rekorde: widget.rekorde!,
+                            // MEC-04: der Weg als Lehrplan — jede Stufe nennt das
+                            // Lernziel, das sie erfahrbar macht.
+                            lehrplan: Lehrplan.standard(),
+                            onWaehlen: (id) {
+                              final s = SzenarioKatalog.nachId(id);
+                              if (s == null) return;
+                              setState(() {
+                                _projektart = s.art;
+                                _tageManuell = false;
+                                _unterschrittMerken('szenario');
+                              });
+                            },
+                          ),
                         ],
-                      ),
-                    ],
 
-                    // Der Tutorial-Schalter gehoert NICHT hierher: am Start ist
-                    // die Wahl eine Behauptung, bevor man weiss, was das Tutorial
-                    // ist. Er lebt in der Planungsansicht („Tutorial
-                    // ueberspringen") und wirkt dort als Antwort.
-                    // Gemessen: der Block hier kostete 22,22 % Golden-Diff.
+                        const SizedBox(height: 22),
 
-                    const SizedBox(height: Abstaende.xl),
-                    // UI-04 (Review 3): Der Standardweg ist EIN Tipp hier (nach dem
-                    // Menue der zweite). "Los geht's" startet SOFORT mit den
-                    // sinnvollen Vorgaben (Software, Art-Vorschlag, Standard-Team,
-                    // gefuehrter Sprint). Wer anpassen will, oeffnet daneben den
-                    // optionalen Schritt "Anpassen".
-                    // Welle 5 (Kit-Migration, AAA-VIS-08): Vollbreiter
-                    // Haupt-Startknopf als [SpielKnopf] (primaer).
-                    SpielKnopf(
-                      key: const Key('start-los'),
-                      beschriftung: 'Los geht\'s',
-                      rolle: KnopfRolle.primaer,
-                      onDruck: () => _startenMitKette(),
+                        // ---- Sprintlaenge: der Takt des Projekts ----
+                        const Text(
+                          'Wie lang ist ein Sprint?',
+                          style: TextStyle(
+                              color: Farben.textSekundaer, fontSize: typoLabel),
+                        ),
+                        const SizedBox(height: Abstaende.xs),
+                        const Text(
+                          'Kurz = häufige Reviews und Refinements, lang = weniger Termine. '
+                          'Die Kapazität wächst mit (3.2 P/Tag).',
+                          style: TextStyle(
+                              color: Farben.textGedaempft,
+                              fontSize: typoMetaFein),
+                        ),
+                        const SizedBox(height: Abstaende.s),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final t
+                                in SpielKonfiguration.sprintTagePresets)
+                              _chipAuswahl(
+                                key: ValueKey('sprintTage-$t'),
+                                text: '$t Tage',
+                                aktiv: _sprintTage == t,
+                                onTap: () => setState(() {
+                                  _sprintTage = t;
+                                  _unterschrittMerken('sprintlaenge');
+                                }),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: Abstaende.s),
+                        _grobePlanung(), const SizedBox(height: 22),
+
+                        // ---- Der schnelle Weg (Default) ----
+                        _karte(
+                          titel: 'Sofort spielen',
+                          untertitel:
+                              'Standard-Firma, Standard-Werkzeuge. Kein Setup.',
+                          aktiv: _modus == StartModus.schnell,
+                          onTap: () => setState(() {
+                            _modus = StartModus.schnell;
+                            _unterschrittVerlauf
+                                .removeWhere((s) => s == 'firma_einrichten');
+                          }),
+                        ),
+                        const SizedBox(height: 10),
+
+                        // ---- Der Wahlweg ----
+                        _karte(
+                          titel: 'Firma einrichten',
+                          untertitel:
+                              'Name, Werkzeug-Stil und Prozessphasen wählen.',
+                          aktiv: _modus == StartModus.eigen,
+                          onTap: () => setState(() {
+                            _modus = StartModus.eigen;
+                            _unterschrittMerken('firma_einrichten');
+                          }),
+                        ),
+                        const SizedBox(height: 10),
+
+                        // ---- Das Tutorial: eigene Startoption ----
+                        // Nicht mehr der Sonderfall "Tutorial-Sprint-1" im Normalspiel.
+                        // Das Tutorial zeigt das Vorgehen und erklaert die Elemente.
+                        _karte(
+                          key: const Key('start-tutorial'),
+                          titel: 'Tutorial',
+                          untertitel:
+                              'Zeigt das Vorgehen und erklärt Kalender, Planning, '
+                              'Review, Zeremonien, Entscheidungen und Graphen.',
+                          aktiv: _modus == StartModus.tutorial,
+                          onTap: () => setState(() {
+                            _modus = StartModus.tutorial;
+                            _unterschrittVerlauf
+                                .removeWhere((s) => s == 'firma_einrichten');
+                            _unterschrittMerken('tutorial');
+                          }),
+                        ),
+
+                        if (_modus == StartModus.eigen) ...[
+                          const SizedBox(height: Abstaende.xl),
+                          const Text(
+                            'Projektperiode',
+                            style: TextStyle(
+                                color: Farben.textSekundaer,
+                                fontSize: typoLabel),
+                          ),
+                          const SizedBox(height: Abstaende.xs),
+                          const Text(
+                            'Wie lange läuft das Projekt? Vorschlag folgt der Projektart.',
+                            style: TextStyle(
+                                color: Farben.textGedaempft,
+                                fontSize: typoMetaFein),
+                          ),
+                          const SizedBox(height: Abstaende.s),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final t
+                                  in SpielKonfiguration.periodenPresets)
+                                _chipAuswahl(
+                                  key: ValueKey('projektTage-$t'),
+                                  text: '$t Tage',
+                                  aktiv: (_tageManuell
+                                          ? _projektTage
+                                          : _projektart.empfohleneTage) ==
+                                      t,
+                                  onTap: () => setState(() {
+                                    _tageManuell = true;
+                                    _projektTage = t;
+                                    _unterschrittMerken('projektperiode');
+                                  }),
+                                ),
+                              _chipAuswahl(
+                                key: const ValueKey('projektTage-auto'),
+                                text: 'Auto (${_projektart.empfohleneTage})',
+                                aktiv: !_tageManuell,
+                                onTap: () => setState(() {
+                                  _tageManuell = false;
+                                  _unterschrittMerken('projektperiode');
+                                }),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: Abstaende.xl),
+                          const Text(
+                            'Firmenname',
+                            style: TextStyle(
+                                color: Farben.textSekundaer,
+                                fontSize: typoLabel),
+                          ),
+                          const SizedBox(height: 6),
+                          TextField(
+                            controller: _nameController,
+                            style: const TextStyle(color: Farben.textPrimaer),
+                            decoration: InputDecoration(
+                              filled: true,
+                              fillColor: Marke.kartenFlaeche,
+                              border: OutlineInputBorder(
+                                borderRadius:
+                                    BorderRadius.circular(Radien.klein),
+                              ),
+                              isDense: true,
+                            ),
+                          ),
+                          const SizedBox(height: Abstaende.xl),
+                          const Text(
+                            'Werkzeug-Stil',
+                            style: TextStyle(
+                                color: Farben.textSekundaer,
+                                fontSize: typoLabel),
+                          ),
+                          const SizedBox(height: Abstaende.s),
+                          for (final s in ToolStil.values) ...[
+                            _stilKarte(s),
+                            const SizedBox(height: Abstaende.s),
+                          ],
+                          const SizedBox(height: Abstaende.l),
+                          const Text(
+                            'Prozessphasen',
+                            style: TextStyle(
+                                color: Farben.textSekundaer,
+                                fontSize: typoLabel),
+                          ),
+                          const SizedBox(height: Abstaende.xs),
+                          const Text(
+                            'Mindestens eine Phase bleibt aktiv.',
+                            style: TextStyle(
+                                color: Farben.textGedaempft,
+                                fontSize: typoMetaFein),
+                          ),
+                          const SizedBox(height: Abstaende.s),
+                          // #86: Phasen an-/abwaehlbar (Betrieb ist so erreichbar).
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final t in prozessTools)
+                                _phasenChip(t.phase, t.titel),
+                            ],
+                          ),
+                        ],
+
+                        // Der Tutorial-Schalter gehoert NICHT hierher: am Start ist
+                        // die Wahl eine Behauptung, bevor man weiss, was das Tutorial
+                        // ist. Er lebt in der Planungsansicht („Tutorial
+                        // ueberspringen") und wirkt dort als Antwort.
+                        // Gemessen: der Block hier kostete 22,22 % Golden-Diff.
+
+                        const SizedBox(height: Abstaende.xl),
+                        // UI-04 (Review 3): Der Standardweg ist EIN Tipp hier (nach dem
+                        // Menue der zweite). "Los geht's" startet SOFORT mit den
+                        // sinnvollen Vorgaben (Software, Art-Vorschlag, Standard-Team,
+                        // gefuehrter Sprint). Wer anpassen will, oeffnet daneben den
+                        // optionalen Schritt "Anpassen".
+                        // Welle 5 (Kit-Migration, AAA-VIS-08): Vollbreiter
+                        // Haupt-Startknopf als [SpielKnopf] (primaer).
+                        SpielKnopf(
+                          key: const Key('start-los'),
+                          beschriftung: 'Los geht\'s',
+                          rolle: KnopfRolle.primaer,
+                          onDruck: () => _startenMitKette(),
+                        ),
+                        const SizedBox(height: 10),
+                        // UI-04: Der OPTIONALE Schritt. Projektart, Zeit, Team und KI
+                        // sind EIN freiwilliger Klick — kein Pflichtfeld mehr.
+                        SizedBox(
+                          width: double.infinity,
+                          child: SpielKnopf(
+                            key: const Key('start-anpassen'),
+                            rolle: KnopfRolle.sekundaer,
+                            icon: Icons.tune,
+                            beschriftung: 'Anpassen (Projektart, Zeit, Team)',
+                            onDruck: () => _anpassenUndStarten(),
+                          ),
+                        ),
+                        const SizedBox(height: Abstaende.m),
+                        Center(
+                          child: Text(
+                            _modus == StartModus.tutorial
+                                ? 'Los geht\'s öffnet das Tutorial für ${_projektart.bezeichnung} ($_projektTage Tage).'
+                                : 'Los geht\'s startet sofort mit ${_projektart.bezeichnung}, $_projektTage Tagen und dem Standard-Team.',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                color: Farben.textGedaempft,
+                                fontSize: typoMetaFein),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 10),
-                    // UI-04: Der OPTIONALE Schritt. Projektart, Zeit, Team und KI
-                    // sind EIN freiwilliger Klick — kein Pflichtfeld mehr.
-                    SizedBox(
-                      width: double.infinity,
-                      child: SpielKnopf(
-                        key: const Key('start-anpassen'),
-                        rolle: KnopfRolle.sekundaer,
-                        icon: Icons.tune,
-                        beschriftung: 'Anpassen (Projektart, Zeit, Team)',
-                        onDruck: () => _anpassenUndStarten(),
-                      ),
-                    ),
-                    const SizedBox(height: Abstaende.m),
-                    const Center(
-                      child: Text(
-                        'Los geht\'s startet sofort mit Software, 90 Tagen und dem '
-                        'Standard-Team.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            color: Farben.textGedaempft,
-                            fontSize: typoMetaFein),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

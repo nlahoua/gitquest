@@ -163,8 +163,8 @@ class SpielShell extends StatefulWidget {
   /// BUG-02: Rueckkehr ins Hauptmenue unter Erhalt des Spielstands.
   final Future<void> Function()? onHauptmenue;
 
-  /// SPS-04: Persistenz fuer den Meta-Loop (Freischaltungen & Punkte).
   final PersistenzSchnittstelle? metaSpeicher;
+  final TokenSpeicher? tokenSpeicher;
 
   const SpielShell({
     super.key,
@@ -178,6 +178,7 @@ class SpielShell extends StatefulWidget {
     this.initialerAkademieFortschritt,
     this.onAkademieFortschrittGeaendert,
     this.metaSpeicher,
+    this.tokenSpeicher,
   });
   @override
   State<SpielShell> createState() => _SpielShellState();
@@ -255,8 +256,8 @@ class _SpielShellState extends State<SpielShell> with WidgetsBindingObserver {
   late final EinstellungSpeicher _einstellungen =
       widget.einstellungen ?? EinstellungImSpeicher();
 
-  /// #114: Wo das Token liegt. Standard ist der Speicher (nur zur Laufzeit).
-  final TokenSpeicher _tokenSpeicher = NurImSpeicher();
+  late final TokenSpeicher _tokenSpeicher =
+      widget.tokenSpeicher ?? NurImSpeicher();
 
   /// FIX-08 / UX-02: Warteschlange für Toasts.
   final List<({String text, Meldestufe stufe, Duration dauer, Widget? grafik})>
