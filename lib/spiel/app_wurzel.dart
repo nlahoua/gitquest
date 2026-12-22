@@ -352,6 +352,10 @@ class _CommitCoAppState extends State<CommitCoApp> {
                 child: BeendetAnsicht(
                   report: _abschlussFuerStand(_beendeterStand!),
                   onNeuesProjekt: _neuesSpielAusAbschluss,
+                  onZurueck: () => setState(() {
+                    _abschlussOffen = false;
+                    _imHauptmenue = true;
+                  }),
                   neuerRekord: _letzterRekord,
                 ),
               );

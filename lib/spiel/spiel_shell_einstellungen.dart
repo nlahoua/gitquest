@@ -155,8 +155,8 @@ class BarrierefreiheitKarte extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Kuerzere Animationen — fuer alle, die auf Bewegung empfindlich '
-            'reagieren. Uebergaenge bleiben sichtbar, ziehen aber nicht mehr.',
+            'Kürzere Animationen — für alle, die auf Bewegung empfindlich '
+            'reagieren. Übergänge bleiben sichtbar, ziehen aber nicht mehr.',
             style: TextStyle(color: Colors.white60, fontSize: typoMetaHalbfein),
           ),
           const SizedBox(height: Abstaende.xs),

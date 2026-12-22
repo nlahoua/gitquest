@@ -133,6 +133,13 @@ class CodeBlock extends StatelessWidget {
     }
 
     if (onZeileTipp != null) {
+      content = ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: content,
+        ),
+      );
       content = Material(
         color: Farben.transparent,
         child: InkWell(

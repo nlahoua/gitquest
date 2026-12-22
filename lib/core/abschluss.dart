@@ -958,8 +958,10 @@ class AbschlussReport {
         '${endReputation.toStringAsFixed(0)} Reputation.';
     final bugs = offeneBugs == 0
         ? 'Es blieben keine offenen Bugs.'
-        : 'Es blieben $offeneBugs offene Bugs — bezahlt, aber nicht '
-            'geliefert.';
+        : offeneBugs == 1
+            ? 'Es blieb 1 offener Bug — bezahlt, aber nicht geliefert.'
+            : 'Es blieben $offeneBugs offene Bugs — bezahlt, aber nicht '
+                'geliefert.';
     return '$bilanz $deckungssatz (Umsatz ${_eur0(umsatz)} gegen Aufwand '
         '${_eur0(aufwand)}). $qualitaet $bugs';
   }

@@ -614,9 +614,10 @@ class _SimulationSkinState extends State<SimulationSkin> {
             spacing: 12,
             runSpacing: 4,
             children: [
-              _perzentil('p10', p10, Farben.textGedaempft),
-              _perzentil('p90', p90, Marke.gruen),
-              _perzentil('Bugs', e.bugQuote * 100, Farben.textGedaempft),
+              _perzentil('p10', p10, Farben.textGedaempft, einheit: ' Pkt'),
+              _perzentil('p90', p90, Marke.gruen, einheit: ' Pkt'),
+              _perzentil('Bugs', e.bugQuote * 100, Farben.textGedaempft,
+                  einheit: ' %'),
             ],
           ),
           const SizedBox(height: Abstaende.xs),
@@ -747,13 +748,18 @@ class _SimulationSkinState extends State<SimulationSkin> {
         ],
       );
 
-  Widget _perzentil(String label, double wert, Color farbe) => Row(
+  Widget _perzentil(String label, double wert, Color farbe,
+          {String einheit = '€'}) =>
+      Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('$label ',
               style: const TextStyle(
                   color: Farben.textGedaempft, fontSize: typoMikro)),
-          Text(_eur(wert),
+          Text(
+              einheit == '€'
+                  ? _eur(wert)
+                  : '${wert.toStringAsFixed(0)}$einheit',
               style: TextStyle(
                   color: farbe,
                   fontSize: typoMetaFein,

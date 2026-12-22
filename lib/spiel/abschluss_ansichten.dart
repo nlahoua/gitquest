@@ -36,11 +36,16 @@ class BeendetAnsicht extends StatelessWidget {
   /// traegt die Ansicht die Rekord-Feier (vorhandene Sterne-Feier-Mechanik).
   final bool neuerRekord;
 
-  const BeendetAnsicht(
-      {super.key,
-      required this.report,
-      required this.onNeuesProjekt,
-      this.neuerRekord = false});
+  /// Optionaler Rücksprung ins Hauptmenü (z. B. aus „Abschluss ansehen").
+  final VoidCallback? onZurueck;
+
+  const BeendetAnsicht({
+    super.key,
+    required this.report,
+    required this.onNeuesProjekt,
+    this.onZurueck,
+    this.neuerRekord = false,
+  });
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -50,16 +55,31 @@ class BeendetAnsicht extends StatelessWidget {
             children: [
               Container(
                 width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 color: Marke.kartenFlaeche,
-                child: const Text(
-                  'Projekt abgeschlossen',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: typoTextKlein,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Row(
+                  children: [
+                    if (onZurueck != null) ...[
+                      SpielKnopf.icon(
+                        key: const Key('beendet-zurueck'),
+                        beschriftung: 'Hauptmenü',
+                        iconData: Icons.arrow_back,
+                        rolle: KnopfRolle.sekundaer,
+                        onDruck: onZurueck,
+                      ),
+                      const SizedBox(width: Abstaende.s),
+                    ],
+                    const Expanded(
+                      child: Text(
+                        'Projekt abgeschlossen',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: typoTextKlein,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Expanded(

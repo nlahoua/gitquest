@@ -75,7 +75,7 @@ class LokalerBerater implements Berater {
 
     // 1. Das Ergebnis in einem Satz — das Wichtigste zuerst.
     if (r.imPlus) {
-      teile.add('Das Projekt endete mit ${_eur(r.ergebnis)} Ueberschuss '
+      teile.add('Das Projekt endete mit ${_eur(r.ergebnis)} Überschuss '
           'bei ${r.deckung.toStringAsFixed(0)}% Deckung. Der Auftrag hat '
           'sich getragen.');
     } else {

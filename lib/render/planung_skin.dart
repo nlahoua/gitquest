@@ -195,19 +195,24 @@ class _PlanningAnsichtState extends State<PlanningAnsicht> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Flexible(
-          fit: FlexFit.loose,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _kapazitaetsKopf(),
-                _tabLeiste(),
-              ],
-            ),
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              _kapazitaetsKopf(),
+              _tabLeiste(),
+              Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: _tab == 0
+                      ? _productBacklogKinder()
+                      : _sprintBacklogKinder(),
+                ),
+              ),
+            ],
           ),
         ),
-        Expanded(child: _tab == 0 ? _productBacklog() : _sprintBacklog()),
         if (!w.abgeschlossen) _aktionsLeiste(),
       ],
     );
@@ -273,81 +278,29 @@ class _PlanningAnsichtState extends State<PlanningAnsicht> {
   /// Der PRODUCT Backlog: der Vorrat. Priorisiert, mit Story Points und
   /// Voraussetzungen — hier laeuft das Planning Poker. Neue Anforderungen
   /// entstehen hier.
-  Widget _productBacklog() {
+  List<Widget> _productBacklogKinder() {
     final offen = _offen();
-    return ListView(
-      padding: const EdgeInsets.all(10),
-      children: [
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Was zuerst? Erst die Fundamente, dann die Funktionen.',
-                style:
-                    TextStyle(color: Farben.textGedaempft, fontSize: typoMikro),
-              ),
+    return [
+      Row(
+        children: [
+          const Expanded(
+            child: Text(
+              'Was zuerst? Erst die Fundamente, dann die Funktionen.',
+              style:
+                  TextStyle(color: Farben.textGedaempft, fontSize: typoMikro),
             ),
-            SpielKnopf.kompakt(
-              key: const Key('anforderung-neu'),
-              rolle: KnopfRolle.tertiaer,
-              icon: Icons.add,
-              beschriftung: 'Neue Anforderung',
-              onDruck: w.onNeu,
-            ),
-          ],
-        ),
-        if (!w.abgeschlossen) ...[
-          const SizedBox(height: Abstaende.s),
-          Row(
-            children: [
-              Expanded(
-                child: SpielKnopf.kompakt(
-                  key: const Key('vorschlag-uebernehmen'),
-                  beschriftung: 'Vorschlag übernehmen',
-                  rolle: KnopfRolle.sekundaer,
-                  onDruck: w.onVorschlag,
-                ),
-              ),
-              const SizedBox(width: Abstaende.s),
-              Expanded(
-                child: SpielKnopf.kompakt(
-                  key: const Key('planung-ueberspringen'),
-                  beschriftung: 'Planning überspringen',
-                  rolle: KnopfRolle.sekundaer,
-                  onDruck: w.onUeberspringen,
-                ),
-              ),
-            ],
+          ),
+          SpielKnopf.kompakt(
+            key: const Key('anforderung-neu'),
+            rolle: KnopfRolle.tertiaer,
+            icon: Icons.add,
+            beschriftung: 'Neue Anforderung',
+            onDruck: w.onNeu,
           ),
         ],
-        const SizedBox(height: Abstaende.xs),
-        if (offen.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 20),
-            child: Text(
-              'Der Vorrat ist leer — alles ist im Sprint.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  color: Farben.textGedaempft, fontSize: typoMetaHalbfein),
-            ),
-          )
-        else
-          for (final a in offen) _itemKarte(a, imSprint: false),
-        const SizedBox(height: Abstaende.m),
-        _urteilKasten(),
-      ],
-    );
-  }
-
-  /// Der SPRINT Backlog: der Auftrag des laufenden Sprints. Hier stehen
-  /// Status/Fortschritt, hier wird gepokert, hier wird abgeschlossen.
-  /// Stories lassen sich jederzeit wieder entfernen.
-  Widget _sprintBacklog() {
-    return ListView(
-      padding: const EdgeInsets.all(10),
-      children: [
-        _schaetzKasten(),
-        const SizedBox(height: Abstaende.m),
+      ),
+      if (!w.abgeschlossen) ...[
+        const SizedBox(height: Abstaende.s),
         Row(
           children: [
             Expanded(
@@ -369,37 +322,82 @@ class _PlanningAnsichtState extends State<PlanningAnsicht> {
             ),
           ],
         ),
-        const SizedBox(height: Abstaende.s),
-        PmSprintOptimiererLeiste(
-          plan: plan,
-          pokerPunkte: w.pokerPunkte,
-          abgeschlossen: w.abgeschlossen,
-          onOptimiere: w.abgeschlossen ? null : _wsjfKnapsackUebernehmen,
-        ),
-        const SizedBox(height: Abstaende.m),
-        _abschnitt(
-          'Im Sprint (${plan.gezogen.length})',
-          plan.gezogen.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 14),
-                  child: Text(
-                    'Noch nichts gezogen — tippe ein Item im Product Backlog an.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        color: Farben.textGedaempft,
-                        fontSize: typoMetaHalbfein),
-                  ),
-                )
-              : Column(
-                  children: [
-                    for (final a in plan.gezogen) _itemKarte(a, imSprint: true),
-                  ],
-                ),
-        ),
-        const SizedBox(height: Abstaende.m),
-        _urteilKasten(),
       ],
-    );
+      const SizedBox(height: Abstaende.xs),
+      if (offen.isEmpty)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 20),
+          child: Text(
+            'Der Vorrat ist leer — alles ist im Sprint.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                color: Farben.textGedaempft, fontSize: typoMetaHalbfein),
+          ),
+        )
+      else
+        for (final a in offen) _itemKarte(a, imSprint: false),
+      const SizedBox(height: Abstaende.m),
+      _urteilKasten(),
+    ];
+  }
+
+  /// Der SPRINT Backlog: der Auftrag des laufenden Sprints. Hier stehen
+  /// Status/Fortschritt, hier wird gepokert, hier wird abgeschlossen.
+  /// Stories lassen sich jederzeit wieder entfernen.
+  List<Widget> _sprintBacklogKinder() {
+    return [
+      _schaetzKasten(),
+      const SizedBox(height: Abstaende.m),
+      Row(
+        children: [
+          Expanded(
+            child: SpielKnopf.kompakt(
+              key: const Key('vorschlag-uebernehmen'),
+              beschriftung: 'Vorschlag übernehmen',
+              rolle: KnopfRolle.sekundaer,
+              onDruck: w.onVorschlag,
+            ),
+          ),
+          const SizedBox(width: Abstaende.s),
+          Expanded(
+            child: SpielKnopf.kompakt(
+              key: const Key('planung-ueberspringen'),
+              beschriftung: 'Planning überspringen',
+              rolle: KnopfRolle.sekundaer,
+              onDruck: w.onUeberspringen,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: Abstaende.s),
+      PmSprintOptimiererLeiste(
+        plan: plan,
+        pokerPunkte: w.pokerPunkte,
+        abgeschlossen: w.abgeschlossen,
+        onOptimiere: w.abgeschlossen ? null : _wsjfKnapsackUebernehmen,
+      ),
+      const SizedBox(height: Abstaende.m),
+      _abschnitt(
+        'Im Sprint (${plan.gezogen.length})',
+        plan.gezogen.isEmpty
+            ? const Padding(
+                padding: EdgeInsets.symmetric(vertical: 14),
+                child: Text(
+                  'Noch nichts gezogen — tippe ein Item im Product Backlog an.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      color: Farben.textGedaempft, fontSize: typoMetaHalbfein),
+                ),
+              )
+            : Column(
+                children: [
+                  for (final a in plan.gezogen) _itemKarte(a, imSprint: true),
+                ],
+              ),
+      ),
+      const SizedBox(height: Abstaende.m),
+      _urteilKasten(),
+    ];
   }
 
   /// FIX-05 / UX-04: Nur "Sprint starten" bleibt als feste Aktionsleiste.

@@ -435,7 +435,7 @@ class PmWsjfParetoGraph extends StatelessWidget {
       leerHinweis: top.isEmpty ? 'Keine Backlog-Items bewertet.' : null,
       unterzeile: e == null
           ? null
-          : 'Heuristik-Luecke: ${e.optimalitaetsLueckeProzent.toStringAsFixed(1)} % · '
+          : 'Heuristik-Lücke: ${e.optimalitaetsLueckeProzent.toStringAsFixed(1)} % · '
               'Budget ${e.kapazitaetsBudget} P',
       child: top.isNotEmpty
           ? SizedBox(
@@ -477,12 +477,11 @@ class PmBrooksKingmanGraph extends StatelessWidget {
           ? 'Nullzustand'
           : 'n* = ${b.optimalTeamGroesse} · 98%/85% ${mult.toStringAsFixed(1)}x',
       rechtsFarbe: Farben.warnung,
-      leerHinweis: b == null
-          ? 'Teamgroesse nicht verfuegbar — Nullzustand aktiv.'
-          : null,
+      leerHinweis:
+          b == null ? 'Teamgröße nicht verfügbar — Nullzustand aktiv.' : null,
       unterzeile: b == null
           ? null
-          : 'Kanaele K(${b.teamGroesseJetzt}) = '
+          : 'Kanäle K(${b.teamGroesseJetzt}) = '
               '${TeamFlowDynamik.kommunikationsKanaele(b.teamGroesseJetzt)} · '
               'Auslastung ${(aktuelleAuslastung * 100).round()} %',
       child: b != null
@@ -532,30 +531,26 @@ class _PmKartenRahmen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 2,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(
-                  titel,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Farben.textSekundaer,
-                    fontSize: typoMikro,
-                    fontWeight: FontWeight.w600,
-                  ),
+              Text(
+                titel,
+                style: const TextStyle(
+                  color: Farben.textSekundaer,
+                  fontSize: typoMikro,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  rechts,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: TextStyle(
-                    color: rechtsFarbe,
-                    fontSize: typoMikro,
-                    fontWeight: FontWeight.w700,
-                  ),
+              Text(
+                rechts,
+                style: TextStyle(
+                  color: rechtsFarbe,
+                  fontSize: typoMikro,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

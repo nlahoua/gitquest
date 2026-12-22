@@ -147,14 +147,22 @@ class _GitFlowAnsichtState extends State<GitFlowAnsicht> {
     if (g.commits.isEmpty) return _leer('Noch keine Commits');
     return Container(
       key: const Key('git-flow-graph'),
+      width: double.infinity,
       color: Farben.flaeche2,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        reverse: true, // beim Oeffnen am rechten Ende (neuester Stand)
-        child: CustomPaint(
-          size: Size(_graphBreite(g), 260),
-          painter: _GitFlowPainter(graph: g),
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final zielBreite = _graphBreite(g) < constraints.maxWidth
+              ? constraints.maxWidth
+              : _graphBreite(g);
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            reverse: true, // beim Oeffnen am rechten Ende (neuester Stand)
+            child: CustomPaint(
+              size: Size(zielBreite, 260),
+              painter: _GitFlowPainter(graph: g),
+            ),
+          );
+        },
       ),
     );
   }
@@ -352,7 +360,7 @@ class _GitFlowPainter extends CustomPainter {
     }
   }
 
-  double _bahnY(int bahn) => bahn * _bahnHoehe + 24;
+  double _bahnY(int bahn) => bahn * _bahnHoehe + 34;
 
   void _zeichneSchild(Canvas canvas, Offset o, String text, Color farbe) {
     final tp = TextPainter(
@@ -363,12 +371,21 @@ class _GitFlowPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
+    // Knoten auf der Bahn zeichnen und Tag-Schild darüber absetzen (kein Überlappen).
+    canvas.drawCircle(o, 4.5, Paint()..color = farbe);
+    canvas.drawLine(
+      Offset(o.dx, o.dy - 4.5),
+      Offset(o.dx, o.dy - 10),
+      Paint()
+        ..color = farbe.withValues(alpha: 0.7)
+        ..strokeWidth = 1.2,
+    );
     final rect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(o.dx - 2, o.dy - 8, tp.width + 8, 16),
+      Rect.fromLTWH(o.dx - 2, o.dy - 26, tp.width + 8, 16),
       const Radius.circular(3),
     );
-    canvas.drawRRect(rect, Paint()..color = farbe.withValues(alpha: 0.2));
-    tp.paint(canvas, Offset(o.dx + 2, o.dy - 7));
+    canvas.drawRRect(rect, Paint()..color = farbe.withValues(alpha: 0.22));
+    tp.paint(canvas, Offset(o.dx + 2, o.dy - 25));
   }
 
   ZweigArt _artVonZweig(String name) {

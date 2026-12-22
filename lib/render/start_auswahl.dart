@@ -385,12 +385,19 @@ class _StartAuswahlState extends State<StartAuswahl> {
                                   onDruck: _direktInsHauptmenue,
                                 ),
                                 const SizedBox(width: Abstaende.s),
-                                const Text(
-                                  'Hauptmenü',
-                                  style: TextStyle(
-                                    color: Farben.textSekundaer,
-                                    fontSize: typoMetaFein,
-                                    fontWeight: FontWeight.w600,
+                                GestureDetector(
+                                  onTap: _direktInsHauptmenue,
+                                  behavior: HitTestBehavior.opaque,
+                                  child: const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 8),
+                                    child: Text(
+                                      'Hauptmenü',
+                                      style: TextStyle(
+                                        color: Farben.textSekundaer,
+                                        fontSize: typoMetaFein,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: Abstaende.s),

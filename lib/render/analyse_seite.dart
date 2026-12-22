@@ -94,7 +94,7 @@ class AnalyseSeite extends StatelessWidget {
           id: 'burndown',
           gruppe: 'Arbeit',
           was: 'Was zeigt das? Den Restaufwand im Sprint gegenüber der '
-              'Ideal-Linie (gleichmässiger Abbau bis Sprintende).',
+              'Ideal-Linie (gleichmäßiger Abbau bis Sprintende).',
           graph: BurndownGraph(
             ist: daten.burndownIst,
             ideal: daten.burndownIdeal,

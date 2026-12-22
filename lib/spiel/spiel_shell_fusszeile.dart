@@ -514,7 +514,7 @@ class SpielShellTaktLeiste extends StatelessWidget {
           beschriftung: takt.laeuft ? 'Takt pausieren' : 'Takt starten',
           iconData: takt.laeuft ? Icons.pause : Icons.play_arrow,
           rolle: KnopfRolle.sekundaer,
-          onDruck: takt.tempo.istPause ? null : onUmschalten,
+          onDruck: onUmschalten,
         ),
         const SizedBox(width: 6),
         Expanded(

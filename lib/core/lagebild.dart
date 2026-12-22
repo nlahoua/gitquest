@@ -367,8 +367,10 @@ class LagebildRechner {
       case SpielerRolle.scrumMaster:
         return 'Keine offenen Blocker, Zeremonien und Regeln greifen.';
       case SpielerRolle.qaLeitung:
-        return '${firma.offeneBugs} offene Bugs '
-            'bei ${firma.qualitaet.round()}/100 Qualität.';
+        final bugWort = firma.offeneBugs == 1
+            ? '1 offener Bug'
+            : '${firma.offeneBugs} offene Bugs';
+        return '$bugWort bei ${firma.qualitaet.round()}/100 Qualität.';
       case SpielerRolle.devopsLead:
         return 'CI-Pipeline grün und Auslieferung ohne offene Reverts.';
       case SpielerRolle.architekt:

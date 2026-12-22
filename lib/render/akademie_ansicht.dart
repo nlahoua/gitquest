@@ -159,25 +159,22 @@ class _AkademieAnsichtState extends State<AkademieAnsicht> {
                   ),
                 ),
                 const SizedBox(height: Abstaende.l),
-                Row(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: SpielKnopf.kompakt(
-                        beschriftung: 'Verstanden',
-                        rolle: KnopfRolle.sekundaer,
-                        onDruck: () => Navigator.of(ctx).pop(),
-                      ),
+                    SpielKnopf.kompakt(
+                      beschriftung: 'Einstufung starten',
+                      rolle: KnopfRolle.primaer,
+                      onDruck: () {
+                        Navigator.of(ctx).pop();
+                        _starteEinstufung();
+                      },
                     ),
-                    const SizedBox(width: Abstaende.s),
-                    Expanded(
-                      child: SpielKnopf.kompakt(
-                        beschriftung: 'Einstufung starten',
-                        rolle: KnopfRolle.primaer,
-                        onDruck: () {
-                          Navigator.of(ctx).pop();
-                          _starteEinstufung();
-                        },
-                      ),
+                    const SizedBox(height: Abstaende.s),
+                    SpielKnopf.kompakt(
+                      beschriftung: 'Verstanden',
+                      rolle: KnopfRolle.sekundaer,
+                      onDruck: () => Navigator.of(ctx).pop(),
                     ),
                   ],
                 ),
