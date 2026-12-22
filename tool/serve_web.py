@@ -27,6 +27,7 @@ MIME_OVERRIDES: dict[str, str] = {
     ".html": "text/html; charset=utf-8",
     ".svg": "image/svg+xml",
     ".png": "image/png",
+    ".webp": "image/webp",
     ".ttf": "font/ttf",
     ".woff2": "font/woff2",
 }

@@ -62,3 +62,6 @@ test/golden/failures/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Raw high-res concept renders (optimized Alpha-WebPs live under assets/campus/)
+/docs/assets/concepts/

@@ -12,8 +12,11 @@
 
 import 'package:flutter/material.dart';
 
+import '../core/campus_katalog.dart';
+import '../core/campus_lagebild.dart';
 import '../core/firma.dart';
 import '../core/heute.dart';
+import '../core/investitionen.dart';
 import '../core/lagebild.dart';
 import '../core/perspektive.dart';
 import '../core/spiel_spass.dart';
@@ -23,8 +26,12 @@ import '../ui/tokens/tokens.dart';
 import 'buero_ansicht.dart';
 import 'buero_szene.dart';
 import 'buero_szene_iso.dart';
+import 'campus_3d_ansicht.dart';
 import 'kennzahl_info.dart';
 import 'spiel_spass_widgets.dart';
+
+export '../core/campus_katalog.dart';
+export '../core/campus_lagebild.dart';
 
 /// Das rollenspezifische Haupt-Dashboard im Bereich „Büro" (DSH-02).
 class RollenDashboardAnsicht extends StatelessWidget {
@@ -34,6 +41,10 @@ class RollenDashboardAnsicht extends StatelessWidget {
   final RollenAufgabenAuswahl aufgaben;
   final double kasseDelta;
   final List<String> tagesMeldungen;
+  final CampusSnapshot? campusSnapshot;
+  final CampusSnapshot Function()? campusAktualisieren;
+  final ValueChanged<CampusZielArt>? onCampusZiel;
+  final ValueChanged<Investition>? onCampusInvestieren;
   final ValueChanged<SpielerRolle> onRolleWechseln;
   final ValueChanged<OffeneSache?> onAufgabeTippen;
   final ValueChanged<KennzahlSnapshot> onKennzahlTippen;
@@ -46,10 +57,32 @@ class RollenDashboardAnsicht extends StatelessWidget {
     required this.aufgaben,
     required this.kasseDelta,
     this.tagesMeldungen = const [],
+    this.campusSnapshot,
+    this.campusAktualisieren,
+    this.onCampusZiel,
+    this.onCampusInvestieren,
     required this.onRolleWechseln,
     required this.onAufgabeTippen,
     required this.onKennzahlTippen,
   });
+
+  CampusSnapshot _effektiverCampus() =>
+      campusSnapshot ?? CampusLagebildRechner.berechne(firma: firma, tag: tag);
+
+  Future<void> _oeffneCampusSheet(
+    BuildContext context, {
+    bool starteImTeamRaum = false,
+  }) =>
+      zeigeBueroDetails(
+        context,
+        firma: firma,
+        tag: tag,
+        campusSnapshot: _effektiverCampus(),
+        campusAktualisieren: campusAktualisieren,
+        onCampusZiel: onCampusZiel,
+        onCampusInvestieren: onCampusInvestieren,
+        starteImTeamRaum: starteImTeamRaum,
+      );
 
   /// ROL-02: Öffnet das Auswahl-Sheet zum Wechsel der Rollen-Perspektive.
   static Future<void> zeigeRollenAuswahl(
@@ -117,12 +150,21 @@ class RollenDashboardAnsicht extends StatelessWidget {
     );
   }
 
-  /// Öffnet die vollständige Büro-Detailansicht (mit Kaffeepause, Pflanze, Rivale).
+  /// Öffnet den 2.5D-Branchen-Campus (Tab 1) und den Team-Raum (Tab 2).
   static Future<void> zeigeBueroDetails(
     BuildContext context, {
     required Firma firma,
     required int tag,
+    CampusSnapshot? campusSnapshot,
+    CampusSnapshot Function()? campusAktualisieren,
+    ValueChanged<CampusZielArt>? onCampusZiel,
+    ValueChanged<Investition>? onCampusInvestieren,
+    bool starteImTeamRaum = false,
   }) {
+    var imTeamRaum = starteImTeamRaum;
+    var aktuellerCampus = campusSnapshot ??
+        CampusLagebildRechner.berechne(firma: firma, tag: tag);
+
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -132,45 +174,151 @@ class RollenDashboardAnsicht extends StatelessWidget {
           top: Radius.circular(KitRadien.sheet),
         ),
       ),
-      builder: (ctx) => FractionallySizedBox(
-        heightFactor: 0.88,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Abstaende.m,
-                vertical: Abstaende.s,
-              ),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Büro & Team-Raum',
-                      style: TextStyle(
-                        color: Farben.textPrimaer,
-                        fontSize: typoText,
-                        fontWeight: FontWeight.w700,
+      builder: (ctx) => StatefulBuilder(
+        builder: (sheetCtx, setSheetState) => FractionallySizedBox(
+          heightFactor: 0.92,
+          child: SafeArea(
+            top: false,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Abstaende.m,
+                    vertical: Abstaende.s,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: Farben.flaeche2,
+                            borderRadius: BorderRadius.circular(KitRadien.chip),
+                            border: Border.all(color: Farben.rahmenKarte),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: InkWell(
+                                  key: const Key('buero-modus-campus'),
+                                  borderRadius:
+                                      BorderRadius.circular(KitRadien.chip),
+                                  onTap: () =>
+                                      setSheetState(() => imTeamRaum = false),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: Abstaende.xs + 2,
+                                      horizontal: Abstaende.s,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: !imTeamRaum
+                                          ? Farben.akzent
+                                              .withValues(alpha: 0.22)
+                                          : Farben.transparent,
+                                      borderRadius:
+                                          BorderRadius.circular(KitRadien.chip),
+                                    ),
+                                    child: Text(
+                                      '3D-Campus',
+                                      textAlign: TextAlign.center,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: !imTeamRaum
+                                            ? Farben.textPrimaer
+                                            : Farben.textSekundaer,
+                                        fontSize: typoMikro,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: InkWell(
+                                  key: const Key('buero-modus-teamraum'),
+                                  borderRadius:
+                                      BorderRadius.circular(KitRadien.chip),
+                                  onTap: () =>
+                                      setSheetState(() => imTeamRaum = true),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: Abstaende.xs + 2,
+                                      horizontal: Abstaende.s,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: imTeamRaum
+                                          ? Farben.akzent
+                                              .withValues(alpha: 0.22)
+                                          : Farben.transparent,
+                                      borderRadius:
+                                          BorderRadius.circular(KitRadien.chip),
+                                    ),
+                                    child: Text(
+                                      'Team-Raum',
+                                      textAlign: TextAlign.center,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: imTeamRaum
+                                            ? Farben.textPrimaer
+                                            : Farben.textSekundaer,
+                                        fontSize: typoMikro,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: Abstaende.xs),
+                      IconButton(
+                        icon: const Icon(
+                          Icons.close,
+                          color: Farben.textSekundaer,
+                        ),
+                        onPressed: () => Navigator.of(sheetCtx).pop(),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.close,
-                      color: Farben.textSekundaer,
-                    ),
-                    onPressed: () => Navigator.of(ctx).pop(),
-                  ),
-                ],
-              ),
+                ),
+                Expanded(
+                  child: imTeamRaum
+                      ? BueroAnsicht(
+                          firma: firma,
+                          animiert: false,
+                          tag: tag,
+                        )
+                      : Campus3dAnsicht(
+                          snapshot: aktuellerCampus,
+                          verfuegbaresKapital: firma.kapital,
+                          onZielGewaehlt: onCampusZiel == null
+                              ? null
+                              : (ziel) {
+                                  Navigator.of(sheetCtx).pop();
+                                  onCampusZiel(ziel);
+                                },
+                          onInvestieren: onCampusInvestieren == null
+                              ? null
+                              : (inv) {
+                                  onCampusInvestieren(inv);
+                                  setSheetState(() {
+                                    aktuellerCampus =
+                                        campusAktualisieren?.call() ??
+                                            CampusLagebildRechner.berechne(
+                                              firma: firma,
+                                              tag: tag,
+                                            );
+                                  });
+                                },
+                        ),
+                ),
+              ],
             ),
-            Expanded(
-              child: BueroAnsicht(
-                firma: firma,
-                animiert: false,
-                tag: tag,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -326,7 +474,7 @@ class RollenDashboardAnsicht extends StatelessWidget {
     final istFuehrungOderLeitung = p.ebene != RollenEbene.umsetzung;
     final statusFarbe = RisikoAmpelBadge.farbeFuer(lagebild.kernfrageAmpel);
     final viewportH = MediaQuery.sizeOf(context).height;
-    final buehnenHoehe = viewportH <= 660 ? 82.0 : 124.0;
+    final buehnenHoehe = viewportH <= 660 ? 92.0 : 168.0;
     return Container(
       margin: const EdgeInsets.fromLTRB(
         Abstaende.m,
@@ -394,81 +542,20 @@ class RollenDashboardAnsicht extends StatelessWidget {
           SizedBox(
             height: buehnenHoehe,
             child: ClipRect(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  BueroSzeneIso(
-                    szene: _kompakteSzene(),
-                    animiert: false,
-                  ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: Abstaende.l,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Farben.flaeche1.withValues(alpha: 0.0),
-                            Farben.flaeche1.withValues(alpha: 0.72),
-                          ],
-                        ),
-                      ),
+              child: Semantics(
+                button: true,
+                label: '3D-Campus öffnen',
+                child: InkWell(
+                  key: const Key('dashboard-campus-oeffnen'),
+                  onTap: () => _oeffneCampusSheet(context),
+                  child: CampusVorschauBanner(
+                    snapshot: _effektiverCampus(),
+                    fallback: BueroSzeneIso(
+                      szene: _kompakteSzene(),
+                      animiert: false,
                     ),
                   ),
-                  Positioned(
-                    right: Abstaende.s,
-                    top: Abstaende.xs,
-                    child: IgnorePointer(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Abstaende.s,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Farben.flaeche0.withValues(alpha: 0.78),
-                          borderRadius: BorderRadius.circular(KitRadien.chip),
-                          border: Border.all(
-                            color: Farben.rahmenKarte.withValues(alpha: 0.9),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              switch (firma.projektart.name) {
-                                'maschine' => Icons.precision_manufacturing,
-                                'anlage' => Icons.factory_outlined,
-                                'medizinprodukt' =>
-                                  Icons.medical_services_outlined,
-                                _ => Icons.code,
-                              },
-                              size: typoMetaFein,
-                              color: Farben.akzentHell,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              switch (firma.projektart.name) {
-                                'maschine' => 'CAD & Prüfstand',
-                                'anlage' => 'Leitstand & Anlage',
-                                'medizinprodukt' => 'Labor & Zulassung',
-                                _ => 'Software-Studio',
-                              },
-                              style: const TextStyle(
-                                color: Farben.textSekundaer,
-                                fontSize: typoMetaFein,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -491,7 +578,7 @@ class RollenDashboardAnsicht extends StatelessWidget {
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                // Tipp 1: Rollen-Perspektive umschalten
+                // Tipp 2: Rollen-Perspektive umschalten (Long-Press: Rollenkarte)
                 Semantics(
                   button: true,
                   label: 'Rolle wechseln, aktuell ${p.name}',
@@ -503,6 +590,8 @@ class RollenDashboardAnsicht extends StatelessWidget {
                       aktiveRolle: lagebild.rolle,
                       onRolleGewaehlt: onRolleWechseln,
                     ),
+                    onLongPress: () =>
+                        zeigeRollenKarte(context, lagebild.rolle),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 290),
                       child: Container(
@@ -553,48 +642,7 @@ class RollenDashboardAnsicht extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Tipp 2: Rollenkarte erklären (ROL-04)
-                    Semantics(
-                      button: true,
-                      label: 'Rollenkarte ${p.kuerzel} anzeigen',
-                      child: InkWell(
-                        key: const Key('dashboard-rollen-info-knopf'),
-                        borderRadius: BorderRadius.circular(KitRadien.chip),
-                        onTap: () => zeigeRollenKarte(context, lagebild.rolle),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Abstaende.s,
-                            vertical: Abstaende.xs + 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Farben.flaeche3,
-                            borderRadius: BorderRadius.circular(KitRadien.chip),
-                            border: Border.all(color: Farben.rahmenKarte),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.help_outline,
-                                size: typoLabel,
-                                color: Farben.textSekundaer,
-                              ),
-                              SizedBox(width: Abstaende.xs),
-                              Text(
-                                'Rolle',
-                                style: TextStyle(
-                                  color: Farben.textSekundaer,
-                                  fontSize: typoMetaFein,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: Abstaende.xs),
-                    // Tipp 3: Für Führung/Leitung „Offen im Team" (AFG-06), sonst „Büro-Raum"
+                    // Tipp 3: Für Führung/Leitung „Offen im Team" (AFG-06), sonst „Campus"
                     if (istFuehrungOderLeitung)
                       Semantics(
                         button: true,
@@ -607,11 +655,7 @@ class RollenDashboardAnsicht extends StatelessWidget {
                             alleAufgaben: aufgaben.alleAufgaben,
                             onRolleGewaehlt: onRolleWechseln,
                           ),
-                          onLongPress: () => zeigeBueroDetails(
-                            context,
-                            firma: firma,
-                            tag: tag,
-                          ),
+                          onLongPress: () => _oeffneCampusSheet(context),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: Abstaende.s,
@@ -648,15 +692,11 @@ class RollenDashboardAnsicht extends StatelessWidget {
                     else
                       Semantics(
                         button: true,
-                        label: 'Büro-Raum und Kaffeepause öffnen',
+                        label: '3D-Campus und Team-Raum öffnen',
                         child: InkWell(
                           key: const Key('dashboard-buero-details-knopf'),
                           borderRadius: BorderRadius.circular(KitRadien.chip),
-                          onTap: () => zeigeBueroDetails(
-                            context,
-                            firma: firma,
-                            tag: tag,
-                          ),
+                          onTap: () => _oeffneCampusSheet(context),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: Abstaende.s,
@@ -672,13 +712,13 @@ class RollenDashboardAnsicht extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  Icons.local_cafe_outlined,
+                                  Icons.apartment_rounded,
                                   size: typoLabel,
                                   color: Farben.textSekundaer,
                                 ),
                                 SizedBox(width: Abstaende.xs),
                                 Text(
-                                  'Büro',
+                                  'Campus',
                                   style: TextStyle(
                                     color: Farben.textSekundaer,
                                     fontSize: typoMetaFein,
@@ -828,13 +868,34 @@ class _RollenAuswahlSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Perspektive wählen',
-              style: TextStyle(
-                color: Farben.textPrimaer,
-                fontSize: typoUeberschrift,
-                fontWeight: FontWeight.w800,
-              ),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Perspektive wählen',
+                    style: TextStyle(
+                      color: Farben.textPrimaer,
+                      fontSize: typoUeberschrift,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const Key('dashboard-rollen-info-knopf'),
+                  tooltip: 'Rollenkarte anzeigen',
+                  icon: const Icon(
+                    Icons.help_outline_rounded,
+                    color: Farben.textSekundaer,
+                  ),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    RollenDashboardAnsicht.zeigeRollenKarte(
+                      context,
+                      aktiveRolle,
+                    );
+                  },
+                ),
+              ],
             ),
             const SizedBox(height: Abstaende.xs),
             const Text(

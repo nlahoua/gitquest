@@ -41,6 +41,7 @@
 
 import 'economy.dart';
 import 'entscheidung.dart';
+import 'projektart.dart';
 
 /// Die Art des Investitions-Hebels. Sie benennt, WAS die Investition bewegt —
 /// nicht ihren Preis. Zwei Investitionen derselben Art wirken gleich.
@@ -56,6 +57,9 @@ enum InvestitionsArt {
 
   /// Markenaufbau: hebt die Reputation (Sichtbarkeit, Auftraege).
   markenaufbau,
+
+  /// Branchenspezifisches ESG- & Kreislauf-Upgrade (Stufe 3 3D-Campus).
+  nachhaltigkeit,
 }
 
 /// Das Ergebnis einer Investition — der MASZBARE Unterschied, den sie im
@@ -124,6 +128,7 @@ class Investition {
         InvestitionsArt.weiterbildung => 'Weiterbildung',
         InvestitionsArt.testinfrastruktur => 'Testinfrastruktur',
         InvestitionsArt.markenaufbau => 'Markenaufbau',
+        InvestitionsArt.nachhaltigkeit => 'Nachhaltigkeit & Kreislauf',
       };
 
   /// Die Wirkung als Satz — die Behauptung, die der Test nachrechnet.
@@ -273,15 +278,81 @@ class InvestitionsKatalog {
         wirkung: const InvestitionsWirkung(reputation: 14),
       );
 
-  /// Alle vier Investitionen fuer einen Tag — die Auswahlliste des Zugs.
-  ///
-  /// Deterministisch: derselbe Tag ergibt immer dieselbe Reihenfolge und
-  /// dieselben Werte (SIM-01).
+  /// Alle vier Basis-Investitionen fuer einen Tag — unveraendert fuer
+  /// bestehende Balancing- und Gate-Tests (SIM-01).
   static List<Investition> fuer(int tag) => [
         werkzeuge(tag),
         weiterbildung(tag),
         testinfrastruktur(tag),
         markenaufbau(tag),
+      ];
+
+  /// Branchenspezifische ESG-/Kreislauf-Investition (Stufe 3 3D-Campus).
+  /// Laeuft ueber denselben Aktivierungs-/Abschreibungspfad wie alle anderen
+  /// Investitionen — kein Parallelsystem, volle Bilanz-/GuV-Konsistenz.
+  static Investition nachhaltigkeitFuer(int tag, Projektart art) =>
+      switch (art) {
+        Projektart.software => Investition(
+            id: 'invest-esg-software-$tag',
+            tag: tag,
+            art: InvestitionsArt.nachhaltigkeit,
+            titel: 'Eigenstrom & Grüne Cloud',
+            handel: 'PV-Carports, Kleinwindrad und energieeffiziente '
+                'Serverlast senken dauerhaft die laufenden Betriebskosten '
+                'und stärken den Ruf.',
+            kosten: 2200,
+            wirkung: const InvestitionsWirkung(
+              fixkostenNachlass: 45,
+              reputation: 5,
+            ),
+          ),
+        Projektart.maschine => Investition(
+            id: 'invest-esg-maschine-$tag',
+            tag: tag,
+            art: InvestitionsArt.nachhaltigkeit,
+            titel: 'Metall-Recycling & Abwärme',
+            handel: 'Geschlossene Späne-Rückführung und Wärmerückgewinnung '
+                'senken die täglichen Werkskosten dauerhaft und heben den Ruf.',
+            kosten: 2800,
+            wirkung: const InvestitionsWirkung(
+              fixkostenNachlass: 65,
+              reputation: 6,
+            ),
+          ),
+        Projektart.anlage => Investition(
+            id: 'invest-esg-anlage-$tag',
+            tag: tag,
+            art: InvestitionsArt.nachhaltigkeit,
+            titel: 'Geschlossener Wasserkreislauf',
+            handel: 'Aufbereitung und Wiederverwendung von Prozesswasser '
+                'senken die Anlagen-Betriebskosten dauerhaft und heben den Ruf.',
+            kosten: 3200,
+            wirkung: const InvestitionsWirkung(
+              fixkostenNachlass: 75,
+              reputation: 6,
+            ),
+          ),
+        Projektart.medizinprodukt => Investition(
+            id: 'invest-esg-medizin-$tag',
+            tag: tag,
+            art: InvestitionsArt.nachhaltigkeit,
+            titel: 'Refurbishment & Steril-Kreislauf',
+            handel: 'Wiederaufbereitung und validierter Steril-Kreislauf '
+                'senken die täglichen Fixkosten, erhöhen die Qualität und '
+                'stärken den Ruf.',
+            kosten: 3600,
+            wirkung: const InvestitionsWirkung(
+              fixkostenNachlass: 85,
+              qualitaet: 4,
+              reputation: 6,
+            ),
+          ),
+      };
+
+  /// Basis-Investitionen plus branchenspezifisches ESG-Gewerk (UI & Campus).
+  static List<Investition> alleFuer(int tag, Projektart art) => [
+        ...fuer(tag),
+        nachhaltigkeitFuer(tag, art),
       ];
 }
 

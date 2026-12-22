@@ -149,3 +149,17 @@ Alle Icons stammen ausschließlich aus der Familie `Icons.*_rounded` und sind ze
   - Volle Farbanpassung dynamisch zur Laufzeit (Theming, Statusfarben).
   - Maximale Testbarkeit via Flutter Widget- und Golden-Tests.
 - **Lizenzierung:** Alle Maler und mathematischen Vektormodelle sind Eigenentwicklungen unter der Projektlizenz (MIT).
+
+### ADR-009a: Hybride 2.5D-Branchen-Campus-Pipeline (Alpha-WebP + Vektor-Diegetik)
+- **Status:** Angenommen (Branch `feat/campus-3d-isometric`).
+- **Kontext:** Die vier branchenspezifischen Unternehmenswelten (`software`, `maschine`, `anlage`, `medizinprodukt`) erfordern eine detailreiche architektonische 2:1-Isometrie, die in reinem `CustomPainter` unverhältnismäßig aufwendig wäre, während eine Echtzeit-3D-Engine oder `flame` unnötige Paketabhängigkeiten und Bundle-Größe mitbringt.
+- **Entscheidung:**
+  - Vorgerenderte, textfreie 2:1-Isometrie-Dioramen als freigestellte **Alpha-WebP** (`1600×900`, `RGBA`, `<= 450 KB` pro Branche) unter `assets/campus/` (`campus_software.webp`, `campus_maschine.webp`, `campus_anlage.webp`, `campus_medizinprodukt.webp`), registriert in `pubspec.yaml` mit **0 neuen Pub-Abhängigkeiten**.
+  - Deterministische Vektor-Diegetik (`CampusDiegetikPainter` in `lib/render/campus_diegetik_painter.dart`) für Baufortschritt, Warnringe/Beacons, Auswahlmarkierungen und animierte Liefer-/Service-Pulse entlang normierter Pfade.
+  - Interaktive `InteractiveViewer`-Bühne (Zoom/Pan) mit **3-Stufen-HUD** (`Campus3dAnsicht` in `lib/render/campus_3d_ansicht.dart`) und Design-Token-KPI-Karten.
+  - Deterministischer `CustomPainter`-Fallback (`CampusFallbackDioramaPainter`) für Headless-Tests oder fehlende Assets.
+- **Vorteile:**
+  - Sofortiger visueller Wiedererkennungswert pro `Projektart` ohne neue Runtime-Pakete.
+  - Scharfe Vektor-KPIs, volle `Semantics`-Unterstützung und Respekt vor `bewegungReduzieren`.
+  - Gesamtbudget der 4 Campus-Assets bleibt unter `1,8 MB`.
+  - Bestehende `BueroSzeneIso`-Vektorszene und alle 14 Golden-Tests bleiben unverändert erhalten.

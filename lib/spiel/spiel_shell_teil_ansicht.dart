@@ -290,11 +290,24 @@ extension on _SpielShellState {
   }
 
   /// DSH-02 / DSH-04 / DSH-05 / DSH-06 / ROL-02 / ROL-04:
-  /// Das Büro als rollenbezogenes Lagebild (Haupt-Dashboard).
+  /// Das Büro als rollenbezogenes Lagebild (Haupt-Dashboard) inkl. 2.5D-Campus.
+  CampusSnapshot _aktuellerCampusSnapshot() {
+    final plan = _sprintPlan;
+    return CampusLagebildRechner.berechne(
+      firma: firma,
+      tag: tag,
+      erledigteStoryIds: _zyklus.erledigt.toSet(),
+      gezogeneStoryIds: plan.gezogen.map((a) => a.id).toSet(),
+      sprintKapazitaet: plan.kapazitaet,
+      sprintGezogenePunkte: plan.gezogenePunkte,
+    );
+  }
+
   Widget _bueroAnsicht() {
     final lagebild = _aktuellesLagebild();
     final aufgaben = _aktuelleRollenAufgaben();
     final delta = firma.kapital - _kapitalVorher;
+    final campus = _aktuellerCampusSnapshot();
     return RollenDashboardAnsicht(
       firma: firma,
       tag: tag,
@@ -305,10 +318,94 @@ extension on _SpielShellState {
         ...firma.reviewHinweiseFuerTag(tag),
         for (final s in aufgaben.sichtbar.skip(1)) s.titel,
       ],
+      campusSnapshot: campus,
+      campusAktualisieren: _aktuellerCampusSnapshot,
+      onCampusZiel: _campusZielOeffnen,
+      onCampusInvestieren: _campusInvestieren,
       onRolleWechseln: _rolleWechseln,
       onAufgabeTippen: _heuteAktion,
       onKennzahlTippen: _kennzahlAktion,
     );
+  }
+
+  void _campusInvestieren(Investition inv) {
+    var gebucht = false;
+    _neuZeichnen(() {
+      gebucht = firma.engine.investiere(inv, investieren: true);
+      if (gebucht) {
+        _nachZugSichern();
+      }
+    });
+    if (gebucht && mounted) {
+      _toastZeigen('ESG-Ausbau aktiviert: ${inv.titel}', Meldestufe.erfolg);
+    }
+  }
+
+  void _campusZielOeffnen(CampusZielArt ziel) {
+    switch (ziel) {
+      case CampusZielArt.planungSprint:
+        _neuZeichnen(
+          () => _zuZiel(
+            Bereich.werkzeuge,
+            werkzeug: ProzessPhase.planung,
+            untertab: 'sprint',
+          ),
+        );
+      case CampusZielArt.entwicklungReview:
+        _neuZeichnen(
+          () => _zuZiel(
+            Bereich.werkzeuge,
+            werkzeug: ProzessPhase.entwicklung,
+            untertab: 'codeReview',
+          ),
+        );
+      case CampusZielArt.integrationVersionen:
+        _neuZeichnen(
+          () => _zuZiel(
+            Bereich.werkzeuge,
+            werkzeug: ProzessPhase.integration,
+            untertab: 'versionsverlauf',
+          ),
+        );
+      case CampusZielArt.teamBesetzung:
+        _neuZeichnen(() => _zuZiel(Bereich.team, untertab: 'besetzung'));
+      case CampusZielArt.teamKalender:
+        _neuZeichnen(() => _zuZiel(Bereich.team, untertab: 'kalender'));
+      case CampusZielArt.akademie:
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => AkademieAnsicht(
+              initialerFortschritt: _akademieFortschritt,
+              onFortschrittGeaendert: (neu) {
+                _neuZeichnen(() {
+                  _aktualisiereAkademieFortschritt(neu);
+                  _nachZugSichern();
+                });
+              },
+            ),
+          ),
+        );
+      case CampusZielArt.finanzInvestitionen:
+        _neuZeichnen(() {
+          final i = aktiveTools.indexWhere(
+            (t) => t.phase == ProzessPhase.finanz,
+          );
+          if (i >= 0) phaseIndex = i;
+          _zuZiel(Bereich.finanzen, untertab: 'investitionen');
+        });
+      case CampusZielArt.finanzGeldfluss:
+        _neuZeichnen(() {
+          final i = aktiveTools.indexWhere(
+            (t) => t.phase == ProzessPhase.finanz,
+          );
+          if (i >= 0) phaseIndex = i;
+          _zuZiel(Bereich.finanzen, untertab: 'geldfluss');
+        });
+      case CampusZielArt.firmaAnalyse:
+        _neuZeichnen(() => _zuZiel(Bereich.firma, untertab: 'analyse'));
+      case CampusZielArt.firmaZiele:
+        _neuZeichnen(() => _zuZiel(Bereich.firma, untertab: 'ziele'));
+    }
   }
 
   /// DSH-02 / DSH-04: Berechnet das Lagebild der aktiven Rolle und hält die

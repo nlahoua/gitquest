@@ -113,6 +113,7 @@ class FinanzSkin extends StatelessWidget {
         ),
       'investitionen' => _FinanzInvestitionenInhalt(
           tag: tag,
+          projektart: firma.projektart,
           fixkostenNachlass: firma.engine.s.fixkostenNachlass,
           beantworteteEntscheidungen: firma.engine.beantworteteEntscheidungen,
           kapital: firma.kapital,
@@ -289,6 +290,7 @@ class FinanzSkin extends StatelessWidget {
 /// nicht brechen.
 class _FinanzInvestitionenInhalt extends StatelessWidget {
   final int tag;
+  final Projektart projektart;
   final double fixkostenNachlass;
   final List<String> beantworteteEntscheidungen;
   final double kapital;
@@ -296,6 +298,7 @@ class _FinanzInvestitionenInhalt extends StatelessWidget {
 
   const _FinanzInvestitionenInhalt({
     required this.tag,
+    required this.projektart,
     required this.fixkostenNachlass,
     required this.beantworteteEntscheidungen,
     required this.kapital,
@@ -320,7 +323,7 @@ class _FinanzInvestitionenInhalt extends StatelessWidget {
           style: const TextStyle(color: Marke.gruen, fontSize: typoMikro),
         ),
         const SizedBox(height: Abstaende.m),
-        for (final inv in InvestitionsKatalog.fuer(tag))
+        for (final inv in InvestitionsKatalog.alleFuer(tag, projektart))
           _FinanzInvestitionsKarte(
             investition: inv,
             schonGewaehlt: _istInvestitionGewaehlt(
