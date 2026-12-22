@@ -84,7 +84,7 @@ extension on _SpielShellState {
   /// das Planning NICHT — der Abschluss ist die letzte Station des Spiels
   /// und darf nicht von einem ueberdeckenden Planning verdeckt werden.
   void _planungWennFaellig() {
-    if (_abschlussOffen) return;
+    if (_abschlussOffen || _beendet) return;
     // REIHENFOLGE (2026-10-03, Fall A): Am Sprint-Starttag hat das Planning
     // VORRANG. Es oeffnet sich, BEVOR Tagesereignisse zum Zug kommen.
     // Solange es offen ist, werden Entscheidungen und Ereignis-Dialoge

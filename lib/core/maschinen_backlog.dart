@@ -225,127 +225,412 @@ class BacklogQuelle {
         Projektart.medizinprodukt => MedizinBacklog.alle,
       };
 
+  static const List<Anforderung> _maschineFolge = [
+    Anforderung(
+      id: 'masch-folge-lastwechsel',
+      titel: 'Lastwechsel-Prüfzyklus',
+      churn: 460,
+      rang: Rang.muss,
+      voraussetzungen: ['chassis'],
+      begruendung: 'Nachweis der Dauerfestigkeit unter Nennlast.',
+    ),
+    Anforderung(
+      id: 'masch-folge-schutzhaube',
+      titel: 'Schutzeinhausung & Verriegelung',
+      churn: 140,
+      rang: Rang.muss,
+      voraussetzungen: ['chassis'],
+      begruendung: 'Maschinensicherheit nach Richtlinie.',
+    ),
+    Anforderung(
+      id: 'masch-folge-kabelbaum',
+      titel: 'Serien-Kabelbaum',
+      churn: 130,
+      rang: Rang.muss,
+      voraussetzungen: ['elektronik'],
+      begruendung: 'Fertigungsgerechte Leitungsführung.',
+    ),
+    Anforderung(
+      id: 'masch-folge-emv-test',
+      titel: 'EMV-Labormessung',
+      churn: 160,
+      rang: Rang.soll,
+      voraussetzungen: ['elektronik'],
+      begruendung: 'Prüfnachweis gegen Störaussendung.',
+    ),
+    Anforderung(
+      id: 'masch-folge-kalibrierung',
+      titel: 'Sensor-Werkskalibrierung',
+      churn: 120,
+      rang: Rang.muss,
+      voraussetzungen: ['aktorik'],
+      begruendung: 'Reproduzierbare Messgenauigkeit ab Werk.',
+    ),
+    Anforderung(
+      id: 'masch-folge-diagnose',
+      titel: 'Fehlerdiagnose-Schnittstelle',
+      churn: 150,
+      rang: Rang.soll,
+      voraussetzungen: ['elektronik'],
+      begruendung: 'Schnelle Ursachenanalyse im Servicefall.',
+    ),
+    Anforderung(
+      id: 'masch-folge-ersatzteile',
+      titel: 'Ersatzteil-Stückliste',
+      churn: 110,
+      rang: Rang.soll,
+      voraussetzungen: ['chassis'],
+      begruendung: 'Verfügbarkeit von Verschleißteilen in Serie.',
+    ),
+    Anforderung(
+      id: 'masch-folge-verpackung',
+      titel: 'Transportsicherung & Gestell',
+      churn: 90,
+      rang: Rang.kann,
+      voraussetzungen: ['chassis'],
+      begruendung: 'Schadenfreier Versand beim Kunden.',
+    ),
+    Anforderung(
+      id: 'masch-folge-montage',
+      titel: 'Montage-Arbeitsanweisung',
+      churn: 140,
+      rang: Rang.soll,
+      voraussetzungen: ['chassis'],
+      begruendung: 'Kurze Durchlaufzeit in der Endmontage.',
+    ),
+    Anforderung(
+      id: 'masch-folge-abnahme',
+      titel: 'Werksabnahmeprotokoll (FAT)',
+      churn: 450,
+      rang: Rang.muss,
+      voraussetzungen: ['chassis'],
+      begruendung: 'Dokumentierte Übergabe an den Kunden.',
+    ),
+  ];
+
+  static const List<Anforderung> _anlageFolge = [
+    Anforderung(
+      id: 'anl-folge-fundament',
+      titel: 'Bodenanker & Aufstellplan',
+      churn: 450,
+      rang: Rang.muss,
+      voraussetzungen: ['chassis-anlage'],
+      begruendung: 'Sichere Verankerung in der Kundenhalle.',
+    ),
+    Anforderung(
+      id: 'anl-folge-schaltschrank',
+      titel: 'Schaltschrank-CE-Prüfung',
+      churn: 150,
+      rang: Rang.muss,
+      voraussetzungen: ['elektronik-anlage'],
+      begruendung: 'Abnahme der elektrischen Schutzorgane.',
+    ),
+    Anforderung(
+      id: 'anl-folge-notaus',
+      titel: 'Not-Aus-Sicherheitskreis',
+      churn: 140,
+      rang: Rang.muss,
+      voraussetzungen: ['elektronik-anlage'],
+      begruendung: 'Zweikanalige Abschaltung bei Störung.',
+    ),
+    Anforderung(
+      id: 'anl-folge-pneumatik',
+      titel: 'Pneumatik & Medienanschluss',
+      churn: 130,
+      rang: Rang.muss,
+      voraussetzungen: ['aktorik-anlage'],
+      begruendung: 'Stabile Versorgung aller Aktoren.',
+    ),
+    Anforderung(
+      id: 'anl-folge-taktlauf',
+      titel: '72h-Dauerlauftest',
+      churn: 480,
+      rang: Rang.muss,
+      voraussetzungen: ['chassis-anlage'],
+      begruendung: 'Nachweis der Anlagenverfügbarkeit.',
+    ),
+    Anforderung(
+      id: 'anl-folge-enersatz',
+      titel: 'Erstausstattung Verschleißteile',
+      churn: 120,
+      rang: Rang.soll,
+      voraussetzungen: ['chassis-anlage'],
+      begruendung: 'Verhindert Stillstand nach Hochlauf.',
+    ),
+    Anforderung(
+      id: 'anl-folge-wartungsplan',
+      titel: 'Präventiver Wartungsplan',
+      churn: 110,
+      rang: Rang.soll,
+      voraussetzungen: ['aktorik-anlage'],
+      begruendung: 'Grundlage für planbaren Service-Umsatz.',
+    ),
+    Anforderung(
+      id: 'anl-folge-schnittstelle',
+      titel: 'MES-/ERP-Anbindung',
+      churn: 160,
+      rang: Rang.soll,
+      voraussetzungen: ['elektronik-anlage'],
+      begruendung: 'Automatische Produktions- und Zählerdaten.',
+    ),
+    Anforderung(
+      id: 'anl-folge-abluft',
+      titel: 'Energie- & Medienmonitoring',
+      churn: 100,
+      rang: Rang.kann,
+      voraussetzungen: ['elektronik-anlage'],
+      begruendung: 'Senkt laufende Betriebskosten beim Kunden.',
+    ),
+    Anforderung(
+      id: 'anl-folge-sat',
+      titel: 'Standort-Abnahme (SAT)',
+      churn: 460,
+      rang: Rang.muss,
+      voraussetzungen: ['chassis-anlage'],
+      begruendung: 'Formale Freigabe für den Produktivbetrieb.',
+    ),
+  ];
+
+  static const List<Anforderung> _medizinFolge = [
+    Anforderung(
+      id: 'med-folge-biokomp',
+      titel: 'Biokompatibilitäts-Nachweis',
+      churn: 470,
+      rang: Rang.muss,
+      voraussetzungen: ['chassis-medizin'],
+      begruendung: 'Prüfung patientenberührender Materialien (ISO 10993).',
+    ),
+    Anforderung(
+      id: 'med-folge-hygiene',
+      titel: 'Reinigungs- & Sterilvalidierung',
+      churn: 450,
+      rang: Rang.muss,
+      voraussetzungen: ['chassis-medizin'],
+      begruendung: 'Nachweis sicherer Aufbereitung im Klinikalltag.',
+    ),
+    Anforderung(
+      id: 'med-folge-iec60601',
+      titel: 'Elektrische Sicherheit (IEC 60601)',
+      churn: 160,
+      rang: Rang.muss,
+      voraussetzungen: ['elektronik-medizin'],
+      begruendung: 'Ableitstrom- und Isolationsprüfungen.',
+    ),
+    Anforderung(
+      id: 'med-folge-risikoakte',
+      titel: 'Risikomanagementakte (ISO 14971)',
+      churn: 480,
+      rang: Rang.muss,
+      voraussetzungen: ['chassis-medizin'],
+      begruendung: 'Lückenlose Bewertung aller Restrisiken.',
+    ),
+    Anforderung(
+      id: 'med-folge-redundanz',
+      titel: 'Sensor-Redundanzkonzept',
+      churn: 150,
+      rang: Rang.muss,
+      voraussetzungen: ['aktorik-medizin'],
+      begruendung: 'Sicherer Zustand bei Einzelfehler.',
+    ),
+    Anforderung(
+      id: 'med-folge-cyber',
+      titel: 'Medizin-Cybersecurity-Akte',
+      churn: 140,
+      rang: Rang.soll,
+      voraussetzungen: ['elektronik-medizin'],
+      begruendung: 'Schutz vor Manipulation und Datenabfluss.',
+    ),
+    Anforderung(
+      id: 'med-folge-lieferant',
+      titel: 'Lieferanten-Qualifizierung',
+      churn: 120,
+      rang: Rang.soll,
+      voraussetzungen: ['chassis-medizin'],
+      begruendung: 'Freigegebene Fertigungspartner nach ISO 13485.',
+    ),
+    Anforderung(
+      id: 'med-folge-ifu',
+      titel: 'Gebrauchsanweisung (IFU)',
+      churn: 130,
+      rang: Rang.soll,
+      voraussetzungen: ['chassis-medizin'],
+      begruendung: 'Prüffähige Anwenderhinweise und Warnlabel.',
+    ),
+    Anforderung(
+      id: 'med-folge-audit',
+      titel: 'Internes QMS-Audit',
+      churn: 140,
+      rang: Rang.soll,
+      voraussetzungen: ['chassis-medizin'],
+      begruendung: 'Vorbereitung auf das Audit der Benannten Stelle.',
+    ),
+    Anforderung(
+      id: 'med-folge-udi',
+      titel: 'UDI-Kennzeichnung & EUDAMED',
+      churn: 110,
+      rang: Rang.kann,
+      voraussetzungen: ['chassis-medizin'],
+      begruendung: 'Eindeutige Geräteidentifikation für den Markt.',
+    ),
+  ];
+
   static List<Anforderung> alle(Projektart art) => switch (art) {
         Projektart.software => Backlog.alle,
-        Projektart.maschine => MaschinenBacklog.alle,
-        Projektart.anlage => AnlagenBacklog.alle,
-        Projektart.medizinprodukt => MedizinBacklog.alle,
+        Projektart.maschine => [...MaschinenBacklog.alle, ..._maschineFolge],
+        Projektart.anlage => [...AnlagenBacklog.alle, ..._anlageFolge],
+        Projektart.medizinprodukt => [...MedizinBacklog.alle, ..._medizinFolge],
       };
 
-  static List<Anforderung> wartungsStories(Projektart art, int sprintNummer) =>
-      switch (art) {
-        Projektart.software => Backlog.wartungsStories(sprintNummer),
-        Projektart.maschine => [
-            Anforderung(
-              id: 'maschine-pruefstand-$sprintNummer',
-              titel: 'Dauerlauf & Prüfstand $sprintNummer',
-              churn: 450,
-              rang: Rang.muss,
-              begruendung: 'Laufender Dauertest von Mechanik und Antrieb.',
-            ),
-            Anforderung(
-              id: 'maschine-toleranz-$sprintNummer',
-              titel: 'Serientoleranzen & Fertigung $sprintNummer',
-              churn: 130,
-              rang: Rang.muss,
-              begruendung:
-                  'Sicherung von Passungen und Maßhaltigkeit in Serie.',
-            ),
-            Anforderung(
-              id: 'maschine-emv-$sprintNummer',
-              titel: 'EMV- & Sicherheitsprüfung $sprintNummer',
-              churn: 120,
-              rang: Rang.soll,
-              begruendung: 'Prüfnachweise für elektrische Sicherheit und EMV.',
-            ),
-            Anforderung(
-              id: 'maschine-firmware-$sprintNummer',
-              titel: 'Regelungs-Feinabstimmung $sprintNummer',
-              churn: 480,
-              rang: Rang.soll,
-              begruendung: 'Optimierung von Regelkreisen und Taktzeiten.',
-            ),
-          ],
-        Projektart.anlage => [
-            Anforderung(
-              id: 'anlage-wartung-$sprintNummer',
-              titel: 'Wartungszyklus & Verschleiß $sprintNummer',
-              churn: 130,
-              rang: Rang.muss,
-              begruendung: 'Planbare Instandhaltung und Verschleißteilstausch.',
-            ),
-            Anforderung(
-              id: 'anlage-logistik-$sprintNummer',
-              titel: 'Verbrauchsmaterial-Logistik $sprintNummer',
-              churn: 450,
-              rang: Rang.muss,
-              begruendung:
-                  'Zuverlässige Nachschubkette für den laufenden Betrieb.',
-            ),
-            Anforderung(
-              id: 'anlage-takt-$sprintNummer',
-              titel: 'SPS-Taktzeitoptimierung $sprintNummer',
-              churn: 480,
-              rang: Rang.soll,
-              begruendung: 'Durchsatzsteigerung und stabiler Anlagenbetrieb.',
-            ),
-            Anforderung(
-              id: 'anlage-audit-$sprintNummer',
-              titel: 'Verfügbarkeits-Audit $sprintNummer',
-              churn: 120,
-              rang: Rang.soll,
-              begruendung: 'Prüfung der SLA-Ziele und Störfallprotokolle.',
-            ),
-          ],
-        Projektart.medizinprodukt => [
-            Anforderung(
-              id: 'med-capa-$sprintNummer',
-              titel: 'CAPA- & Vigilanz-Prüfung $sprintNummer',
-              churn: 130,
-              rang: Rang.muss,
-              begruendung: 'Bearbeitung von Korrektur- und Vorbeugemaßnahmen.',
-            ),
-            Anforderung(
-              id: 'med-charge-$sprintNummer',
-              titel: 'Chargen- & Sterilfreigabe $sprintNummer',
-              churn: 450,
-              rang: Rang.muss,
-              begruendung: 'Freigabeprüfung steriler Verbrauchschargen.',
-            ),
-            Anforderung(
-              id: 'med-pms-$sprintNummer',
-              titel: 'PMS-Felddatenbericht $sprintNummer',
-              churn: 120,
-              rang: Rang.soll,
-              begruendung: 'Auswertung der Post-Market-Surveillance-Daten.',
-            ),
-            Anforderung(
-              id: 'med-revalidierung-$sprintNummer',
-              titel: 'Re-Validierung & Audit-Akte $sprintNummer',
-              churn: 480,
-              rang: Rang.soll,
-              begruendung:
-                  'Aktualisierung der technischen Dokumentation für Audits.',
-            ),
-          ],
-      };
+  static List<Anforderung> wartungsStories(
+    Projektart art,
+    int sprintNummer, {
+    int welle = 1,
+  }) {
+    final idSuffix = welle > 1 ? '-w$welle' : '';
+    final titelSuffix = welle > 1 ? ' ($welle)' : '';
+    return switch (art) {
+      Projektart.software => welle == 1
+          ? Backlog.wartungsStories(sprintNummer)
+          : [
+              for (final a in Backlog.wartungsStories(sprintNummer))
+                Anforderung(
+                  id: '${a.id}$idSuffix',
+                  titel: '${a.titel}$titelSuffix',
+                  churn: a.churn,
+                  rang: a.rang,
+                  begruendung: a.begruendung,
+                ),
+            ],
+      Projektart.maschine => [
+          Anforderung(
+            id: 'maschine-pruefstand-$sprintNummer$idSuffix',
+            titel: 'Dauerlauf & Prüfstand $sprintNummer$titelSuffix',
+            churn: 450,
+            rang: Rang.muss,
+            begruendung: 'Laufender Dauertest von Mechanik und Antrieb.',
+          ),
+          Anforderung(
+            id: 'maschine-toleranz-$sprintNummer$idSuffix',
+            titel: 'Serientoleranzen & Fertigung $sprintNummer$titelSuffix',
+            churn: 130,
+            rang: Rang.muss,
+            begruendung: 'Sicherung von Passungen und Maßhaltigkeit in Serie.',
+          ),
+          Anforderung(
+            id: 'maschine-emv-$sprintNummer$idSuffix',
+            titel: 'EMV- & Sicherheitsprüfung $sprintNummer$titelSuffix',
+            churn: 120,
+            rang: Rang.soll,
+            begruendung: 'Prüfnachweise für elektrische Sicherheit und EMV.',
+          ),
+          Anforderung(
+            id: 'maschine-firmware-$sprintNummer$idSuffix',
+            titel: 'Regelungs-Feinabstimmung $sprintNummer$titelSuffix',
+            churn: 480,
+            rang: Rang.soll,
+            begruendung: 'Optimierung von Regelkreisen und Taktzeiten.',
+          ),
+        ],
+      Projektart.anlage => [
+          Anforderung(
+            id: 'anlage-wartung-$sprintNummer$idSuffix',
+            titel: 'Wartungszyklus & Verschleiß $sprintNummer$titelSuffix',
+            churn: 130,
+            rang: Rang.muss,
+            begruendung: 'Planbare Instandhaltung und Verschleißteilstausch.',
+          ),
+          Anforderung(
+            id: 'anlage-logistik-$sprintNummer$idSuffix',
+            titel: 'Verbrauchsmaterial-Logistik $sprintNummer$titelSuffix',
+            churn: 450,
+            rang: Rang.muss,
+            begruendung:
+                'Zuverlässige Nachschubkette für den laufenden Betrieb.',
+          ),
+          Anforderung(
+            id: 'anlage-takt-$sprintNummer$idSuffix',
+            titel: 'SPS-Taktzeitoptimierung $sprintNummer$titelSuffix',
+            churn: 480,
+            rang: Rang.soll,
+            begruendung: 'Durchsatzsteigerung und stabiler Anlagenbetrieb.',
+          ),
+          Anforderung(
+            id: 'anlage-audit-$sprintNummer$idSuffix',
+            titel: 'Verfügbarkeits-Audit $sprintNummer$titelSuffix',
+            churn: 120,
+            rang: Rang.soll,
+            begruendung: 'Prüfung der SLA-Ziele und Störfallprotokolle.',
+          ),
+        ],
+      Projektart.medizinprodukt => [
+          Anforderung(
+            id: 'med-capa-$sprintNummer$idSuffix',
+            titel: 'CAPA- & Vigilanz-Prüfung $sprintNummer$titelSuffix',
+            churn: 130,
+            rang: Rang.muss,
+            begruendung: 'Bearbeitung von Korrektur- und Vorbeugemaßnahmen.',
+          ),
+          Anforderung(
+            id: 'med-charge-$sprintNummer$idSuffix',
+            titel: 'Chargen- & Sterilfreigabe $sprintNummer$titelSuffix',
+            churn: 450,
+            rang: Rang.muss,
+            begruendung: 'Freigabeprüfung steriler Verbrauchschargen.',
+          ),
+          Anforderung(
+            id: 'med-pms-$sprintNummer$idSuffix',
+            titel: 'PMS-Felddatenbericht $sprintNummer$titelSuffix',
+            churn: 120,
+            rang: Rang.soll,
+            begruendung: 'Auswertung der Post-Market-Surveillance-Daten.',
+          ),
+          Anforderung(
+            id: 'med-revalidierung-$sprintNummer$idSuffix',
+            titel: 'Re-Validierung & Audit-Akte $sprintNummer$titelSuffix',
+            churn: 480,
+            rang: Rang.soll,
+            begruendung:
+                'Aktualisierung der technischen Dokumentation für Audits.',
+          ),
+        ],
+    };
+  }
 
   static Anforderung? finde(Projektart art, String id) {
     final direkt = switch (art) {
       Projektart.software => Backlog.finde(id),
-      Projektart.maschine => MaschinenBacklog.finde(id),
-      Projektart.anlage => AnlagenBacklog.finde(id),
-      Projektart.medizinprodukt => MedizinBacklog.finde(id),
+      Projektart.maschine =>
+        MaschinenBacklog.finde(id) ?? _findeIn(_maschineFolge, id),
+      Projektart.anlage =>
+        AnlagenBacklog.finde(id) ?? _findeIn(_anlageFolge, id),
+      Projektart.medizinprodukt =>
+        MedizinBacklog.finde(id) ?? _findeIn(_medizinFolge, id),
     };
     if (direkt != null) return direkt;
     final teile = id.split('-');
     if (teile.length >= 2) {
-      final nr = int.tryParse(teile.last);
+      var welle = 1;
+      var nrIndex = teile.length - 1;
+      if (teile.last.startsWith('w') && teile.length >= 3) {
+        final w = int.tryParse(teile.last.substring(1));
+        if (w != null && w >= 1) {
+          welle = w;
+          nrIndex = teile.length - 2;
+        }
+      }
+      final nr = int.tryParse(teile[nrIndex]);
       if (nr != null) {
-        for (final a in wartungsStories(art, nr)) {
+        for (final a in wartungsStories(art, nr, welle: welle)) {
           if (a.id == id) return a;
         }
       }
+    }
+    return null;
+  }
+
+  static Anforderung? _findeIn(List<Anforderung> liste, String id) {
+    for (final a in liste) {
+      if (a.id == id) return a;
     }
     return null;
   }

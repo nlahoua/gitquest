@@ -161,3 +161,37 @@ Weiterhin extern/bewusst offen:
 3. **`Lernziele`-Fließtext:** Einzelne Titel nutzen noch ASCII (`Liquiditaet`, `Ueberstunden`), da bestehende Unit-Tests darauf prüfen.
 4. **`Einstellungen → Esc`:** Bricht nicht mehr aufs Board aus (behoben!), schließt `Einstellungen` aber bei `Escape` nicht automatisch — der `←`-Knopf kehrt sauber zu `Projektabschluss` zurück.
 5. **Echte Android-Hardware / Play-Store-Release:** Vor dem Live-Rollout einmalig auf einem physischen Android-Gerät im Internal-Testing-Track gegenprüfen, sobald die **4 persönlichen Verifikationsschritte** im Google-Play-Console-Konto `nlahoua` abgeschlossen sind.
+
+---
+
+## 9. 60-Minuten Multi-Projekt- & Gewinn-Verifikation + Mobile-App-Parität auf `main`
+
+- **Zeitfenster auf `main`:** `2026-12-22 21:42:46+01:00` → `>= 22:46+01:00` (> 60 Minuten, direkt auf `main`, Ziel-Remote `origin/main`).
+- **Browser-Lauf:** `http://localhost:8080/` (4 Wellen W1–W4 mit echten Komplettdurchläufen bis zum **Sieg**, **`0` Console Errors** über alle Wellen).
+- **Wichtigste Ursache aufgedeckt & behoben (Gewinnbarkeit aller 4 Branchen):**
+  - Während Kosten (`fixkostenFaktor`, `huerdenFaktor`, `zeremonienFaktor`, Spezialistengehälter bis `2.856 €/Tag`) in allen Nicht-Software-Branchen nach oben skalierten, zahlte `bucheSprintAbnahme` pauschal `430 €/P` ohne `ertragsFaktor`, buchte keinen `bestandsErtragProMonat`, und Nicht-Software-Backlogs hatten keine `folgeStories`.
+  - **Fix (100 % bit-identisch für `Projektart.software`):**
+    - `lib/core/planung.dart` & `lib/spiel/spiel_shell_teil_planung.dart`: `bucheSprintAbnahme` wendet `ertragsFaktor` an (`Maschinenbau × 1,9`, `Anlagenbau × 0,6` bis `inbetriebnahme` / danach `× 1,0`, `Medizintechnik × 1,4`); neues `bucheBestandsErtrag` bucht wiederkehrenden Bestandsertrag über `LedgerArt.abnahme` erst **nach** `inbetriebnahme` (`Anlagenbau`) bzw. **nach** `zulassung` (`Medizintechnik`; vorher exakt `0 €`).
+    - `lib/core/maschinen_backlog.dart` & `lib/core/planung_zyklus.dart`: fachliche Folge-Stories (`_maschineFolge`, `_anlageFolge`, `_medizinFolge`) in `BacklogQuelle.alle` + wellenfähige `wartungsStories` (`-w2`..`-w4`).
+    - `lib/core/lagebild.dart`: dynamisches `Kasse`-Ziel (`Ziel ≥ 20.000 €` / `35.000 €` / `50.000 €` / `70.000 €`).
+    - `lib/render/start_auswahl.dart`: exklusive Szenario-Hervorhebung (`_gewaehltesSzenarioId` trennt `Erstes Produkt` und `Wachstum`).
+    - `lib/spiel/spiel_shell_teil_rettung.dart`: `_scopeKuerzen` liest den aktiven Sprint-Backlog, streicht bevorzugt Nicht-Fundamente, trägt sie via `_zyklus.setzeErledigt` aus und aktualisiert alle bekannten/geplanten Sprints (inkl. bereits gebuchtem Review).
+    - `lib/spiel/spiel_shell_teil_overlay.dart` & `lib/spiel/spiel_shell_teil_spieltag.dart`: sperren nachlaufende Dialoge/Planung nach `_beendet` bzw. in `Einstellungen`.
+    - `lib/spiel/spiel_shell_overlays.dart`: sauberer `Abstaende.s`-Abstand und `Expanded`+`ellipsis` zwischen `←`-Button und Titel in `UnterKopf`.
+
+### 9.1 Verifizierte Live-Siege im Agentic Browser (`1280×840` Desktop & `360×640` Mobile App)
+
+| Welle | Projektart / Szenario | Endtag (Verzug) | Endkapital | Ergebnis (Deckung) | Sterne | Qualität / Ruf / Bugs | Bilanz (`Aktiva == Passiva`) | Rivalen- & Sonderprüfung |
+| --- | --- | --- | ---: | ---: | --- | --- | --- | --- |
+| **W1** | **Software-Projekt** (90 T, `10.000 €`) | Tag 99 (`+9 T`) | `54.939 €` | `+44.129 €` (`138 %`) | `2 / 3` | Q `78` · Ruf `96` · `2` Bugs | `54.939 € = 54.939 €` | `Erstes Produkt` vs. `Wachstum` exklusiv; `360×640` `0` Overflow |
+| **W2a** | **Maschinenbau** (120 T, `25.000 €`) | Tag 129 (`+9 T`) | `181.774 €` | `+155.154 €` (`190 %`) | `2 / 3` | Q `99` · Ruf `99` · `2` Bugs | `181.774 € = 181.774 €` | `Ziel ≥ 35.000 €`, `MechaTech AG`, Werk-Campus `1,9x`, `360×640` sauber |
+| **W2b** | **Anlagenbau** (150 T, `40.000 €`, `Betrieb`) | Tag 162 (`+12 T`) | `77.077 €` | `+37.077 €` (`119 %`) | `2 / 3` | Q `89` · Ruf `100` · `0` Bugs | `77.077 € = 77.077 €` | `Ziel ≥ 50.000 €`, `InduPlant Systems`, `F5`-Reload bei Tag 41 / `34.167 €` hält `Betrieb`-Tab |
+| **W3** | **Medizintechnik** (180 T, `60.000 €`, 4er-Spezialistenteam) | Tag 190 (`+10 T`) | `289.816 €` | `+229.816 €` (`172 %`) | `2 / 3` | Q `100` · Ruf `100` · `0` Bugs | `289.816 € = 289.816 €` | `Ziel ≥ 70.000 €`, `MedNova Solutions`, Live-Gemini (`AQ.***`, `Status 200`, `437 ms`, `Quelle: KI-Berater`) sauber gerendert |
+
+- **Alle 4 Live-Läufe:** `Siegbedingungen` `4 von 5 erfüllt` (`Geliefert`, `Tragfähig`, `Zahlungsfähig`, `Handwerklich`; `Termingerecht` wegen `+9..+12 T` Hürden-Verzug offen → fair und anspruchsvoll).
+- **Welle W4 (Szenarien & 5-Viewport-Sweep):** `Tutorial`, Sprint-1-Feier, `Akademie` (7 Module), `Team` (`Besetzung`/`Regeln`/`Kalender`), `Firma → Prognose` (Monte-Carlo auf Web ohne Freeze/`ReceivePort`-Crash) sowie `0` Overflow/Clipping auf `360×640`, `375×812`, `768×1024`, `1280×840`, `1600×900`.
+- **Automatisierter 4-Branchen-Beweis (`test/business/all_projects_winnable_test.dart`):** `15/15 PASS` (Schnellstart + Fach-Startteam + `Wachstum` gewinnen; passiv gewinnt in keiner Projektart; tägliche Bilanz `Aktiva == Passiva`; `0 €` Bestandsertrag vor `inbetriebnahme` bzw. `zulassung`).
+- **Offene Beobachtungen für spätere Iterationen (nicht release-blockierend):**
+  - `Kundenlaune` lag am Projektende trotz Sieg bei `33–43/100`, da der Verzug (`+9..+12 T`) stark dämpft.
+  - Im `Anlagenbau`-EVM-Chart extrapolierte `EAC` auf `1.921.293 €` (Kalibrierung der `EV`-Bewertung für bestandsgetragene Langläufer).
+  - Ein physischer Android-Gerätetest im Play-Store Internal-Testing-Track bleibt nach Abschluss der Play-Console-Verifikation sinnvoll (`mobile_diagnose`: `0` verbundene Geräte auf diesem Windows-Host).

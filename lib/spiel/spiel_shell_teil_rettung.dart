@@ -231,14 +231,21 @@ extension on _SpielShellState {
   ///      diesem Umfang haengt). Er wird als echtes Geld im Hauptbuch gebucht.
   _ScopeKuerzung _scopeKuerzen(int tag) {
     final art = widget.konfig.projektart;
+    final quelle = _zyklus.backlogFuer(_werkzeugSprintNummer);
     final offen = <Anforderung>[
-      for (final a in BacklogQuelle.fuer(art))
+      for (final a in quelle)
         if (!_zyklus.erledigt.contains(a.id)) a,
+    ];
+    final nichtFundament = [
+      for (final a in offen)
+        if (!a.istFundament) a,
     ];
 
     // Niedrigste Prioritaet zuerst: Rangstufe absteigend (3 = spaeter zuerst),
-    // bei gleicher Stufe Ballast vor Wert, dann stabil nach id.
-    final sortiert = [...offen]..sort((a, b) {
+    // bei gleicher Stufe Ballast vor Wert, dann stabil nach id. Nur
+    // Nicht-Fundamente streichen, damit keine Abhaengigkeiten blockieren.
+    final sortiert = [...(nichtFundament.isNotEmpty ? nichtFundament : offen)]
+      ..sort((a, b) {
         final rang = b.rang.stufe.compareTo(a.rang.stufe);
         if (rang != 0) return rang;
         if (a.istBallast != b.istBallast) return a.istBallast ? -1 : 1;
@@ -253,6 +260,20 @@ extension on _SpielShellState {
       if (punkte >= _rettungsScopePunkte) break;
       gestrichen.add(a);
       punkte += a.punkte;
+    }
+
+    // Gestrichene Stories im Zyklus austragen und alle bekannten/geplanten
+    // Sprints aktualisieren (auch laufende Sprints mit gebuchtem Review),
+    // damit die Reduktion im Product Backlog sofort sichtbar ist.
+    for (final a in gestrichen) {
+      _zyklus.setzeErledigt(a.id);
+    }
+    final sprintNummern = <int>{
+      ..._zyklus.bekannteSprints,
+      for (final sp in firma.scrum.sprints) sp.nummer,
+    };
+    for (final nr in sprintNummern) {
+      _zyklus.aktualisiereBacklog(nr);
     }
 
     // Verzug sinkt, aber nie unter 0 (Clamp): weniger Umfang, frueher fertig.

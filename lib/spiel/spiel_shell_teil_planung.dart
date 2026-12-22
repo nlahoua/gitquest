@@ -349,7 +349,23 @@ extension on _SpielShellState {
     // Stories ab und zahlt dafuer (Abnahme-Buchung). Vorher buchte das
     // Review nur Strafen; ein planender Spieler war damit schlechter dran
     // als ein passiver. Jetzt zahlt sich Lieferung aus.
-    firma.engine.bucheSprintAbnahme(t, s.nummer, gate.fertigePunkte);
+    final erledigtNachGate = <String>{
+      ..._zyklus.erledigt,
+      for (final su in gate.storyUrteile)
+        if (su.fertig) su.story.id,
+    };
+    firma.engine.bucheSprintAbnahme(
+      t,
+      s.nummer,
+      gate.fertigePunkte,
+      erledigt: erledigtNachGate,
+    );
+    firma.engine.bucheBestandsErtrag(
+      t,
+      s.nummer,
+      sprintTage: firma.sprintLaenge,
+      erledigt: erledigtNachGate,
+    );
 
     // DAS REVIEW SCHLIESST DIE BUGS DES SPRINTS (Gegendruck zum Aufbau).
     // Ein echtes Team bearbeitet die im Sprint gemeldeten Meldungen — im

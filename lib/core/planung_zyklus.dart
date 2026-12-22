@@ -260,11 +260,37 @@ class PlanungsZyklus {
       for (final a in quelle)
         if (!_erledigt.contains(a.id)) a,
     ];
-    if (offene.length < 5) {
-      return [...offene, ...BacklogQuelle.wartungsStories(art, sprintNummer)];
+    if (art == Projektart.software) {
+      if (offene.length < 5) {
+        return [...offene, ...BacklogQuelle.wartungsStories(art, sprintNummer)];
+      }
+      return offene;
     }
-    return offene;
+    final ergebnis = [...offene];
+    final zielPunkte =
+        ((_kapazitaetProTagOverride ?? 3.2) * sprintTage).round() + 12;
+    var ziehbarePunkte = ergebnis
+        .where((a) => !a.istBallast && Backlog.ziehbar(a, _erledigt))
+        .fold<int>(0, (sum, a) => sum + a.punkte);
+    var welle = 1;
+    while ((ziehbarUnter(ziehbarePunkte, zielPunkte) || ergebnis.length < 5) &&
+        welle <= 4) {
+      final nachschub = [
+        for (final a in BacklogQuelle.wartungsStories(
+          art,
+          sprintNummer,
+          welle: welle,
+        ))
+          if (!_erledigt.contains(a.id)) a,
+      ];
+      ergebnis.addAll(nachschub);
+      ziehbarePunkte += nachschub.fold<int>(0, (sum, a) => sum + a.punkte);
+      welle++;
+    }
+    return ergebnis;
   }
+
+  static bool ziehbarUnter(int aktuell, int ziel) => aktuell < ziel;
 
   /// Verbucht das Review-Ergebnis eines Sprints: vollstaendig fertige
   /// Stories werden erledigt, alle anderen wandern zurueck ins Backlog.

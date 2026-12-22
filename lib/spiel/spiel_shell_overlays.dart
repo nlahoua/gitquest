@@ -68,12 +68,16 @@ class UnterKopf extends StatelessWidget {
             rolle: KnopfRolle.sekundaer,
             onDruck: onZurueck,
           ),
-          Text(
-            titel,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: typoTextKlein,
-              fontWeight: FontWeight.w600,
+          const SizedBox(width: Abstaende.s),
+          Expanded(
+            child: Text(
+              titel,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: typoTextKlein,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

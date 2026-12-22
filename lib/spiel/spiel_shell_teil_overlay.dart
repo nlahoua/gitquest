@@ -50,7 +50,7 @@ extension on _SpielShellState {
   void _dialogHook() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (_abschlussOffen) return;
+      if (_abschlussOffen || _beendet || _einstellungenOffen) return;
       if (_kartenDialogOffen) return;
       if (_kartenHeuteTag != tag) {
         _kartenHeuteTag = tag;

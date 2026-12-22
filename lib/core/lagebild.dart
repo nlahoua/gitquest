@@ -443,7 +443,7 @@ class LagebildRechner {
   }) {
     final def = KennzahlKatalog.fuer(id) ?? KennzahlKatalog.fuer('qualitaet')!;
     String wertText = '0';
-    final String zielText = def.zielText ?? 'Stabil halten';
+    String zielText = def.zielText ?? 'Stabil halten';
     AmpelStufe ampel = AmpelStufe.gut;
     int trend = 0;
     double? fortschritt;
@@ -457,11 +457,13 @@ class LagebildRechner {
     final verzug = firma.verzugTage;
     final ergebnis = firma.engine.s.ergebnisAus(firma.engine.ledger);
     final techDebt = firma.engine.s.techDebt;
+    final zielKapital =
+        firma.startKapital > 10000 ? firma.startKapital + 10000 : 20000.0;
 
     switch (id) {
       case 'sterne_ziele':
         var sterne = 0;
-        if (firma.kapital >= 20000) sterne++;
+        if (firma.kapital >= zielKapital) sterne++;
         if (firma.qualitaet >= 58) sterne++;
         if (verzug <= (firma.geplanteTage * 0.2).round()) sterne++;
         wertText = '$sterne / 3 Ziele';
@@ -497,6 +499,7 @@ class LagebildRechner {
 
       case 'kapital':
         wertText = formatGeld(firma.kapital);
+        zielText = 'Ziel ≥ ${formatGeld(zielKapital)}';
         ampel = firma.kapital >= 5000
             ? AmpelStufe.gut
             : (firma.kapital >= 1500

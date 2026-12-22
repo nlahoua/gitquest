@@ -102,6 +102,9 @@ class _StartAuswahlState extends State<StartAuswahl> {
   /// (z. B. 6.000 EUR bei „Wachstum“). null = empfohlener Branchendefault.
   int? _szenarioStartKapital;
 
+  /// Explizit gewaehlte Szenario-ID fuer eindeutige Hervorhebung im Streifen.
+  String? _gewaehltesSzenarioId;
+
   /// ZE-01: Der eigene Bildschirm mit Sieg-/Niederlagebedingungen. Beim
   /// Start genannt, jederzeit einsehbar — der Spieler weiss immer, was
   /// „gewinnen" und was „verlieren" heisst.
@@ -352,7 +355,10 @@ class _StartAuswahlState extends State<StartAuswahl> {
     );
     if (!mounted || ergebnis == null) return;
     setState(() {
-      if (_projektart != ergebnis.art) _szenarioStartKapital = null;
+      if (_projektart != ergebnis.art) {
+        _szenarioStartKapital = null;
+        _gewaehltesSzenarioId = null;
+      }
       _projektart = ergebnis.art;
       _besetzung = ergebnis.besetzung;
       _tageManuell = true;
@@ -601,6 +607,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
                               setState(() {
                                 if (_projektart != s.art) _besetzung = null;
                                 _projektart = s.art;
+                                _gewaehltesSzenarioId = s.id;
                                 _szenarioStartKapital = s.startKapital.toInt();
                                 _tageManuell = false;
                                 _projektTage = s.art.empfohleneTage;
@@ -883,70 +890,78 @@ class _StartAuswahlState extends State<StartAuswahl> {
         child: Row(
           children: [
             for (final s in SzenarioKatalog.alle)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Semantics(
-                  button: true,
-                  selected: _projektart == s.art,
-                  label: s.titel,
-                  child: InkWell(
-                    key: Key('szenario-${s.id}'),
-                    borderRadius: BorderRadius.circular(Radien.klein),
-                    onTap: () => setState(() {
-                      if (_projektart != s.art) _besetzung = null;
-                      _projektart = s.art;
-                      _szenarioStartKapital = s.startKapital.toInt();
-                      _tageManuell = false;
-                      _projektTage = s.art.empfohleneTage;
-                      _unterschrittMerken('szenario');
-                    }),
-                    child: Container(
-                      width: 180,
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Marke.kartenFlaeche,
+              Builder(
+                builder: (_) {
+                  final szenarioAktiv = _gewaehltesSzenarioId != null
+                      ? _gewaehltesSzenarioId == s.id
+                      : (_projektart == s.art && s.id != 'wachstum');
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Semantics(
+                      button: true,
+                      selected: szenarioAktiv,
+                      label: s.titel,
+                      child: InkWell(
+                        key: Key('szenario-${s.id}'),
                         borderRadius: BorderRadius.circular(Radien.klein),
-                        border: Border(
-                          left: BorderSide(
-                            color: _projektart == s.art
-                                ? Farben.akzent
-                                : Marke.rahmenHoch,
-                            width: 3,
+                        onTap: () => setState(() {
+                          if (_projektart != s.art) _besetzung = null;
+                          _projektart = s.art;
+                          _gewaehltesSzenarioId = s.id;
+                          _szenarioStartKapital = s.startKapital.toInt();
+                          _tageManuell = false;
+                          _projektTage = s.art.empfohleneTage;
+                          _unterschrittMerken('szenario');
+                        }),
+                        child: Container(
+                          width: 180,
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Marke.kartenFlaeche,
+                            borderRadius: BorderRadius.circular(Radien.klein),
+                            border: Border(
+                              left: BorderSide(
+                                color: szenarioAktiv
+                                    ? Farben.akzent
+                                    : Marke.rahmenHoch,
+                                width: 3,
+                              ),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                s.titel,
+                                style: const TextStyle(
+                                  color: Farben.textPrimaer,
+                                  fontSize: typoBestandFliess,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: Abstaende.xs),
+                              Text(
+                                s.art.bezeichnung,
+                                style: const TextStyle(
+                                  color: Farben.akzent,
+                                  fontSize: typoMetaFein,
+                                ),
+                              ),
+                              const SizedBox(height: Abstaende.xs),
+                              Text(
+                                s.lehre,
+                                style: const TextStyle(
+                                  color: Farben.textGedaempft,
+                                  fontSize: typoMikro,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            s.titel,
-                            style: const TextStyle(
-                              color: Farben.textPrimaer,
-                              fontSize: typoBestandFliess,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: Abstaende.xs),
-                          Text(
-                            s.art.bezeichnung,
-                            style: const TextStyle(
-                              color: Farben.akzent,
-                              fontSize: typoMetaFein,
-                            ),
-                          ),
-                          const SizedBox(height: Abstaende.xs),
-                          Text(
-                            s.lehre,
-                            style: const TextStyle(
-                              color: Farben.textGedaempft,
-                              fontSize: typoMikro,
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
           ],
         ),
@@ -981,6 +996,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
         onTap: () => setState(() {
           if (_projektart != art) _besetzung = null;
           _projektart = art;
+          _gewaehltesSzenarioId = null;
           _szenarioStartKapital = null;
           _tageManuell = false;
           _projektTage = art.empfohleneTage;

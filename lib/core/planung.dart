@@ -23,9 +23,13 @@
 // Kein Zufall, keine Schwellen aus dem Bauch: alle Betraege leiten sich
 // aus den Story Points ab, die selbst aus dem echten Churn kommen.
 
+import 'anlagen_backlog.dart';
 import 'backlog.dart';
 import 'economy.dart';
+import 'medizin_backlog.dart';
+import 'projektart.dart';
 import 'schaetzung.dart';
+import 'zulassung.dart';
 
 /// Was eine Planungs-Entscheidung kostet. Ein Ort, damit die Zahlen
 /// nachpruefbar und aenderbar sind — nicht ueber die Engine verstreut.
@@ -89,18 +93,106 @@ extension PlanungAnwendung on EconomyEngine {
 
   /// START-01 / BAL-09: Bucht die Kundenabnahme der fertig gelieferten Story
   /// Points eines Sprints und hebt die Produktqualität anteilig an.
-  void bucheSprintAbnahme(int tag, int sprintNummer, int abnahmePunkte) {
+  ///
+  /// Für [Projektart.software] bleibt der Satz bit-identisch (`430 EUR/P`).
+  /// Nicht-Software-Branchen wenden ihren [Projektart.ertragsFaktor] an; beim
+  /// [Projektart.anlage] gilt der Einstiegssatz (`0.6`) bis zum Abschluss der
+  /// `inbetriebnahme`, danach `1.0` für Betrieb und Ausbau.
+  void bucheSprintAbnahme(
+    int tag,
+    int sprintNummer,
+    int abnahmePunkte, {
+    Iterable<String> erledigt = const [],
+  }) {
     if (abnahmePunkte <= 0) return;
+    final art = projektart ?? Projektart.software;
+    final double faktor;
+    final String zusatz;
+    switch (art) {
+      case Projektart.software:
+        faktor = 1.0;
+        zusatz = '';
+      case Projektart.maschine:
+        faktor = art.ertragsFaktor;
+        zusatz = ' × ${faktor.toStringAsFixed(1)} (${art.bezeichnung})';
+      case Projektart.anlage:
+        if (erledigt.contains('inbetriebnahme')) {
+          faktor = 1.0;
+          zusatz = ' (${art.bezeichnung}, Betrieb)';
+        } else {
+          faktor = art.ertragsFaktor;
+          zusatz =
+              ' × ${faktor.toStringAsFixed(1)} (${art.bezeichnung}, Aufbau)';
+        }
+      case Projektart.medizinprodukt:
+        faktor = art.ertragsFaktor;
+        zusatz = ' × ${faktor.toStringAsFixed(1)} (${art.bezeichnung})';
+    }
+    final betrag =
+        abnahmePunkte * PlanungsKosten.euroProAbgenommenemPunkt * faktor;
     abnahme(
       tag,
       'Abnahme Sprint $sprintNummer',
-      abnahmePunkte * PlanungsKosten.euroProAbgenommenemPunkt,
+      betrag,
       formel: '$abnahmePunkte P × '
-          '${PlanungsKosten.euroProAbgenommenemPunkt.toStringAsFixed(0)} EUR',
+          '${PlanungsKosten.euroProAbgenommenemPunkt.toStringAsFixed(0)} EUR'
+          '$zusatz',
     );
     s.setzeFuerEngine(
       quality: (s.quality + abnahmePunkte * 0.19).clamp(0, 100),
       techDebt: (s.techDebt - abnahmePunkte * 22.0).clamp(0, 999999),
+    );
+  }
+
+  /// Bucht den anteiligen wiederkehrenden Bestandsertrag eines Sprints für
+  /// bestandsgetragene Projektarten ([Projektart.anlage],
+  /// [Projektart.medizinprodukt]).
+  ///
+  /// - [Projektart.anlage]: erst ab erledigter `inbetriebnahme`.
+  /// - [Projektart.medizinprodukt]: erst ab freigegebener Zulassung
+  ///   ([Zulassung.betriebFreigegeben]). Vorher exakt `0 EUR`.
+  void bucheBestandsErtrag(
+    int tag,
+    int sprintNummer, {
+    required int sprintTage,
+    required Iterable<String> erledigt,
+  }) {
+    final art = projektart;
+    if (art == null || !art.lebtVomBestand || sprintTage <= 0) return;
+    final erledigtSet = erledigt.toSet();
+    final int einheiten;
+    switch (art) {
+      case Projektart.anlage:
+        if (!erledigtSet.contains('inbetriebnahme')) return;
+        einheiten = 1 +
+            AnlagenBacklog.betrieb
+                .where((b) => erledigtSet.contains(b.id))
+                .length;
+      case Projektart.medizinprodukt:
+        if (!Zulassung.betriebFreigegeben(art, erledigtSet)) return;
+        einheiten = 1 +
+            MedizinBacklog.betrieb
+                .where((b) => erledigtSet.contains(b.id))
+                .length;
+      case Projektart.software:
+      case Projektart.maschine:
+        return;
+    }
+    final monatsErtrag = Zulassung.bestandsErtrag(
+      art,
+      einheiten: einheiten,
+      monat: 1,
+      erledigt: erledigtSet,
+    );
+    if (monatsErtrag <= 0) return;
+    final betrag = monatsErtrag * (sprintTage / 30.0);
+    abnahme(
+      tag,
+      'Bestandsertrag Sprint $sprintNummer',
+      betrag,
+      formel: '$einheiten Betriebsstufen × '
+          '${art.bestandsErtragProMonat.toStringAsFixed(0)} EUR/Mon. '
+          '× ($sprintTage/30)',
     );
   }
 

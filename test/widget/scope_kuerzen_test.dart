@@ -171,6 +171,20 @@ void main() {
           reason: 'Die Kuerzung muss im Hauptbuch stehen.');
       expect(scopeBuchungen.last.amount, greaterThan(0),
           reason: 'Es muss ein ECHTER Betrag gebucht werden, nicht 0.');
+
+      // W4-Regression: Die gestrichenen Stories müssen im Zyklus ausgetragen
+      // sein, damit die offene Backlog-Zahl im UI tatsächlich sinkt.
+      // ignore: avoid_dynamic_calls
+      final zyklus = (shell as dynamic).sitzung.zyklus;
+      expect(zyklus.erledigt, isNotEmpty,
+          reason: 'Scope kürzen muss Nicht-Fundament-Stories austragen.');
+      final sprintNr = (shell as dynamic).sitzung.firma.sprint(
+          // ignore: avoid_dynamic_calls
+          (shell as dynamic).sitzung.tag)?.nummer ?? 1;
+      final quelle = zyklus.backlogFuer(sprintNr);
+      final entwurf = zyklus.entwurf(sprintNr);
+      expect(entwurf.backlog.length, lessThanOrEqualTo(quelle.length),
+          reason: 'Der Sprint-Entwurf muss den gekürzten Backlog führen.');
     });
   });
 
