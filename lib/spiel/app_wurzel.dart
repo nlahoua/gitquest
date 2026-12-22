@@ -397,25 +397,20 @@ class _CommitCoAppState extends State<CommitCoApp> {
                 feedback: const SystemFeedbackKanal(),
               );
             }
-            // 4. VK-03: Startauswahl fängt Zurück ab und kehrt ins Menü zurück.
-            return PopScope(
-              canPop: false,
-              onPopInvokedWithResult: (didPop, _) {
-                if (didPop) return;
-                setState(() => _imHauptmenue = true);
-              },
-              child: StartAuswahl(
-                hatSpielstand: _fortsetzbar,
-                laufendePartieBeschreibung: _fortsetzbar && _stand != null
-                    ? 'Partie ‚${_stand!.firmenname}‘, Tag ${_stand!.tag}, '
-                        '${formatGeld(_stand!.kapital)} – wirklich verwerfen?'
-                    : null,
-                onFortsetzen: _fortsetzbar ? () => _fortsetzen(context) : null,
-                onStart: (k) => _oeffneSpiel(context, k),
-                onHauptmenue: () => setState(() => _imHauptmenue = true),
-                kampagne: _kampagne,
-                rekorde: _rekorde,
-              ),
+            // 4. VK-03: Startauswahl besitzt ein eigenes PopScope, das zuerst
+            //    Bedingungen/Unterschritte schließt und erst danach ins Menü
+            //    zurückkehrt (kein doppeltes äußeres PopScope auf Android).
+            return StartAuswahl(
+              hatSpielstand: _fortsetzbar,
+              laufendePartieBeschreibung: _fortsetzbar && _stand != null
+                  ? 'Partie ‚${_stand!.firmenname}‘, Tag ${_stand!.tag}, '
+                      '${formatGeld(_stand!.kapital)} – wirklich verwerfen?'
+                  : null,
+              onFortsetzen: _fortsetzbar ? () => _fortsetzen(context) : null,
+              onStart: (k) => _oeffneSpiel(context, k),
+              onHauptmenue: () => setState(() => _imHauptmenue = true),
+              kampagne: _kampagne,
+              rekorde: _rekorde,
             );
           },
         ),
@@ -423,17 +418,33 @@ class _CommitCoAppState extends State<CommitCoApp> {
 
   /// Baut die SpielKonfiguration aus einem Stand — fuer den Direkteinstieg
   /// und das explizite Fortsetzen. Das Tutorial ist beim Fortsetzen vorbei.
-  SpielKonfiguration _konfigAusStand(Spielstand stand) => SpielKonfiguration(
-        firmenname: stand.firmenname,
-        projektart: stand.projektart,
-        projektTage: stand.projektTage,
-        sprintTage: stand.sprintTage,
-        startKapital: stand.startKapital,
-        mitDailies: stand.mitDailies,
-        mitTutorial: false,
-        gefuehrterSprint: stand.gefuehrterSprint,
-        seed: stand.seed,
-      );
+  SpielKonfiguration _konfigAusStand(Spielstand stand) {
+    final geladenePhasen = <ProzessPhase>{
+      for (final name in stand.aktivePhasen)
+        for (final p in ProzessPhase.values)
+          if (p.name == name) p,
+    };
+    return SpielKonfiguration(
+      firmenname: stand.firmenname,
+      projektart: stand.projektart,
+      projektTage: stand.projektTage,
+      sprintTage: stand.sprintTage,
+      startKapital: stand.startKapital,
+      mitDailies: stand.mitDailies,
+      mitTutorial: false,
+      gefuehrterSprint: stand.gefuehrterSprint,
+      seed: stand.seed,
+      aktivePhasen: geladenePhasen.isNotEmpty
+          ? geladenePhasen
+          : const {
+              ProzessPhase.planung,
+              ProzessPhase.entwicklung,
+              ProzessPhase.integration,
+              ProzessPhase.kommunikation,
+              ProzessPhase.finanz,
+            },
+    );
+  }
 
   /// PROF-01 (P2): Baut das Hauptmenue aus dem aktuellen Zustand.
   ///

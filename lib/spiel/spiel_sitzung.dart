@@ -246,6 +246,7 @@ class SpielSitzung extends ChangeNotifier {
     List<String> verlieheneAchievements = const [],
     bool teamRegelnAktiv = false,
     bool abgeschlossen = false,
+    List<String> aktivePhasen = const [],
   }) =>
       Spielstand.aus(
         firmenname: _firmenname,
@@ -271,6 +272,7 @@ class SpielSitzung extends ChangeNotifier {
         startTeam: startTeamOrNull,
         aktiveRolle: _aktiveRolle,
         geseheneRollenKarten: _geseheneRollenKarten,
+        aktivePhasen: aktivePhasen,
       );
 
   Map<String, Object?> toJson({int phaseIndex = 0}) =>

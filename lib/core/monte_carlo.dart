@@ -636,7 +636,10 @@ class MonteCarlo {
     engine.kiAbo = sz.ki;
     engine.teamRollenFuerKi = sz.teamRollen;
 
-    final prog = Progression.fuerQuartal(sz.projektTage);
+    final prog = Progression.fuerQuartal(
+      sz.projektTage,
+      startKapital: sz.startKapital,
+    );
     final events = _signalFolge(seed, sz.projektTage);
 
     var tag = sz.startTag;

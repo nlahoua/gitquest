@@ -934,7 +934,17 @@ class _SpielShellState extends State<SpielShell> with WidgetsBindingObserver {
 
   /// NAV-01: Zurueck-Geste — immer EINE Ebene hoeher.
   void _navigiereZurueck() {
-    _neuZeichnen(() => _navigation = _navigation.zurueck());
+    _neuZeichnen(() {
+      if ((_beendet || _abschluss != null) &&
+          (_navigation.modal == Modal.einstellungen ||
+              _navigation.modal == Modal.tutorial)) {
+        _zuModal(Modal.abschluss);
+      } else if (_beendet && _navigation.modal == Modal.abschluss) {
+        return;
+      } else {
+        _navigation = _navigation.zurueck();
+      }
+    });
   }
 
   /// NAV-01: Die Android-Zurueck-Geste. Geht eine Ebene hoeher; steht das

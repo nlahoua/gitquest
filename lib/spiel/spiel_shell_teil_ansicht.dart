@@ -76,8 +76,14 @@ extension on _SpielShellState {
             final nav = Navigator.of(context);
             if (nav.canPop()) {
               nav.maybePop();
+            } else if (_navigation.modal == Modal.abschluss && _beendet) {
+              return;
             } else if (_navigation.modal != Modal.keine) {
-              _neuZeichnen(() => _zuModal(Modal.keine));
+              _neuZeichnen(() => _zuModal(
+                    (_beendet || _abschluss != null)
+                        ? Modal.abschluss
+                        : Modal.keine,
+                  ));
             }
           },
         },

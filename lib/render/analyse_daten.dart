@@ -128,7 +128,10 @@ class AnalyseDaten {
   List<ZielFortschritt> get ziele {
     final s = firma;
     if (s == null) return const [];
-    final p = Progression.fuerQuartal(s.geplanteTage);
+    final p = Progression.fuerQuartal(
+      s.geplanteTage,
+      startKapital: s.startKapital,
+    );
     return ZielFortschrittRechner.fuer(s.engine.s, p, tag);
   }
 

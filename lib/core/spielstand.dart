@@ -601,6 +601,14 @@ class Spielstand {
   /// Optional und abwärtskompatibel (leere Liste in älteren v5-Ständen).
   final List<LedgerEntry> ledger;
 
+  /// Dauerhafter täglicher Fixkosten-Nachlass aus Investitionen (inkl. ESG)
+  /// und Scope-Kürzung. Optional und abwärtskompatibel (0 in älteren v5-Ständen).
+  final double fixkostenNachlass;
+
+  /// Vom Spieler gewählte Prozessphasen (z. B. inklusive optionaler Phase
+  /// `betrieb`). Optional und abwärtskompatibel (leer in älteren v5-Ständen).
+  final List<String> aktivePhasen;
+
   const Spielstand({
     this.version = spielstandVersion,
     required this.firmenname,
@@ -667,6 +675,8 @@ class Spielstand {
     this.aktiveRolle = 'ceo',
     this.geseheneRollenKarten = const [],
     this.ledger = const [],
+    this.fixkostenNachlass = 0,
+    this.aktivePhasen = const [],
   });
 
   // -------------------------------------------------------------------------
@@ -805,6 +815,8 @@ class Spielstand {
         'aktiveRolle': aktiveRolle,
         'geseheneRollenKarten': geseheneRollenKarten,
         if (ledger.isNotEmpty) 'ledger': [for (final e in ledger) e.toJson()],
+        if (fixkostenNachlass > 0) 'fixkostenNachlass': fixkostenNachlass,
+        if (aktivePhasen.isNotEmpty) 'aktivePhasen': aktivePhasen,
       };
 
   /// JSON-Text — das, was [SpielstandSpeicher] ablegt.
@@ -1053,6 +1065,8 @@ class Spielstand {
               {for (final x in e.entries) '${x.key}': x.value},
             )
       ].whereType<LedgerEntry>().toList(),
+      fixkostenNachlass: asDouble(json['fixkostenNachlass'], 0),
+      aktivePhasen: asStringList(json['aktivePhasen']),
     );
   }
 
@@ -1177,6 +1191,7 @@ class Spielstand {
       releaseVerzug: releaseVerzug,
       projektTage: engineProjektTage,
       zeremonienErsparnis: zeremonienErsparnis,
+      fixkostenNachlass: fixkostenNachlass,
       huerdenTitel: huerdenTitel,
       repoVerlauf: repoVerlauf,
     );
@@ -1256,6 +1271,7 @@ class Spielstand {
     List<Rolle>? startTeam,
     String aktiveRolle = 'ceo',
     List<String> geseheneRollenKarten = const [],
+    List<String> aktivePhasen = const [],
   }) {
     final s = firma.engine.s;
     return Spielstand(
@@ -1342,6 +1358,8 @@ class Spielstand {
       aktiveRolle: aktiveRolle,
       geseheneRollenKarten: geseheneRollenKarten,
       ledger: List<LedgerEntry>.of(firma.engine.ledger),
+      fixkostenNachlass: s.fixkostenNachlass,
+      aktivePhasen: aktivePhasen,
     );
   }
 }

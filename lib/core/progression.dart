@@ -76,43 +76,48 @@ class Progression {
   /// Charakter des Ziels bleibt.
   factory Progression.fuerQuartal(
     int projektTage, {
-    double zielKapital = 20000,
+    double? zielKapital,
+    double? startKapital,
     double zielQualitaet = 58,
     int zielBugs = 4,
     int zielEntscheidungen = 10,
-  }) =>
-      Progression(
-        [
-          Ziel(
-            id: 'kapital',
-            titel: '${formatGeld(zielKapital)} Kapital',
-            beschreibung:
-                'Das Kapital auf ${formatGeld(zielKapital)} steigern.',
-            istErfuellt: (s) => s.capital >= zielKapital,
-          ),
-          Ziel(
-            id: 'qualitaet',
-            titel: 'Qualität mindestens ${zielQualitaet.toInt()}',
-            beschreibung: 'Die Produktqualität auf mindestens '
-                '${zielQualitaet.toInt()} heben.',
-            istErfuellt: (s) => s.quality >= zielQualitaet,
-          ),
-          Ziel(
-            id: 'bugs',
-            titel: 'Keine offenen Bugs',
-            beschreibung: 'Am Stichtag keinen offenen Bug tragen.',
-            istErfuellt: (s) => s.openBugs <= zielBugs,
-          ),
-          Ziel(
-            id: 'entscheidungen',
-            titel: 'Mindestens $zielEntscheidungen Entscheidungen',
-            beschreibung: 'Bis zum Stichtag mindestens $zielEntscheidungen '
-                'Entscheidungen treffen.',
-            istErfuellt: (s) => s.entscheidungenAnzahl >= zielEntscheidungen,
-          ),
-        ],
-        projektTage,
-      );
+  }) {
+    final ziel = zielKapital ??
+        ((startKapital != null && startKapital > 10000)
+            ? startKapital + 10000
+            : 20000);
+    return Progression(
+      [
+        Ziel(
+          id: 'kapital',
+          titel: '${formatGeld(ziel)} Kapital',
+          beschreibung: 'Das Kapital auf ${formatGeld(ziel)} steigern.',
+          istErfuellt: (s) => s.capital >= ziel,
+        ),
+        Ziel(
+          id: 'qualitaet',
+          titel: 'Qualität mindestens ${zielQualitaet.toInt()}',
+          beschreibung: 'Die Produktqualität auf mindestens '
+              '${zielQualitaet.toInt()} heben.',
+          istErfuellt: (s) => s.quality >= zielQualitaet,
+        ),
+        Ziel(
+          id: 'bugs',
+          titel: 'Keine offenen Bugs',
+          beschreibung: 'Am Stichtag keinen offenen Bug tragen.',
+          istErfuellt: (s) => s.openBugs <= zielBugs,
+        ),
+        Ziel(
+          id: 'entscheidungen',
+          titel: 'Mindestens $zielEntscheidungen Entscheidungen',
+          beschreibung: 'Bis zum Stichtag mindestens $zielEntscheidungen '
+              'Entscheidungen treffen.',
+          istErfuellt: (s) => s.entscheidungenAnzahl >= zielEntscheidungen,
+        ),
+      ],
+      projektTage,
+    );
+  }
 
   /// Der Stand jedes Ziels zum aktuellen Spielstand.
   List<ZielStand> staende(EngineState s) =>

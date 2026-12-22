@@ -776,6 +776,7 @@ class SpielShellPhasenLeiste extends StatelessWidget {
                   },
                   child: Container(
                     alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(

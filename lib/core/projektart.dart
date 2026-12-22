@@ -189,6 +189,16 @@ enum Projektart {
         Projektart.anlage => 150,
         Projektart.medizinprodukt => 180,
       };
+
+  /// Empfohlenes Startkapital in EUR je Projektart (analog [SzenarioKatalog]).
+  /// Software bleibt exakt bei 10.000 EUR; groessere Branchen tragen hoehere
+  /// Anlauf-, Material- und Zulassungskosten.
+  int get empfohlenesStartKapital => switch (this) {
+        Projektart.software => 10000,
+        Projektart.maschine => 25000,
+        Projektart.anlage => 40000,
+        Projektart.medizinprodukt => 60000,
+      };
 }
 
 /// Statische Kennzahlen einer Projektart fuer Anzeige und Balancing.

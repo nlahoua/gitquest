@@ -1189,17 +1189,20 @@ class _RaetselSheetState extends State<RaetselSheet> {
         if (!_gummienteOffen) ...[
           Align(
             alignment: Alignment.centerLeft,
-            child: SpielKnopf.kompakt(
-              key: const Key('gummiente-knopf'),
-              rolle: KnopfRolle.sekundaer,
-              iconWidget: const Icon(Icons.psychology_alt_rounded,
-                  size: 18, color: Farben.akzent),
-              beschriftung: 'Gummiente fragen (Rubber Duck Debugging)',
-              onDruck: () {
-                setState(() {
-                  _gummienteOffen = true;
-                });
-              },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: SpielKnopf.kompakt(
+                key: const Key('gummiente-knopf'),
+                rolle: KnopfRolle.sekundaer,
+                iconWidget: const Icon(Icons.psychology_alt_rounded,
+                    size: 18, color: Farben.akzent),
+                beschriftung: 'Gummiente fragen (Rubber Duck Debugging)',
+                onDruck: () {
+                  setState(() {
+                    _gummienteOffen = true;
+                  });
+                },
+              ),
             ),
           ),
         ] else ...[

@@ -135,8 +135,8 @@ class Investition {
   String get wirkungSatz {
     final teile = <String>[];
     if (wirkung.fixkostenNachlass > 0) {
-      teile.add('Fixkosten -${wirkung.fixkostenNachlass.toStringAsFixed(0)} '
-          'EUR/Tag');
+      teile.add('Fixkosten −${wirkung.fixkostenNachlass.toStringAsFixed(0)} '
+          '€/Tag');
     }
     if (wirkung.qualitaet != 0) {
       teile.add('Qualität ${wirkung.qualitaet > 0 ? '+' : ''}'

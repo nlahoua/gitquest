@@ -362,7 +362,8 @@ class DashboardKennzahlKachel extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: Abstaende.xs),
-                    Flexible(
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 96),
                       child: RisikoAmpelBadge(
                         stufe: snapshot.ampel,
                         kompakt: true,

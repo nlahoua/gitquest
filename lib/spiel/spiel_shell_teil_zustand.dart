@@ -64,7 +64,10 @@ extension on _SpielShellState {
   }
 
   /// Strategie 2: Die Quartalsziele und der Ausgang des Spiels.
-  Progression get _progression => Progression.fuerQuartal(_progressionStichtag);
+  Progression get _progression => Progression.fuerQuartal(
+        _progressionStichtag,
+        startKapital: firma.startKapital,
+      );
 
   int get _progressionStichtag => projektTage;
 
@@ -205,6 +208,7 @@ extension on _SpielShellState {
       verlieheneAchievements: _achievements.verliehen.toList(),
       teamRegelnAktiv: _teamRegelnAktiv,
       abgeschlossen: _beendet || _abschluss != null,
+      aktivePhasen: [for (final p in widget.konfig.aktivePhasen) p.name],
     );
     await speicher.schreib(stand.toJsonString());
   }

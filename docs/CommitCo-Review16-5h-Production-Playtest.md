@@ -128,3 +128,36 @@ Weiterhin extern/bewusst offen:
 - **Spielspaß & Lerneffekt:** **4,5 / 5** (starke Kombination aus BWL/PM-Algorithmen, echten Dilemmata und `Akademie` mit 7 Rätselformaten)
 
 **Fazit:** *Commit & Co.* ist nach dieser Härtung **technisch reif für den Web-Launch** und **auf Produkt-Niveau bereit für den Google Play Internal/Closed Test**. Die verbleibenden Punkte (Domänen-Wording, 180-Tage-Backlog-Nachschub, optionale Audio-Assets, Play-Console-Verifikation) sind klare nächste Ausbaustufen — keine Showstopper für den Go-Live der Web-Version.
+
+---
+
+## 8. 60-Minuten Main-Branch & Mobile-App-Paritäts-Abnahme (inkl. 2.5D-Branchen-Campus)
+
+- **Branch:** `main` (Fast-Forward von `72e3f0b` → `4302a6c` inkl. `feat/production-playtest-hardening` & `feat/campus-3d-isometric`, plus folgende Härtungs-Fixes auf `main`)
+- **Zeitraum:** `2026-12-22T20:15:36+01:00` → `2026-12-22T21:40:40+01:00` (**1 Std. 25 Min. 04 Sek.**)
+- **Hardware-Hinweis (`mobile_diagnose`):** Zum Prüfzeitpunkt waren **0** physische Android-Geräte und **0** lokale AVDs verbunden (`device_count: 0`, `installed_avds: []`). Die Mobile-App-Parität wurde daher doppelt geprüft: (a) live im Agentic Browser auf **`360×640` / `375×812`** gegen **`1280×840` / `768×1024` / `1600×900`**, und (b) automatisiert auf der nativen Dart-VM (`!kIsWeb`) inkl. Plattform-Nähten (`PopScope`, `Isolate.run`, `Spielstand`, `MonteCarlo`) in `test/widget/mobile_desktop_parity_test.dart`.
+
+### Durchgeführte Main-Branch-Wellen (M1–M5)
+
+| Welle | Fokus | Viewports | Schritte | Ergebnis |
+|---|---|---|---|---|
+| **M1** | Neuer 2.5D-Branchen-Campus (alle 4 `.webp`-Assets `200 OK`), `Campus & Team-Raum`-Sheet, ESG-Investition, Deep-Links & `F5` | `360×640`, `375×812`, `1280×840` | 127 | **PASS** (`0` Konsolenfehler, `0` 404s); fand `fixkostenNachlass`-Verlust nach `F5` (`45 → 0 €/Tag`) & `Warn...`-Kürzung auf `Kunde`-Kachel (`375×812`). |
+| **M2** | M1-Re-Check, Hauptmenü, optionale Phase `Betrieb` (`Medizintechnik`), alle 5 Bereiche & 6 Kernrollen, Web-Monte-Carlo, Live-Gemini (`AQ.***`, HTTP 200 `749 ms`) | `360×640`, `375×812`, `1280×840` | 345 | **PASS** (`85 €/Tag` überlebt `F5`, `Warnung` voll lesbar, Live-Gemini Markdown sauber auf Desktop & `360×640`, `0` Fehler); fand Verlust der optionalen Phase `Betrieb` nach `F5` & leichte Clipping-Enge bei `Kommunikation` (`x=360`). |
+| **M3** | M2-Re-Check, komplette `Akademie` (Einstufungstest, Lernkarte, Abzeichen, Trainermodus, Fehlerstapel, Mobil-Touch), alle 3 Insolvenz-Wege, Tablet/Ultrawide & `Bewegung reduzieren` | `360×640`, `768×1024`, `1280×840`, `1600×900` | 237 | **PASS** (`Betrieb` überlebt `F5`, `Kommunikation` unclipped `x=288..360`, `Scope gekürzt` `99 €/Tag` überlebt `F5`, `0` Fehler); fand `Esc`-Escape auf `Projektabschluss` & `Gummiente fragen` `38px`. |
+| **M4** | Spot-Check `Gummiente` `44dp`, `Esc` auf `Projektabschluss`, `Einstellungen → Esc`, Cross-Viewport | `360×640`, `1280×840` | 65 | **PASS** (`Gummiente` `336×44 px`, `Esc` direkt auf `Projektabschluss` gesperrt, `0` Fehler); fand Root-`Navigator`-`maybePop()`-Pfad aus `Einstellungen → Esc`. |
+| **M5** | Balancing-Re-Check **`Medizintechnik 60.000 € / Ziel 70.000 €`**, `Software 30T / 10.000 €`, `Einstellungen → ←` & `Esc` | `1280×840` | 176 | **PASS** (`Medizintechnik` startet mit **`60.000 €`** & Ziel **`70.000 € Kapital`**, `←` aus `Einstellungen` kehrt sauber zu `Projektabschluss` zurück, **kein** Zurückfallen aufs Board bei `Esc`, `0` Fehler). |
+
+### Auf `main` behobene Findings (M1–M5 + Balancing-Audit)
+- **`fixkostenNachlass`-Persistenz (`lib/core/spielstand.dart`):** Optionales abwärtskompatibles Feld (Schema v5 bleibt stabil) — ESG-, Effizienz- und Scope-Kürzungs-Nachlässe (`45` / `85` / `99 €/Tag`) überleben `F5` und App-Neustart.
+- **`aktivePhasen`-Persistenz (`lib/core/spielstand.dart`, `lib/spiel/spiel_sitzung.dart`, `lib/spiel/spiel_shell_teil_zustand.dart`, `lib/spiel/app_wurzel.dart`):** Die optional aktivierte Phase `Betrieb` bleibt nach `F5` und App-Neustart erhalten.
+- **Branchen-Startkapital & Zielkapital (`lib/core/projektart.dart`, `lib/core/progression.dart`, `lib/render/start_auswahl.dart`, `lib/spiel/spiel_shell_teil_zustand.dart`, `lib/render/analyse_daten.dart`, `lib/core/monte_carlo.dart`):** `Software` bleibt `10.000 € → 20.000 €`; `Maschinenbau` `25.000 € → 35.000 €`; `Anlagenbau` `40.000 € → 50.000 €`; `Medizintechnik` `60.000 € → 70.000 €` (inkl. `_szenarioStartKapital` für Szenario-Karten wie `Wachstum` `6.000 €`).
+- **Android-System-Zurück & `Esc`-Sperre (`lib/spiel/app_wurzel.dart`, `lib/spiel/spiel_shell.dart`, `lib/spiel/spiel_shell_teil_ansicht.dart`):** Doppeltes äußeres `PopScope` um `StartAuswahl` entfernt; `Esc` und `_navigiereZurueck()` können `Projektabschluss` bei `_beendet` nicht mehr schließen.
+- **Mobile-Polish & Touch-Ziele (`lib/ui/komponenten/dashboard_bausteine.dart`, `lib/spiel/spiel_shell_kopf.dart`, `lib/render/code_review_sheet.dart`, `lib/core/investitionen.dart`):** `Warnung`-Badge voll lesbar (`maxWidth: 96`), `4px` Seitenabstand in `SpielShellPhasenLeiste` (kein Abschneiden von `Kommunikation` bei `360×640`), `Gummiente fragen` auf `minHeight: 44dp`, `'EUR/Tag' → '€/Tag'`.
+- **Neuer automatisierter Paritätstest:** `test/widget/mobile_desktop_parity_test.dart` (`6/6 PASS`, inkl. `!kIsWeb` Monte-Carlo, `fixkostenNachlass` + `aktivePhasen` Roundtrip, Android-`PopScope`, `Campus3dAnsicht` + `Betrieb` auf `360×640 @ 130 %` & `1280×840`, Startkapital `60.000 €` für `Medizintechnik`).
+
+### Ehrliche offene Kleinigkeiten für den nächsten Release-Zyklus
+1. **`Büro`-`Kasse`-Kachel-Untertitel auf Nicht-Software:** Zeigt noch `Ziel >= 20.000 €` statt des neuen branchenspezifischen Zielkapitals (`35.000 €` / `50.000 €` / `70.000 €`).
+2. **`Scope kürzen` Backlog-Anzeige:** Buchung (`+40.344 €`), `fixkostenNachlass` (`99 €/Tag`) und Bilanz funktionieren einwandfrei, im `Product Backlog` stand jedoch weiterhin `59 offen`.
+3. **`Lernziele`-Fließtext:** Einzelne Titel nutzen noch ASCII (`Liquiditaet`, `Ueberstunden`), da bestehende Unit-Tests darauf prüfen.
+4. **`Einstellungen → Esc`:** Bricht nicht mehr aufs Board aus (behoben!), schließt `Einstellungen` aber bei `Escape` nicht automatisch — der `←`-Knopf kehrt sauber zu `Projektabschluss` zurück.
+5. **Echte Android-Hardware / Play-Store-Release:** Vor dem Live-Rollout einmalig auf einem physischen Android-Gerät im Internal-Testing-Track gegenprüfen, sobald die **4 persönlichen Verifikationsschritte** im Google-Play-Console-Konto `nlahoua` abgeschlossen sind.

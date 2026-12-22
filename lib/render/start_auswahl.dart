@@ -98,6 +98,10 @@ class _StartAuswahlState extends State<StartAuswahl> {
   int _projektTage = Projektart.software.empfohleneTage;
   bool _tageManuell = false;
 
+  /// Optionales Startkapital aus einer explizit gewaehlten Szenario-Karte
+  /// (z. B. 6.000 EUR bei „Wachstum“). null = empfohlener Branchendefault.
+  int? _szenarioStartKapital;
+
   /// ZE-01: Der eigene Bildschirm mit Sieg-/Niederlagebedingungen. Beim
   /// Start genannt, jederzeit einsehbar — der Spieler weiss immer, was
   /// „gewinnen" und was „verlieren" heisst.
@@ -178,6 +182,8 @@ class _StartAuswahlState extends State<StartAuswahl> {
     // Spielstart wieder Software. Die Projektperiode folgt der Art, weil
     // Anlagenbau und Medizintechnik sonst mit Software-Zeit rechnen wuerden.
     final tage = _tageManuell ? _projektTage : _projektart.empfohleneTage;
+    final startKapital =
+        _szenarioStartKapital ?? _projektart.empfohlenesStartKapital;
 
     // Das Tutorial ist eine EIGENE Startoption. Im Normalspiel (Schnell/
     // Eigen) laeuft kein Sonder-Planning: alle Sprints sind gleich.
@@ -186,7 +192,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
         firmenname: 'Tutorial',
         stil: SpielKonfiguration.schnell.stil,
         aktivePhasen: SpielKonfiguration.schnell.aktivePhasen,
-        startKapital: SpielKonfiguration.schnell.startKapital,
+        startKapital: startKapital,
         turboModus: false,
         sprintTage: _sprintTage,
         mitDailies: true,
@@ -206,7 +212,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
         firmenname: 'Geführter Sprint',
         stil: SpielKonfiguration.schnell.stil,
         aktivePhasen: SpielKonfiguration.schnell.aktivePhasen,
-        startKapital: SpielKonfiguration.schnell.startKapital,
+        startKapital: startKapital,
         turboModus: false,
         sprintTage: _sprintTage,
         mitDailies: true,
@@ -224,7 +230,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
         firmenname: SpielKonfiguration.schnell.firmenname,
         stil: SpielKonfiguration.schnell.stil,
         aktivePhasen: SpielKonfiguration.schnell.aktivePhasen,
-        startKapital: SpielKonfiguration.schnell.startKapital,
+        startKapital: startKapital,
         turboModus: SpielKonfiguration.schnell.turboModus,
         sprintTage: _sprintTage,
         mitDailies: SpielKonfiguration.schnell.mitDailies,
@@ -244,6 +250,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
       aktivePhasen: Set.unmodifiable(_aktivePhasen),
       projektart: _projektart,
       projektTage: tage,
+      startKapital: startKapital,
       sprintTage: _sprintTage,
       mitTutorial: false,
       seed: _seedController.text.trim(),
@@ -345,6 +352,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
     );
     if (!mounted || ergebnis == null) return;
     setState(() {
+      if (_projektart != ergebnis.art) _szenarioStartKapital = null;
       _projektart = ergebnis.art;
       _besetzung = ergebnis.besetzung;
       _tageManuell = true;
@@ -593,6 +601,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
                               setState(() {
                                 if (_projektart != s.art) _besetzung = null;
                                 _projektart = s.art;
+                                _szenarioStartKapital = s.startKapital.toInt();
                                 _tageManuell = false;
                                 _projektTage = s.art.empfohleneTage;
                                 _unterschrittMerken('szenario');
@@ -886,6 +895,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
                     onTap: () => setState(() {
                       if (_projektart != s.art) _besetzung = null;
                       _projektart = s.art;
+                      _szenarioStartKapital = s.startKapital.toInt();
                       _tageManuell = false;
                       _projektTage = s.art.empfohleneTage;
                       _unterschrittMerken('szenario');
@@ -971,6 +981,7 @@ class _StartAuswahlState extends State<StartAuswahl> {
         onTap: () => setState(() {
           if (_projektart != art) _besetzung = null;
           _projektart = art;
+          _szenarioStartKapital = null;
           _tageManuell = false;
           _projektTage = art.empfohleneTage;
           _unterschrittMerken('projektart');
@@ -1142,7 +1153,12 @@ class _StartAuswahlState extends State<StartAuswahl> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    Progression.fuerQuartal(tage).siegBedingung,
+                    Progression.fuerQuartal(
+                      tage,
+                      startKapital: (_szenarioStartKapital ??
+                              _projektart.empfohlenesStartKapital)
+                          .toDouble(),
+                    ).siegBedingung,
                     style: const TextStyle(
                       color: Color(0xFFB9E2FF),
                       fontSize: typoMikro,
@@ -1180,7 +1196,12 @@ class _StartAuswahlState extends State<StartAuswahl> {
   /// VOR dem Spiel fest und sind nicht nur eine Zeile im Setup.
   Widget _bedingungenBildschirm() {
     final tage = _tageManuell ? _projektTage : _projektart.empfohleneTage;
-    final p = Progression.fuerQuartal(tage);
+    final p = Progression.fuerQuartal(
+      tage,
+      startKapital:
+          (_szenarioStartKapital ?? _projektart.empfohlenesStartKapital)
+              .toDouble(),
+    );
     return Scaffold(
       backgroundColor: Marke.hintergrund,
       body: SafeArea(
