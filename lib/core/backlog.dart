@@ -307,7 +307,7 @@ class Backlog {
     ),
     Anforderung(
       id: 'ui-geruest',
-      titel: 'UI-Geruest',
+      titel: 'UI-Gerüst',
       churn: 420, // L -> 8 P
       rang: Rang.muss,
       istFundament: true,

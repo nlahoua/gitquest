@@ -200,19 +200,21 @@ class _SaldoZeile extends StatelessWidget {
         : fluss.ueberschuss
             ? Farben.erfolgText
             : Farben.textSekundaer;
-    final pfeil = fluss.ueberschuss
-        ? '▲'
+    final icon = fluss.ueberschuss
+        ? Icons.arrow_upward
         : fluss.defizit
-            ? '▼'
-            : '=';
+            ? Icons.arrow_downward
+            : Icons.drag_handle;
     return Row(
       children: [
         Text(
-          'Saldo $pfeil ',
+          'Saldo ',
           key: const Key('geldfluss-saldo'),
           style: TextStyle(
               color: farbe, fontSize: typoMikro, fontWeight: FontWeight.w700),
         ),
+        Icon(icon, size: 13, color: farbe),
+        const SizedBox(width: 2),
         Text(
           '${fluss.saldo >= 0 ? '+' : '−'}${GeldflussBild.eur(fluss.saldo.abs())}',
           style: TextStyle(

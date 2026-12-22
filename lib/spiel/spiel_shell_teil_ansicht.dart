@@ -72,6 +72,14 @@ extension on _SpielShellState {
               _bereichWaehlen(_sichtbareBereiche[4]);
             }
           },
+          const SingleActivator(LogicalKeyboardKey.escape): () {
+            final nav = Navigator.of(context);
+            if (nav.canPop()) {
+              nav.maybePop();
+            } else if (_navigation.modal != Modal.keine) {
+              _neuZeichnen(() => _zuModal(Modal.keine));
+            }
+          },
         },
         child: child,
       );

@@ -375,7 +375,7 @@ class ZielFortschrittGraph extends StatelessWidget {
                               color: Farben.warnung, fontSize: typoMikro)),
                     ])
                   else
-                    const Text('on track',
+                    const Text('auf Kurs',
                         style: TextStyle(
                             color: Farben.erfolgBalken, fontSize: typoMikro)),
                 ],

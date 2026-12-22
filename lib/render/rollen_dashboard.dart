@@ -419,6 +419,55 @@ class RollenDashboardAnsicht extends StatelessWidget {
                       ),
                     ),
                   ),
+                  Positioned(
+                    left: Abstaende.s,
+                    bottom: Abstaende.xs,
+                    child: IgnorePointer(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Abstaende.s,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Farben.flaeche0.withValues(alpha: 0.78),
+                          borderRadius: BorderRadius.circular(KitRadien.chip),
+                          border: Border.all(
+                            color: Farben.rahmenKarte.withValues(alpha: 0.9),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              switch (firma.projektart.name) {
+                                'maschine' => Icons.precision_manufacturing,
+                                'anlage' => Icons.factory_outlined,
+                                'medizinprodukt' =>
+                                  Icons.medical_services_outlined,
+                                _ => Icons.code,
+                              },
+                              size: typoMetaFein,
+                              color: Farben.akzentHell,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              switch (firma.projektart.name) {
+                                'maschine' => 'CAD & Prüfstand',
+                                'anlage' => 'Leitstand & Anlage',
+                                'medizinprodukt' => 'Labor & Zulassung',
+                                _ => 'Software-Studio',
+                              },
+                              style: const TextStyle(
+                                color: Farben.textSekundaer,
+                                fontSize: typoMetaFein,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

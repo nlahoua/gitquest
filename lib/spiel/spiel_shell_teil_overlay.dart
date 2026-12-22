@@ -351,8 +351,8 @@ extension on _SpielShellState {
         key: const Key('entlassen-bestaetigen-dialog'),
         title: Text('${e.rolle.bezeichnung} entlassen?'),
         content: Text(
-          'Die Entlassung kostet sofort ${e.abfindung.toStringAsFixed(0)} € Abfindung. '
-          'Ab morgen entfällt der Tagessatz von ${(e.rolle.stundensatz * 8).toStringAsFixed(0)} €.',
+          'Die Entlassung kostet sofort ${formatGeld(e.abfindung)} Abfindung. '
+          'Ab morgen entfällt der Tagessatz von ${formatGeld(e.rolle.stundensatz * 8)}.',
         ),
         actions: [
           SpielKnopf.kompakt(

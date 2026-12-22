@@ -907,7 +907,7 @@ class AbschlussReport {
     final satz2 = huerden == 0
         ? 'Es blieb ohne größere Hürden — ein ruhiger Verlauf.'
         : 'Dazwischen schlugen $huerden Hürden zu und kosteten '
-            '$verloreneTage Arbeitstage. ';
+            '$verloreneTage ${verloreneTage == 1 ? 'Arbeitstag' : 'Arbeitstage'}. ';
 
     final satz3 = istVorzeitigBeendet()
         ? 'Die Prognose lag um $verzugTage Tage über den geplanten '

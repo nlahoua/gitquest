@@ -287,7 +287,7 @@ class SimulationModusKarte extends StatelessWidget {
           const SizedBox(height: 6),
           const Text(
             'Monte-Carlo offen: derselbe Plan viele Male mit anderem '
-            'Zufall — die volle Streuung. Fuer Lehre und Neugier; die '
+            'Zufall — die volle Streuung. Für Lehre und Neugier; die '
             'kurze Beratung steht direkt im Planning, bei der Teamwahl '
             'und vor jeder Situation mit Chance.',
             style: TextStyle(color: Colors.white60, fontSize: typoMetaHalbfein),

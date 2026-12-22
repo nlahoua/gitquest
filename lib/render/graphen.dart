@@ -10,6 +10,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../core/economy.dart';
+import '../ui/format.dart';
 import 'marke.dart';
 import '../ui/tokens/tokens.dart';
 
@@ -74,7 +75,9 @@ class VerlaufsGraph extends StatelessWidget {
               ),
               if (punkte.isNotEmpty)
                 Text(
-                  '${punkte.last.wert.toStringAsFixed(0)} $einheit',
+                  einheit == '€'
+                      ? formatGeld(punkte.last.wert)
+                      : '${punkte.last.wert.toStringAsFixed(0)} $einheit',
                   style: TextStyle(
                     color: farbe,
                     fontSize: typoMikro,
@@ -312,7 +315,9 @@ class BalkenGraph extends StatelessWidget {
                   SizedBox(
                     width: 62,
                     child: Text(
-                      '${b.wert.toStringAsFixed(0)} $einheit',
+                      einheit == '€'
+                          ? formatGeld(b.wert)
+                          : '${b.wert.toStringAsFixed(0)} $einheit',
                       textAlign: TextAlign.right,
                       style: const TextStyle(
                         color: Colors.white70,
