@@ -391,6 +391,80 @@ extension on _SpielShellState {
     _aktiverToastEntry = eintrag;
     overlay.insert(eintrag);
   }
+
+  /// NAV-01: Zurueck-Geste — immer EINE Ebene hoeher.
+  void _navigiereZurueck() {
+    _neuZeichnen(() {
+      if ((_beendet || _abschluss != null) &&
+          (_navigation.modal == Modal.einstellungen ||
+              _navigation.modal == Modal.tutorial)) {
+        _zuModal(Modal.abschluss);
+      } else if (_beendet && _navigation.modal == Modal.abschluss) {
+        return;
+      } else {
+        _navigation = _navigation.zurueck();
+      }
+    });
+  }
+
+  /// NAV-01: Die Android-Zurueck-Geste. Geht eine Ebene hoeher; steht das
+  /// Spiel schon im Buero (Basis), fragt es nach, ob es verlassen werden soll.
+  Future<void> _aufZurueckGeste({bool direktFragen = false}) async {
+    if (_planungKarteOffen) {
+      _neuZeichnen(() {
+        _planungKarteOffen = false;
+        _planungWeggelegt = true;
+        _planungVorEreignissen = false;
+      });
+      _ereignisseNachPlanungNachessen();
+      return;
+    }
+    final basis = _navigation.bereich == Bereich.buero &&
+        _navigation.untertab == null &&
+        _navigation.modal == Modal.keine;
+    if (!basis && !direktFragen) {
+      _navigiereZurueck();
+      return;
+    }
+    // Im Buero ohne Modal (oder explizit aus Menue gerufen): fragen, ob das Spiel verlassen werden soll.
+    final ja = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Spiel verlassen?'),
+        content: const Text(
+          'Zurück zum Hauptmenü? Der laufende Spielstand bleibt erhalten.',
+        ),
+        actions: [
+          SpielKnopf.kompakt(
+            beschriftung: 'Weiterspielen',
+            rolle: KnopfRolle.sekundaer,
+            onDruck: () => Navigator.of(ctx).pop(false),
+          ),
+          SpielKnopf.kompakt(
+            key: const Key('spiel-verlassen-bestaetigen'),
+            beschriftung: 'Verlassen',
+            rolle: KnopfRolle.gefahr,
+            onDruck: () => Navigator.of(ctx).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (ja == true && mounted) {
+      await _spielstandSichern();
+      if (!mounted) return;
+      if (widget.onHauptmenue != null) {
+        await widget.onHauptmenue!();
+      } else {
+        final nav = Navigator.of(context);
+        if (nav.canPop()) {
+          nav.pop();
+        }
+      }
+    }
+  }
+
+  /// BUG-02: Bewusstes Verlassen ins Hauptmenue (aus Kopfzeile oder Einstellungen).
+  Future<void> _spielVerlassen() => _aufZurueckGeste(direktFragen: true);
 }
 
 /// Das Ergebnis des Bearbeiten-/Anlegen-Dialogs: ein bereinigter Titel und

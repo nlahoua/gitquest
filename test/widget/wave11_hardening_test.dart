@@ -113,13 +113,15 @@ void main() {
   });
 
   group('Welle 11 — Backlog-Nachschub für lange Kampagnen', () {
-    test('PlanungsZyklus erzeugt 4 Folge-Stories für Medizintechnik', () {
+    test(
+        'PlanungsZyklus erzeugt Folge- und Wartungs-Stories für Medizintechnik',
+        () {
       final zyklus = PlanungsZyklus.starten(
         ScrumPlan.fuer(180, sprintTage: 10),
         sprintTage: 10,
         art: Projektart.medizinprodukt,
       );
-      // Alle Basis-Stories per Sprint-Review erledigt markieren.
+      // Stufe A: Alle Basis-Stories per Sprint-Review erledigt markieren.
       zyklus.verbucheReviewErgebnis(
         1,
         ReviewUrteil(
@@ -131,9 +133,30 @@ void main() {
         ),
       );
       final nachschub = zyklus.backlogFuer(6);
-      expect(nachschub.length, 4);
+      expect(nachschub.length, 10);
       expect(nachschub.every((a) => a.id.startsWith('med-')), isTrue);
       for (final a in nachschub) {
+        expect(
+          BacklogQuelle.finde(Projektart.medizinprodukt, a.id)?.titel,
+          a.titel,
+        );
+      }
+
+      // Stufe B: Auch alle Folge-Stories erledigt -> wellenfaehige Wartungs-Stories.
+      zyklus.verbucheReviewErgebnis(
+        6,
+        ReviewUrteil(
+          storyUrteile: [
+            for (final a in BacklogQuelle.alle(Projektart.medizinprodukt))
+              StoryUrteil(a, true, 'abgenommen'),
+          ],
+          kundenfeedback: 'Alle Folge-Stories abgenommen.',
+        ),
+      );
+      final wartung = zyklus.backlogFuer(7);
+      expect(wartung.length, greaterThanOrEqualTo(4));
+      expect(wartung.every((a) => a.id.startsWith('med-')), isTrue);
+      for (final a in wartung) {
         expect(
           BacklogQuelle.finde(Projektart.medizinprodukt, a.id)?.titel,
           a.titel,
