@@ -420,8 +420,8 @@ class RollenDashboardAnsicht extends StatelessWidget {
                     ),
                   ),
                   Positioned(
-                    left: Abstaende.s,
-                    bottom: Abstaende.xs,
+                    right: Abstaende.s,
+                    top: Abstaende.xs,
                     child: IgnorePointer(
                       child: Container(
                         padding: const EdgeInsets.symmetric(

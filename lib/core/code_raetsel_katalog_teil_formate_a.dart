@@ -458,16 +458,16 @@ final List<CodeRaetsel> _ordnenAufgaben = [
     stufe: 2,
     thema: 'Git Flow',
     frage:
-        'Bringe den typischen Feature-Branch-Workflow in die richtige Reihenfolge:',
+        'Bringe den Feature-Branch-Workflow (Start auf develop) in die richtige Reihenfolge:',
     ungeordneteZeilen: [
       'git merge --no-ff feature/auth',
       'git checkout develop',
       'git commit -m "Auth fertig"',
       'git checkout -b feature/auth',
     ],
-    richtigeReihenfolge: [1, 3, 2, 0],
+    richtigeReihenfolge: [3, 2, 1, 0],
     erklaerung:
-        'Von develop abzweigen, auf dem Feature-Branch committen und nach Fertigstellung mit --no-ff in develop mergen.',
+        'Feature-Branch anlegen, dort committen, zurück zu develop wechseln und erst dann mit --no-ff mergen.',
     glossar: 'Merge',
   ),
   CodeRaetsel.ordnen(

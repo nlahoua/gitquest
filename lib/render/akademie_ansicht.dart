@@ -242,10 +242,18 @@ class _AkademieAnsichtState extends State<AkademieAnsicht> {
               katalogModule: AkademieKatalog.module,
             );
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content:
-                    Text('Klasse! Fehler wiederholt und erfolgreich behoben.'),
-                duration: Duration(seconds: 2),
+              SnackBar(
+                behavior: SnackBarBehavior.floating,
+                backgroundColor: Farben.flaeche2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(KitRadien.klein),
+                  side: const BorderSide(color: Farben.erfolg),
+                ),
+                content: const Text(
+                  'Klasse! Fehler wiederholt und erfolgreich behoben.',
+                  style: TextStyle(color: Farben.textPrimaer),
+                ),
+                duration: const Duration(seconds: 2),
               ),
             );
           } else {
@@ -277,9 +285,18 @@ class _AkademieAnsichtState extends State<AkademieAnsicht> {
               katalogModule: AkademieKatalog.module,
             );
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Klasse! Aufgabe des Tages erfolgreich gelöst.'),
-                duration: Duration(seconds: 2),
+              SnackBar(
+                behavior: SnackBarBehavior.floating,
+                backgroundColor: Farben.flaeche2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(KitRadien.klein),
+                  side: const BorderSide(color: Farben.erfolg),
+                ),
+                content: const Text(
+                  'Klasse! Aufgabe des Tages erfolgreich gelöst.',
+                  style: TextStyle(color: Farben.textPrimaer),
+                ),
+                duration: const Duration(seconds: 2),
               ),
             );
           } else {
