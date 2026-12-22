@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/abschluss.dart';
+import '../core/berater.dart';
 import '../ui/komponenten/komponenten.dart';
 import '../core/format.dart';
 import '../core/kampagne.dart';
@@ -91,6 +92,9 @@ class _CommitCoAppState extends State<CommitCoApp> {
 
   /// Gemeinsamer RAM-Token-Speicher zwischen Hauptmenü-Einstellungen und Spiel.
   final TokenSpeicher _tokenSpeicher = NurImSpeicher();
+
+  /// Aktiver Berater für „Abschluss ansehen" aus dem Hauptmenü.
+  Berater _hauptmenueBerater = const LokalerBerater();
 
   /// Der beim Start gelesene Stand (null = keiner / ungueltig).
   Spielstand? _stand;
@@ -351,6 +355,7 @@ class _CommitCoAppState extends State<CommitCoApp> {
                 },
                 child: BeendetAnsicht(
                   report: _abschlussFuerStand(_beendeterStand!),
+                  berater: _hauptmenueBerater,
                   onNeuesProjekt: _neuesSpielAusAbschluss,
                   onZurueck: () => setState(() {
                     _abschlussOffen = false;
@@ -528,6 +533,10 @@ class _CommitCoAppState extends State<CommitCoApp> {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => EinstellungenSeite(
         tokenSpeicher: _tokenSpeicher,
+        berater: _hauptmenueBerater,
+        onBeraterGeaendert: (b) {
+          if (mounted) setState(() => _hauptmenueBerater = b);
+        },
         einstellungen: ProfilEinstellungSpeicher(
           _profil,
           onGeaendert: () => _profilSpeicher.speichere(_profil),

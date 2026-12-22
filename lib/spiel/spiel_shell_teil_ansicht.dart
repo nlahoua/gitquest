@@ -669,6 +669,13 @@ extension on _SpielShellState {
     // sonst verdraengt "Review: PR #1" das Planning (genau der gemeldete
     // Fehler). Der Dialog kommt nach Abschluss/UEberspringen.
     if (_planungVorEreignissen) return;
+    if (_beendet ||
+        _abschlussOffen ||
+        _insolvenzOffen ||
+        _tutorialOffen ||
+        _einstellungenOffen) {
+      return;
+    }
     final e = _offeneEntscheidung;
     if (e == null || _entscheidungDialogId == e.id) return;
     if (_kartenDialogOffen) return;

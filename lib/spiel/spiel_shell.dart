@@ -720,7 +720,11 @@ class _SpielShellState extends State<SpielShell> with WidgetsBindingObserver {
       // Das Tutorial ueberdeckt alles: es ist die erste Station des Spiels.
       inhalt = TutorialAnsicht(
         aktiveRolle: aktiveRolle,
-        onFertig: () => _neuZeichnen(() => _zuModal(Modal.keine)),
+        onFertig: () => _neuZeichnen(() {
+          _zuModal(
+            (_beendet || _abschluss != null) ? Modal.abschluss : Modal.keine,
+          );
+        }),
       );
     } else if (_einstellungenOffen) {
       inhalt = _einstellungenAnsicht();

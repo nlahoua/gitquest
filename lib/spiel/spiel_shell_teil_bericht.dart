@@ -15,7 +15,13 @@ extension on _SpielShellState {
         berater: _berater,
         insolvent: firma.engine.s.insolvent,
         reportBildKey: _reportBildKey,
-        onZurueck: () => _neuZeichnen(() => _zuModal(Modal.keine)),
+        onZurueck: () {
+          if (_beendet) {
+            widget.onHauptmenue?.call();
+          } else {
+            _neuZeichnen(() => _zuModal(Modal.keine));
+          }
+        },
         onReportAlsBild: () => _reportAlsBild(r),
         onReportAlsText: () => _reportAlsText(r),
         onNeuesProjekt: widget.onNeuesSpiel,

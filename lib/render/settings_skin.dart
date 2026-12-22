@@ -431,10 +431,17 @@ class _SettingsSkinState extends State<SettingsSkin> {
     );
     final test = await llm.pruefeVerbindung();
     if (!mounted) return;
+    if (test.ok) {
+      await widget.speicher.schreib(token);
+      await _einst.schreibBaseUrl(url);
+      await _einst.schreibModell(modell);
+      widget.onBeraterGeaendert?.call(llm);
+    }
+    if (!mounted) return;
     setState(() {
       _laeuft = false;
       _testOk = test.ok;
-      _testMeldung = test.meldung;
+      _testMeldung = test.ok ? '${test.meldung} (aktiviert)' : test.meldung;
     });
   }
 

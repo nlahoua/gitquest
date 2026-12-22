@@ -36,11 +36,15 @@ import 'token_speicher.dart';
 class EinstellungenSeite extends StatelessWidget {
   final EinstellungSpeicher? einstellungen;
   final TokenSpeicher? tokenSpeicher;
+  final Berater? berater;
+  final void Function(Berater)? onBeraterGeaendert;
 
   const EinstellungenSeite({
     super.key,
     this.einstellungen,
     this.tokenSpeicher,
+    this.berater,
+    this.onBeraterGeaendert,
   });
 
   @override
@@ -53,8 +57,9 @@ class EinstellungenSeite extends StatelessWidget {
         body: SettingsSkin(
           speicher: tokenSpeicher ?? NurImSpeicher(),
           einstellungen: einstellungen,
-          berater: const LokalerBerater(),
+          berater: berater ?? const LokalerBerater(),
           transport: const HttpLlmTransport(),
+          onBeraterGeaendert: onBeraterGeaendert,
           zusatzKarten: const [
             BarrierefreiheitKarte(),
             DatenschutzKarte(),

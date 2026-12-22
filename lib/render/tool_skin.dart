@@ -455,7 +455,15 @@ class PlanungSkin extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Projektlaufzeit: Tag $tag von $quartalsTage · Geplante Sprints: ${(quartalsTage / 14).ceil()}',
+                      () {
+                        final gesamtTage = firma.geplanteTage > 0
+                            ? firma.geplanteTage
+                            : quartalsTage;
+                        final geplanteSprints = firma.scrum.sprints.isNotEmpty
+                            ? firma.scrum.sprints.length
+                            : (gesamtTage / 14).ceil();
+                        return 'Projektlaufzeit: Tag $tag von $gesamtTage · Geplante Sprints: $geplanteSprints';
+                      }(),
                       style: const TextStyle(
                           color: Farben.textSekundaer, fontSize: typoMetaFein),
                     ),
@@ -476,7 +484,17 @@ class PlanungSkin extends StatelessWidget {
                     borderRadius: BorderRadius.circular(Radien.klein),
                   ),
                   child: Text(
-                    'Sprint ${(tag ~/ 14) + 1} von ${(quartalsTage / 14).ceil()} in Arbeit.',
+                    () {
+                      final gesamtTage = firma.geplanteTage > 0
+                          ? firma.geplanteTage
+                          : quartalsTage;
+                      final geplanteSprints = firma.scrum.sprints.isNotEmpty
+                          ? firma.scrum.sprints.length
+                          : (gesamtTage / 14).ceil();
+                      final akt =
+                          firma.sprint(tag)?.nummer ?? ((tag ~/ 10) + 1);
+                      return 'Sprint $akt von $geplanteSprints in Arbeit.';
+                    }(),
                     style: const TextStyle(
                         color: Farben.textPrimaer, fontSize: typoMetaFein),
                   ),

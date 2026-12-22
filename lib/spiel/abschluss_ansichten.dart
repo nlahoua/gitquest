@@ -36,6 +36,9 @@ class BeendetAnsicht extends StatelessWidget {
   /// traegt die Ansicht die Rekord-Feier (vorhandene Sterne-Feier-Mechanik).
   final bool neuerRekord;
 
+  /// Optionaler Berater (z. B. konfigurierter LLM-Berater aus dem Hauptmenü).
+  final Berater berater;
+
   /// Optionaler Rücksprung ins Hauptmenü (z. B. aus „Abschluss ansehen").
   final VoidCallback? onZurueck;
 
@@ -43,6 +46,7 @@ class BeendetAnsicht extends StatelessWidget {
     super.key,
     required this.report,
     required this.onNeuesProjekt,
+    this.berater = const LokalerBerater(),
     this.onZurueck,
     this.neuerRekord = false,
   });
@@ -85,7 +89,7 @@ class BeendetAnsicht extends StatelessWidget {
               Expanded(
                 child: EndAnsicht(
                   report: report,
-                  berater: const LokalerBerater(),
+                  berater: berater,
                   insolvent: report.insolvent,
                   feier: true,
                   neuerRekord: neuerRekord,
